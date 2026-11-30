@@ -599,6 +599,7 @@ self.addEventListener('notificationclick',function(e){
   </div>
   <div id="sp-container" style="max-width:720px;margin:20px auto;padding:0 16px 60px;width:100%">
     <div id="sp-nav"></div>
+    <div id="sp-sotm-top" style="display:none"></div>
     <div id="sp-low-stock-top" onclick="spShowGroup('stock')" style="display:none;cursor:pointer;background:#fdecea;border:1.5px solid #d93025;color:#8b1a1a;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-family:Arial;font-size:13px;font-weight:600"></div>
 
     <div class="sp-quick" id="sp-quick">
@@ -4144,7 +4145,7 @@ self.addEventListener('notificationclick',function(e){
 // ══ SUPABASE ══
 const SUPA_URL='https://tdxvioeybgqbbcubngko.supabase.co';
 const SUPA_KEY='sb_publishable_VtboyoBjlK5Zp_lOZMr3wA_V45kYBkH';
-const db=supabase.createClient(SUPA_URL,SUPA_KEY);
+let db=supabase.createClient(SUPA_URL,SUPA_KEY);
 // The standalone screening page, hosted separately (Netlify) so its
 // URL never links back to Haida Consulting / this portal.
 const SCREENING_SITE_URL='https://sage-kheer-de54a5.netlify.app/';
@@ -5056,7 +5057,7 @@ function refreshAllStaffViews(){
 // Task board — separate Supabase project
 const TASK_URL='https://vbffwaztmnrrgishlqln.supabase.co';
 const TASK_KEY='sb_publishable_L-r2y9EXb2U5vULz7uiuEQ_yfOAC5Zt';
-const taskDb=supabase.createClient(TASK_URL,TASK_KEY);
+let taskDb=supabase.createClient(TASK_URL,TASK_KEY);
 
 let currentUser=null,allClients=[],reportType='quick';
 
@@ -5605,9 +5606,94 @@ const typeFields={
 };
 
 // ══ LOGIN ══
+// ══ DEMO MODE — a practice copy of the portal on made-up data. Never touches the real database. ══
+const DEMO_PASS='demo2026';
+let _DEMO_ON=false;
+function demoActivate(){
+  if(_DEMO_ON)return;_DEMO_ON=true;window._isDemo=true;
+  const T={};const D=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};
+  const ts=(n,h)=>{const d=new Date();d.setDate(d.getDate()+n);d.setHours(h||9,0,0,0);return d.toISOString();};
+  let uid=1000;const id=()=>'demo-'+(uid++);
+  const C1='demo-c1',C2='demo-c2',C3='demo-c3';
+  T.admin_users=[{id:'demo-a1',username:'demo',password_hash:DEMO_PASS,full_name:'Demo Owner',is_owner:true,department:'operations',active:true}];
+  T.clients=[
+   {id:C1,business_name:'Sunrise Café',contact_person:'Mrs. Adeyemi',username:'democlient',access_code:DEMO_PASS,package:'Operations + Staffing',status:'Active',niche:'Restaurant / café',email:'owner@sunrise.example',phone:'08000000001',city:'Abuja',retainer:350000,monthly_fee:350000,created_at:ts(-90)},
+   {id:C2,business_name:'Greenfield Academy',contact_person:'Mr. Okafor',username:'demoschool',access_code:DEMO_PASS,package:'HR Support',status:'Active',niche:'School',email:'bursar@greenfield.example',phone:'08000000002',city:'Abuja',retainer:250000,monthly_fee:250000,created_at:ts(-60)},
+   {id:C3,business_name:'Bloom Boutique',contact_person:'Ms. Bello',username:'demobloom',access_code:DEMO_PASS,package:'Social Media',status:'Active',niche:'Fashion retail',email:'hello@bloom.example',phone:'08000000003',city:'Abuja',retainer:150000,monthly_fee:150000,created_at:ts(-30),services:['social']}];
+  const names=[['Amina Yusuf','Head Waitress',C1,'demostaff'],['Chidi Eze','Chef',C1,'demochef'],['Funke Alade','Cashier',C1,'demofunke'],['Musa Ibrahim','Waiter',C1,'demomusa'],['Ngozi Obi','Operations Manager',C1,'demongozi'],['Tola Bakare','Teacher',C2,'demotola'],['Peter Dung','Admin Officer',C2,'demopeter'],['Zainab Lawal','Sales Associate',C3,'demozainab']];
+  T.client_staff=names.map((n,i)=>({id:'demo-s'+(i+1),client_id:n[2],name:n[0],role:n[1],start_date:D(-120+i*9),status:'Active',username:n[3],access_code:DEMO_PASS,is_ops_manager:n[1]==='Operations Manager',performance_notes:'',salary:90000+i*12000,phone:'0800000010'+i,last_training_date:D(-40)}));
+  T.staff_attendance=[];T.shifts=[];T.shift_assignments=[];T.staff_daily_reports=[];T.daily_figures=[];T.stock_movements=[];
+  const c1staff=T.client_staff.filter(s=>s.client_id===C1);
+  for(let d=-13;d<=3;d++){
+    const sid=id();T.shifts.push({id:sid,client_id:C1,shift_name:'Morning (8am–4pm)',shift_date:D(d),start_time:'08:00',end_time:'16:00',slots:3});
+    const sid2=id();T.shifts.push({id:sid2,client_id:C1,shift_name:'Evening (12pm–8pm)',shift_date:D(d),start_time:'12:00',end_time:'20:00',slots:2});
+    c1staff.forEach((s,i)=>{if((i+d+20)%7===0)return;const sh=(i%2===0)?sid:sid2;T.shift_assignments.push({id:id(),shift_id:sh,staff_id:s.id,assigned_by:'admin',status:'Assigned'});
+      if(d<=0){if((i+d)%9===0&&d<0)return;const late=(i+d+30)%6===0;T.staff_attendance.push({id:id(),staff_id:s.id,client_id:C1,work_date:D(d),clock_in:ts(d,late?9:8),clock_out:d<0?ts(d,17):null,is_late:late,late_minutes:late?35:0,face_match_score:0.93});}});
+    if(d<=0){const cash=65000+((d*7919)%23000+23000)%23000,pos=82000+((d*4421)%31000+31000)%31000,tr=40000+((d*3331)%15000+15000)%15000;
+      T.daily_figures.push({id:id(),client_id:C1,figure_date:D(d),cash_sales:cash,pos_sales:pos,transfer_sales:tr,other_income:0,expenses:38000+((d*1237)%9000+9000)%9000,cash_banked:cash-20000,closing_cash:20000,customers:48+((d*13)%20+20)%20,entered_by:'Ngozi Obi',created_at:ts(d,22)});
+      if(d>-6)T.staff_daily_reports.push({id:id(),staff_id:'demo-s5',client_id:C1,report_date:D(d),content:'Busy lunch rush, all stations covered. Chicken stock ran low by 3pm; ordered more. One guest complaint about waiting time, resolved with a free drink.',created_at:ts(d,19)});}
+  }
+  const inv=[['Coconut milk','Bar - ingredients','piece',4,2],['Fanta','Canned & bottled drinks','pack',6.5,2],['Sprite','Canned & bottled drinks','pack',3,2],['Chivita juice','Bar - ingredients','carton',3,2],['Burger bread','Kitchen - food','piece',12,6],['Burger patty','Kitchen - food','g',1192,500],['Chicken breast','Kitchen - food','piece',2,6],['Eggs','Kitchen - food','tray',0,2],['Mozzarella cheese','Kitchen - food','g',678,300],['French fries','Kitchen - food','g',965,500],['Vegetable oil','Kitchen - food','litre',2.5,1],['Tea - English Breakfast','Tea & coffee','pack',1,1],['Takeout cups','Bar - ingredients','piece',72,30],['Wipes','Supplies - cleaning, takeaway & office','pack',3,1],['Gloves','Supplies - cleaning, takeaway & office','pack',4,1],['Dinner plates','Plates, bowls & cutlery','piece',30,null],['Table fork','Plates, bowls & cutlery','piece',18,null],['Electric blender','Cups, glasses & other equipment','piece',1,null]];
+  T.client_inventory=inv.map((x,i)=>({id:'demo-i'+i,client_id:C1,item_name:x[0],category:x[1],unit:x[2],quantity:x[3],reorder_level:x[4],item_type:x[1].match(/Plates|Cups|Supplies/)?'supplies':'stock',is_active:true,notes:'',sub_per:x[0]==='Fanta'?12:null,sub_unit:x[0]==='Fanta'?'bottle':null,updated_at:ts(-1)}));
+  T.stock_counts=[{id:id(),client_id:C1,count_date:D(-2),counted_by:'Ngozi Obi',created_at:ts(-2)}];
+  T.talent_pool=[['Blessing Okon','Waiter','Abuja','F',24,2],['Ibrahim Sani','Cook','Kano','M',31,5],['Grace Nwosu','Receptionist','Lagos','F',27,3],['Emeka Obi','Security','Abuja','M',35,6],['Halima Garba','Cleaner','Abuja','F',29,2],['David Eke','Driver','Abuja','M',38,9]].map((x,i)=>({id:'demo-t'+i,full_name:x[0],position_applied:x[1],city:x[2],gender:x[3],age:x[4],exp_years:x[5],experience:x[5],education:'OND',job_types:'Full-time',status:i===0?'Shortlisted':'New',phone:'08000001'+i+'00',email:x[0].split(' ')[0].toLowerCase()+'@mail.example',form_version:1,address:'Sample address, '+x[2],location:x[2],languages:'English, Hausa',has_smartphone:true,created_at:ts(-i-1),priority:i===0}));
+  T.recruit_intakes=[{id:'demo-ri1',company_name:'Sunrise Café',client_id:C1,status:'Open',data:{city:'Abuja',accept_relocate:'No'},created_at:ts(-3)}];
+  T.recruit_roles=[{id:'demo-rr1',intake_id:'demo-ri1',role_name:'Waiter / Waitress',num_needed:2,gender:'Any',age_min:20,age_max:35,min_exp:1,pay_monthly:90000,job_type:'Full-time'}];
+  T.actions=[['Renew food-handler certificates',C1,'High','Open',5],['Send March payroll summary',C2,'Medium','Open',2],['Approve new menu photos',C3,'Low','In Progress',7],['Quarterly spot check',C1,'Medium','Open',10],['Collect signed contract',C2,'High','Overdue',-2]].map((x,i)=>({id:'demo-ac'+i,client_id:x[1],description:x[0],owner:'Demo Owner',due_date:D(x[4]),priority:x[2],status:x[3],notes:'',created_at:ts(-i)}));
+  T.staff_leave_requests=[{id:id(),staff_id:'demo-s2',client_id:C1,start_date:D(5),end_date:D(7),reason:'Family event',status:'Pending',created_at:ts(-1)}];
+  T.notifications=[{id:id(),type:'client_request',message:'Sunrise Café asked for a new staff member (Waiter).',client_id:C1,is_read:false,created_at:ts(0,8)},{id:id(),type:'candidate_video',message:'Blessing Okon sent their screening video for Waiter (Sunrise Café)',is_read:false,created_at:ts(-1,15)}];
+  T.invoices=[['INV-001',C1,350000,'Paid',-30],['INV-002',C2,250000,'Paid',-28],['INV-003',C1,350000,'Sent',3],['INV-004',C3,150000,'Overdue',-4]].map((x,i)=>({id:'demo-inv'+i,invoice_number:x[0],client_id:x[1],amount:x[2],total:x[2],status:x[3],due_date:D(x[4]),issue_date:D(x[4]-14),created_at:ts(x[4]-14)}));
+  T.projects=[];T.tasks=[];
+  const num=v=>typeof v==='number'?v:(v!=null&&v!==''&&!isNaN(v)&&String(v).trim()!==''&&!/^\d{4}-\d\d-\d\d/.test(String(v))?Number(v):v);
+  const FK={client_staff:'staff_id',clients:'client_id',shifts:'shift_id',talent_pool:'talent_id',recruit_intakes:'intake_id'};
+  const get=(r,c)=>r==null?undefined:r[c];
+  function Q(table,op){
+    const st={op:op||'select',filters:[],order:[],limit:null,single:null,payload:null,cols:'*',count:false,head:false,rel:[]};
+    const q={
+      select(c,o){if(st.op==='select'||true){st.cols=c||'*';if(o&&o.count)st.count=true;if(o&&o.head)st.head=true;}st.rel=[...String(st.cols).matchAll(/(\w+)\(([^)]*)\)/g)].map(m=>m[1]);return q;},
+      insert(p){st.op='insert';st.payload=p;return q;},update(p){st.op='update';st.payload=p;return q;},upsert(p){st.op='upsert';st.payload=p;return q;},delete(){st.op='delete';return q;},
+      eq(c,v){st.filters.push(r=>String(get(r,c))===String(v));return q;},neq(c,v){st.filters.push(r=>String(get(r,c))!==String(v));return q;},
+      gt(c,v){st.filters.push(r=>get(r,c)>v);return q;},gte(c,v){st.filters.push(r=>get(r,c)>=v);return q;},lt(c,v){st.filters.push(r=>get(r,c)<v);return q;},lte(c,v){st.filters.push(r=>get(r,c)<=v);return q;},
+      in(c,a){st.filters.push(r=>(a||[]).map(String).includes(String(get(r,c))));return q;},is(c,v){st.filters.push(r=>v===null?get(r,c)==null:get(r,c)===v);return q;},
+      like(c,p){const re=new RegExp('^'+String(p).replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/%/g,'.*')+'$');st.filters.push(r=>re.test(String(get(r,c)||'')));return q;},
+      ilike(c,p){const re=new RegExp('^'+String(p).replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/%/g,'.*')+'$','i');st.filters.push(r=>re.test(String(get(r,c)||'')));return q;},
+      not(c,o,v){if(o==='is')st.filters.push(r=>!(v===null?get(r,c)==null:get(r,c)===v));else if(o==='eq')st.filters.push(r=>String(get(r,c))!==String(v));return q;},
+      or(){return q;},contains(){return q;},overlaps(){return q;},textSearch(){return q;},match(o){Object.keys(o||{}).forEach(k=>q.eq(k,o[k]));return q;},
+      order(c,o){st.order.push([c,!(o&&o.ascending===false)]);return q;},limit(n){st.limit=n;return q;},range(a,b){st.limit=b+1;return q;},
+      single(){st.single='single';return q;},maybeSingle(){st.single='maybe';return q;},
+      then(res,rej){return run().then(res,rej);},catch(f){return run().catch(f);}
+    };
+    function embed(r){if(!st.rel.length)return r;const o={...r};st.rel.forEach(rn=>{const fk=FK[rn]||rn.replace(/s$/,'')+'_id';const t=T[rn]||[];o[rn]=t.find(x=>String(x.id)===String(r[fk]))||null;});return o;}
+    async function run(){
+      T[table]=T[table]||[];let rows=T[table];
+      if(st.op==='insert'||st.op==='upsert'){const arr=(Array.isArray(st.payload)?st.payload:[st.payload]).map(p=>({id:id(),created_at:new Date().toISOString(),token:Math.random().toString(36).slice(2,14),...p}));
+        if(st.op==='upsert'){arr.forEach(p=>{const i=rows.findIndex(r=>r.id===p.id);if(i>=0)rows[i]={...rows[i],...p};else rows.push(p);});}else rows.push(...arr);
+        const out=arr.map(embed);return {data:st.single?out[0]:(st.cols?out:null),error:null};}
+      let m=rows.filter(r=>st.filters.every(f=>f(r)));
+      if(st.op==='update'){m.forEach(r=>Object.assign(r,st.payload));return {data:m.map(embed),error:null};}
+      if(st.op==='delete'){T[table]=rows.filter(r=>!m.includes(r));return {data:null,error:null};}
+      st.order.slice().reverse().forEach(([c,asc])=>{m=m.slice().sort((a,b)=>{const x=num(a[c]),y=num(b[c]);return (x>y?1:x<y?-1:0)*(asc?1:-1);});});
+      if(st.limit!=null)m=m.slice(0,st.limit);
+      const out=m.map(embed);
+      if(st.head)return {data:null,count:out.length,error:null};
+      if(st.single){if(out.length===1||(st.single==='maybe'&&out.length<=1))return {data:out[0]||null,error:null};if(st.single==='maybe')return {data:out[0]||null,error:null};return {data:null,error:{message:'No single row found'}};}
+      return {data:out,count:st.count?out.length:undefined,error:null};
+    }
+    return q;
+  }
+  const fake={from:t=>Q(t),rpc:async()=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}}),signOut:async()=>({}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+    storage:{from:()=>({upload:async()=>({data:null,error:{message:'Uploads are switched off in the demo.'}}),getPublicUrl:()=>({data:{publicUrl:''}}),remove:async()=>({data:null,error:null}),list:async()=>({data:[],error:null})})},
+    channel:()=>({on(){return this;},subscribe(){return this;}}),removeChannel(){}};
+  db=fake;taskDb=fake;
+  // block anything that would reach real services (emails, notifications, edge functions)
+  const _f=window.fetch.bind(window);window.fetch=(u,o)=>{if(String(u).includes('supabase.co'))return Promise.resolve(new Response('{"ok":true}',{status:200,headers:{'content-type':'application/json'}}));return _f(u,o);};
+  const bn=document.createElement('div');bn.id='demo-banner';bn.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#C9A24B;color:#1B2A4A;text-align:center;font:700 12.5px Arial;padding:5px 8px;pointer-events:none';bn.textContent='DEMO — practice data only. Nothing here is real, and changes reset when you refresh.';document.body.appendChild(bn);document.body.style.paddingTop='26px';
+}
+
 async function handleLogin(){
   const user=document.getElementById('login-user').value.trim();
   const pass=document.getElementById('login-pass').value.trim();
+  if(/^demo/i.test(user)&&pass===DEMO_PASS)demoActivate();
   const err=document.getElementById('login-error');
   err.textContent='';
   if(!user||!pass){err.textContent='Please enter your username and access code.';return;}
@@ -5827,7 +5913,7 @@ function spBuildNav(){
     if(n.nodeType===8){const t=n.nodeValue.trim().toUpperCase();const i=SP_MAP.findIndex(m=>t.startsWith(m[0]));if(i>=0){cur=SP_MAP[i][1];ord=i*10;}}
     else if(n.nodeType===1&&n.id!=='sp-nav'){n.dataset.spg=cur;n.style.order=ord++;}
   });
-  {const lq=document.getElementById('sp-low-stock-top'),qq=document.getElementById('sp-quick');if(lq){lq.dataset.spg='today stock';lq.style.order=-3;}if(qq){qq.dataset.spg='today';qq.style.order=-2;}}
+  {{const sq=document.getElementById('sp-sotm-top');if(sq){sq.dataset.spg='today';sq.style.order=-4;}}const lq=document.getElementById('sp-low-stock-top'),qq=document.getElementById('sp-quick');if(lq){lq.dataset.spg='today stock';lq.style.order=-3;}if(qq){qq.dataset.spg='today';qq.style.order=-2;}}
   const up=id=>{let e=document.getElementById(id);while(e&&e.parentElement!==box)e=e.parentElement;return e;};
   const form=up('sp-details-form-box');if(form)form.dataset.spg='me';
   const nag=up('sp-details-nag');if(nag){nag.dataset.spg='today';nag.style.order=25;}
@@ -6150,6 +6236,7 @@ async function showStaffPortal(staff){
 
   // Notice board (from client)
   await loadNotices(staff.client_id,'sp-notices-list',false);
+  try{await sotmLoadTop(staff.client_id,staff.id);}catch(e){console.error(e);}
   // Knowledge Base (read-only, shows the latest as soon as it's updated)
   await loadKnowledgeBase(staff.client_id,'sp-kb-list',false,true);
 
@@ -11335,25 +11422,104 @@ async function rcOpen(id){
   const rs=_rcRoles.filter(r=>r.intake_id===id);
   document.getElementById('recruit-body').innerHTML=`<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn-sm" onclick="loadRecruit()">← Back</button><button class="btn-sm" onclick="rcEditIntake('${id}')">Edit intake</button></div>
   <div class="card" style="padding:14px 16px;margin-bottom:12px"><strong>${rcEsc(it.company_name)}</strong><div style="font-size:12px;color:var(--muted)">📍 ${rcEsc((it.data||{}).city||'—')} · ${it.client_id?'Linked to client':'<span style="color:var(--danger)">Not linked to a client yet</span>'}</div></div>
-  ${rs.map(r=>`<div class="card" style="padding:14px 16px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><strong>${rcEsc(r.role_name)}</strong> ×${r.num_needed||1}<div style="font-size:12px;color:var(--muted)">${r.gender&&r.gender!=='Any'?(r.gender==='M'?'Male':'Female')+' · ':''}${r.age_min||r.age_max?`Age ${r.age_min||'any'}–${r.age_max||'any'} · `:''}${r.min_exp?r.min_exp+'y+ exp · ':''}${r.pay_monthly?'₦'+Number(r.pay_monthly).toLocaleString()+' · ':''}${rcEsc(r.job_type||'')}</div></div><button class="btn-add" onclick="rcFind('${id}','${r.id}')">🎯 Find matches</button></div><div id="rc-res-${r.id}"></div></div>`).join('')||'<p style="font-size:13px;color:var(--muted)">No roles on this intake. Click Edit intake to add roles.</p>'}`;
+  ${rs.map(r=>`<div class="card" style="padding:14px 16px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><strong>${rcEsc(r.role_name)}</strong> ×${r.num_needed||1}<div style="font-size:12px;color:var(--muted)">${r.gender&&r.gender!=='Any'?(r.gender==='M'?'Male':'Female')+' · ':''}${r.age_min||r.age_max?`Age ${r.age_min||'any'}–${r.age_max||'any'} · `:''}${r.min_exp?r.min_exp+'y+ exp · ':''}${r.pay_monthly?'₦'+Number(r.pay_monthly).toLocaleString()+' · ':''}${rcEsc(r.job_type||'')}</div></div><button class="btn-add" onclick="rcFind('${id}','${r.id}')">🎯 Find matches</button></div><div id="rc-res-${r.id}"></div><div id="rc-vid-${r.id}"></div></div>`).join('')||'<p style="font-size:13px;color:var(--muted)">No roles on this intake. Click Edit intake to add roles.</p>'}`;
+  rs.forEach(r=>rcVideoPanel(id,r.id));
 }
 async function rcFind(iid,rid){
   const box=document.getElementById('rc-res-'+rid);box.innerHTML='<p style="font-size:13px;color:var(--muted)">Checking everyone in the Talent Pool…</p>';
   const it=_rcIntakes.find(x=>x.id===iid),role=_rcRoles.find(x=>x.id===rid);
   const {data:pool}=await db.from('talent_pool').select('*').neq('status','Rejected');
+  const {data:inv}=await db.from('video_invites').select('talent_id').eq('role_id',rid);const doneIds=new Set((inv||[]).map(x=>x.talent_id));
   const ok=[],no=[],old=[];
-  (pool||[]).forEach(a=>{if(!a.form_version){old.push(a);return;}const m=rcMatch(a,role,it);(m.F.length?no:ok).push({a,m});});
+  (pool||[]).forEach(a=>{if(doneIds.has(a.id))return;if(!a.form_version){old.push(a);return;}const m=rcMatch(a,role,it);(m.F.length?no:ok).push({a,m});});
   ok.sort((x,y)=>(y.m.roleOk-x.m.roleOk)||(x.m.W.length-y.m.W.length));
-  window._rcLast={it,role};
+  window._rcLast={it,role};window._rcRes={};ok.concat(no).forEach(x=>{window._rcRes[x.a.id]=x;});
   const pill=(t,c)=>`<span style="display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;margin:2px 4px 0 0;background:${c==='r'?'#fde8e6':'#fff3d6'};color:${c==='r'?'#b3261e':'#8a5a00'}">${rcEsc(t)}</span>`;
-  const row=({a,m},bad)=>`<div style="padding:10px 0;border-top:1px solid var(--border)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><strong style="font-size:13px">${rcEsc(a.full_name)}</strong> <span style="font-size:12px;color:var(--muted)">${rcEsc(a.city||'')} · ${a.age||'?'}y · ${a.exp_years!=null?a.exp_years+'y exp':''} · ${rcEsc(a.position_applied||'')}</span><div style="font-size:12px;color:var(--muted)">📞 ${rcEsc(a.phone||'—')}</div></div>
-   ${bad?'':`<div style="display:flex;gap:6px"><a class="btn-sm" style="text-decoration:none" target="_blank" href="https://wa.me/${String(a.phone||'').replace(/\D/g,'').replace(/^0/,'234')}">WhatsApp</a><button class="btn-sm" onclick="rcShortlist('${a.id}',this)">→ Shortlist &amp; send offer</button></div>`}</div>
+  const row=({a,m},bad)=>`<div style="padding:10px 0;border-top:1px solid var(--border)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><input type="checkbox" class="${bad?'rc-dk':'rc-ck'}" data-id="${a.id}" ${bad?'':'checked'} style="width:auto;margin-right:6px"><strong style="font-size:13px">${rcEsc(a.full_name)}</strong> <span style="font-size:12px;color:var(--muted)">${rcEsc(a.city||'')} · ${a.age||'?'}y · ${a.exp_years!=null?a.exp_years+'y exp':''} · ${rcEsc(a.position_applied||'')}</span><div style="font-size:12px;color:var(--muted)">📞 ${rcEsc(a.phone||'—')}</div></div>
+   ${bad?'':`<div style="display:flex;gap:6px"><a class="btn-sm" style="text-decoration:none" target="_blank" href="https://wa.me/${String(a.phone||'').replace(/\D/g,'').replace(/^0/,'234')}">WhatsApp</a></div>`}</div>
    <div>${m.F.map(x=>pill(x,'r')).join('')}${m.W.map(x=>pill(x,'w')).join('')}</div></div>`;
   box.innerHTML=`<div style="margin-top:12px;font-size:13px"><strong style="color:#1a7f37">✅ ${ok.length} match</strong> · <span style="color:#b3261e">${no.length} excluded</span>${old.length?` · <span style="color:var(--muted)">${old.length} older applicants (no details)</span>`:''}</div>
-   ${ok.map(x=>row(x,false)).join('')||'<p style="font-size:12.5px;color:var(--muted)">No one matches yet.</p>'}
-   ${no.length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;color:#b3261e">Show excluded (${no.length}) and why</summary>${no.map(x=>row(x,true)).join('')}</details>`:''}
+   ${ok.length?`<div style="margin:10px 0 4px"><button class="btn-add" onclick="rcInviteSel('${iid}','${rid}')">🎥 Invite ticked people to the video stage</button> <span style="font-size:11.5px;color:var(--muted)">untick anyone you don't want</span></div>`:''}
+  ${ok.map(x=>row(x,false)).join('')||'<p style="font-size:12.5px;color:var(--muted)">No one matches yet.</p>'}
+   ${no.length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;color:#b3261e">Show excluded (${no.length}) and why</summary><div style="margin:8px 0"><button class="btn-sm" onclick="rcDeclineSel('${iid}','${rid}')">✖ Decline ticked people for this role</button> <span style="font-size:11.5px;color:var(--muted)">tick the ones to turn down (they stay in the pool for other jobs)</span></div>${no.map(x=>row(x,true)).join('')}</details>`:''}
    ${old.length?`<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Older applicants without the new details (${old.length})</summary>${old.map(a=>`<div style="padding:6px 0;border-top:1px solid var(--border);font-size:12.5px">${rcEsc(a.full_name)} · ${rcEsc(a.position_applied||'')} · ${rcEsc(a.phone||'')}</div>`).join('')}</details>`:''}`;
 }
+// ══ VIDEO SCREENING STAGE ══
+const VQ_BASE=['Please introduce yourself and tell us where you live.','Why do you want this job, and why should we choose you?','Tell us about your last job or experience, and why you left (or are leaving).','Are you able to work the schedule we described (days, hours, and any nights or weekends)? Tell us honestly.','How long would you like to stay in this job?'];
+const VQ_ROLE=[[/waiter|waitress|server|steward|barista|bar/i,['A guest complains that their food is late. What do you say and do?','How do you stay calm and polite when the restaurant is very busy?']],
+[/cook|chef|kitchen/i,['Tell us what dishes you can cook confidently.','How do you keep the kitchen clean and food safe?']],
+[/clean|housekeep|laund/i,['How would you clean a bathroom from start to finish?','What do you do if you find money or a valuable item left behind?']],
+[/secur|guard/i,['What would you do if a stranger tried to enter without permission?','How do you stay alert on a long night shift?']],
+[/driver/i,['What type of vehicle have you driven, and for how long?','What would you do if the car broke down with a passenger inside?']],
+[/cashier|sales|shop|attendant/i,['How do you handle cash so there are never mistakes?','A customer says they were given the wrong change. What do you do?']],
+[/reception|admin|assistant|secretary/i,['How would you greet and handle a visitor and a phone call at the same time?','How do you keep records organised?']],
+[/care|nurse|nanny|child/i,['Tell us about your experience caring for other people.','What would you do in an emergency while the person is in your care?']]];
+function vqFor(role){const x=VQ_ROLE.find(r=>r[0].test(role||''));const qs=VQ_BASE.slice();if(x)qs.splice(3,0,...x[1]);return qs;}
+function vqMsg(v){return `Hello ${v.candidate_name}, thank you for applying through Haida Yammar Limited. You have passed our first check for ${v.role_name}${v.company_name?' at '+v.company_name:''}. Next step: please record a short video answering a few questions. Everything is on this link: ${obLink('video',v.token)}`;}
+function vqNoMsg(v){return `Hello ${v.candidate_name}, thank you for applying for ${v.role_name}${v.company_name?' at '+v.company_name:''} through Haida Yammar Limited. After reviewing your details, we are unable to take you forward for this role${v.decline_reason?' ('+v.decline_reason+')':''}. We will keep your details and contact you if a suitable opening comes up. We wish you the very best.`;}
+function vqYesMsg(v){return `Hello ${v.candidate_name}, we watched your video — well done! We would like to invite you to a short interview for ${v.role_name}${v.company_name?' at '+v.company_name:''}. Please reply with the days and times this week that suit you.`;}
+const vqMail=(v,subj,body)=>v.candidate_email?`<a class="btn-sm" style="text-decoration:none" href="mailto:${encodeURIComponent(v.candidate_email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}">✉ Email</a>`:'';
+const vqSendBtns=(v,body,subj)=>`<a class="btn-sm" style="text-decoration:none;background:#1a7f37;color:#fff" target="_blank" href="${obWa(v.candidate_phone,body)}">WhatsApp</a> ${vqMail(v,subj,body)}`;
+function rcTicked(cls){return [...document.querySelectorAll('.'+cls+':checked')].map(e=>e.dataset.id);}
+async function rcInviteSel(iid,rid){
+  const ids=rcTicked('rc-ck');if(!ids.length){alert('Tick at least one person.');return;}
+  if(!obBase()){alert('Add your application site link first.');return;}
+  const role=_rcRoles.find(x=>x.id===rid);
+  window._vqIds=ids;
+  stkOpenModal('Video questions',`<p style="font-size:13px;color:var(--ink2);margin:0 0 8px">${ids.length} ${ids.length===1?'person':'people'} will get these questions. One per line — edit freely.</p><textarea id="vq-q" rows="9" style="width:100%;font-size:14px;padding:10px;border:1px solid var(--border);border-radius:10px">${vqFor(role.role_name).join('\n')}</textarea><div style="margin-top:12px"><button class="btn-save" id="vq-go" onclick="rcInviteGo('${iid}','${rid}')">Create invites</button></div><div id="vq-out"></div>`,560);
+}
+async function rcInviteGo(iid,rid){
+  const it=_rcIntakes.find(x=>x.id===iid),role=_rcRoles.find(x=>x.id===rid);
+  const qs=document.getElementById('vq-q').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!qs.length){alert('Add at least one question.');return;}
+  const btn=document.getElementById('vq-go');btn.disabled=true;btn.textContent='Creating…';
+  const rows=window._vqIds.map(id=>{const a=window._rcRes[id].a;return {talent_id:a.id,intake_id:iid,role_id:rid,candidate_name:a.full_name,candidate_phone:a.phone,candidate_email:a.email,role_name:role.role_name,company_name:it.company_name,city:(it.data||{}).city||null,questions:qs,status:'Invited'};});
+  const {data,error}=await db.from('video_invites').insert(rows).select();
+  if(error){alert('Could not create invites: '+error.message+'\n\nHave you run video_screening.sql in Supabase?');btn.disabled=false;btn.textContent='Create invites';return;}
+  await logActivity('Invited to video stage',role.role_name+' – '+rows.length,it.client_id);
+  btn.remove();
+  document.getElementById('vq-out').innerHTML=`<div class="success-msg" style="margin-top:12px">✓ ${data.length} invited. Send each one their link:</div>`+data.map(v=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--border)"><span style="font-size:13px">${rcEsc(v.candidate_name)}</span><span>${vqSendBtns(v,vqMsg(v),'Next step: short video – '+v.role_name)}</span></div>`).join('');
+  rcFind(iid,rid);rcVideoPanel(iid,rid);
+}
+async function rcDeclineSel(iid,rid){
+  const ids=rcTicked('rc-dk');if(!ids.length){alert('Tick the people to decline first.');return;}
+  if(!confirm(`Decline ${ids.length} ${ids.length===1?'person':'people'} for this role? They stay in the Talent Pool for other jobs.`))return;
+  const it=_rcIntakes.find(x=>x.id===iid),role=_rcRoles.find(x=>x.id===rid);
+  const rows=ids.map(id=>{const x=window._rcRes[id];return {talent_id:id,intake_id:iid,role_id:rid,candidate_name:x.a.full_name,candidate_phone:x.a.phone,candidate_email:x.a.email,role_name:role.role_name,company_name:it.company_name,status:'Declined',decline_reason:(x.m.F[0]||'').slice(0,120),decided_at:new Date().toISOString()};});
+  const {data,error}=await db.from('video_invites').insert(rows).select();
+  if(error){alert('Could not save: '+error.message+'\n\nHave you run video_screening.sql in Supabase?');return;}
+  await logActivity('Declined for role',role.role_name+' – '+rows.length,it.client_id);
+  stkOpenModal('Send the decline messages',`<p style="font-size:13px;color:var(--ink2);margin:0 0 8px">Saved. Tap to send each polite message:</p>`+data.map(v=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--border)"><span style="font-size:13px">${rcEsc(v.candidate_name)}<br><span style="font-size:11px;color:var(--muted)">${rcEsc(v.decline_reason||'')}</span></span><span>${vqSendBtns(v,vqNoMsg({...v,decline_reason:''}),'Your application – '+v.role_name)}</span></div>`).join(''),560);
+  rcFind(iid,rid);rcVideoPanel(iid,rid);
+}
+function vqEmbed(u){let m=u.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);if(m)return 'https://www.youtube.com/embed/'+m[1];m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(m)return 'https://drive.google.com/file/d/'+m[1]+'/preview';return '';}
+async function rcVideoPanel(iid,rid){
+  const box=document.getElementById('rc-vid-'+rid);if(!box)return;
+  const {data}=await db.from('video_invites').select('*').eq('role_id',rid).order('invited_at',{ascending:false});
+  const L=(data||[]);window._vqRows=Object.assign(window._vqRows||{},Object.fromEntries(L.map(v=>[v.id,v])));
+  if(!L.length){box.innerHTML='';return;}
+  const g=st=>L.filter(v=>v.status===st);const rec=g('Received'),inv=g('Invited'),pas=g('Passed'),dec=g('Declined');
+  const days=d=>Math.max(0,Math.round((Date.now()-new Date(d))/864e5));
+  const card=v=>{const u=(v.links||[])[0],em=u?vqEmbed(u):'';return `<div style="padding:10px 12px;border:1.5px solid #e0a800;background:#fffaf0;border-radius:10px;margin-bottom:8px"><div style="font-weight:700;font-size:13px">${rcEsc(v.candidate_name)} <span style="font-weight:400;color:var(--muted);font-size:12px">· sent ${days(v.submitted_at)===0?'today':days(v.submitted_at)+'d ago'}</span></div>
+    <div style="margin:8px 0"><a class="btn-sm" style="text-decoration:none;background:var(--ink);color:#fff" target="_blank" href="${rcEsc(u||'#')}">▶ Watch video</a> ${em?`<button class="btn-sm" onclick="this.parentNode.nextElementSibling.style.display='block';this.remove()">Show here</button>`:''}</div>${em?`<iframe src="${em}" style="display:none;width:100%;height:210px;border:0;border-radius:10px" allowfullscreen></iframe>`:''}
+    <details style="font-size:12px;color:var(--muted);margin:4px 0"><summary style="cursor:pointer">Questions asked</summary><ol style="margin:6px 0 0 18px">${(v.questions||[]).map(q=>'<li>'+rcEsc(q)+'</li>').join('')}</ol></details>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn-save" style="padding:8px 14px" onclick="vqDecide('${iid}','${rid}','${v.id}','Passed')">✅ Pass → interview</button><button class="btn-danger" onclick="vqDecide('${iid}','${rid}','${v.id}','Declined')">✖ Decline</button></div></div>`;};
+  box.innerHTML=`<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border)"><div style="font-weight:700;font-size:13.5px;margin-bottom:8px">🎥 Video stage <span style="font-weight:400;color:var(--muted);font-size:12px">· ${rec.length} to review · ${inv.length} waiting · ${pas.length} passed · ${dec.length} declined</span></div>
+   ${rec.map(card).join('')}
+   ${inv.length?`<details ${rec.length?'':'open'} style="margin-bottom:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--ink2)">Waiting for their video (${inv.length})</summary>${inv.map(v=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--border);font-size:13px"><span>${rcEsc(v.candidate_name)} <span style="color:${days(v.invited_at)>=3?'#b3261e':'var(--muted)'};font-size:11.5px">· invited ${days(v.invited_at)===0?'today':days(v.invited_at)+'d ago'}${days(v.invited_at)>=3?' — nudge':''}</span></span><span>${vqSendBtns(v,vqMsg(v),'Reminder: short video – '+v.role_name)}</span></div>`).join('')}</details>`:''}
+   ${pas.length?`<details open style="margin-bottom:8px"><summary style="cursor:pointer;font-size:12.5px;color:#1a7f37;font-weight:600">Passed — next: interview (${pas.length})</summary>${pas.map(v=>`<div style="padding:6px 0;border-top:1px solid var(--border);font-size:13px"><div>${rcEsc(v.candidate_name)}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${vqSendBtns(v,vqYesMsg(v),'Interview invitation – '+v.role_name)}<button class="btn-sm" onclick="vqSchedule('${v.id}')">🗣 Schedule interview</button><button class="btn-sm" onclick="vqOffer('${iid}','${rid}','${v.talent_id}',this)">→ Shortlist &amp; send offer</button></div></div>`).join('')}</details>`:''}
+   ${dec.length?`<details style="margin-bottom:4px"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Declined (${dec.length})</summary>${dec.map(v=>`<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)">${rcEsc(v.candidate_name)}${v.decline_reason?' — '+rcEsc(v.decline_reason):''}</div>`).join('')}</details>`:''}</div>`;
+}
+async function vqDecide(iid,rid,vid,st){
+  const v=(window._vqRows||{})[vid];let reason='';
+  if(st==='Declined'){reason=prompt('Short reason (optional, e.g. "not the right fit for this role"). It is included in their message.','')||'';}
+  const {error}=await db.from('video_invites').update({status:st,decline_reason:reason||null,decided_at:new Date().toISOString()}).eq('id',vid);
+  if(error){alert('Could not save: '+error.message);return;}
+  await logActivity(st==='Passed'?'Passed video screening':'Declined after video',v.candidate_name+' – '+v.role_name,(_rcIntakes.find(x=>x.id===iid)||{}).client_id);
+  if(st==='Declined'){const vv={...v,decline_reason:reason};stkOpenModal('Send the decline message',`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${rcEsc(v.candidate_name)}</span><span>${vqSendBtns(vv,vqNoMsg(vv),'Your application – '+v.role_name)}</span></div>`,480);}
+  rcVideoPanel(iid,rid);
+}
+function vqSchedule(vid){const v=window._vqRows[vid];openScheduleInterviewModal(v.talent_id,v.candidate_name,v.role_name);}
+function vqOffer(iid,rid,talentId,btn){const it=_rcIntakes.find(x=>x.id===iid),role=_rcRoles.find(x=>x.id===rid);window._rcLast={it,role};rcShortlist(talentId,btn);}
 async function rcShortlist(applicantId,btn){
   const {it,role}=window._rcLast||{};if(!it)return;
   if(!obBase()){alert('Add your application site link first.');return;}
@@ -14267,14 +14433,69 @@ async function addQcEntry(){
   if(document.getElementById('portal-qc-list'))loadQc(_qcClientId,'portal-qc-list',true);
 }
 
+
+// ══ STAFF OF THE MONTH ══
+async function sotmGet(clientId){
+  try{const {data,error}=await db.from('client_spotlight').select('*').eq('client_id',clientId).order('created_at',{ascending:false}).limit(1);if(error)return null;return (data&&data[0])||null;}catch(e){return null;}
+}
+function sotmEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function sotmMonth(r){const d=new Date(r.created_at||Date.now());return d.toLocaleString('en-GB',{month:'long',year:'numeric'});}
+function sotmHtml(r,big){
+  const photo=r.photo_url?`<img src="${sotmEsc(r.photo_url)}" style="width:${big?64:48}px;height:${big?64:48}px;border-radius:50%;object-fit:cover;border:2px solid #fff">`:`<div style="width:${big?64:48}px;height:${big?64:48}px;border-radius:50%;background:#fff;color:#b8860b;display:flex;align-items:center;justify-content:center;font-size:${big?28:22}px;font-weight:700">${sotmEsc((r.staff_name||'?').charAt(0).toUpperCase())}</div>`;
+  return `<div style="display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#f6e3a1,#e8c45c);border:1.5px solid #c9a227;border-radius:14px;padding:${big?'16px 18px':'12px 16px'};font-family:Arial;color:#3d2e00">
+    ${photo}
+    <div style="flex:1;min-width:0"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700">🏆 Staff of the Month · ${sotmMonth(r)}</div>
+    <div style="font-size:${big?20:17}px;font-weight:700;margin-top:2px">${sotmEsc(r.staff_name)}</div>
+    ${r.message?`<div style="font-size:13px;margin-top:4px">${sotmEsc(r.message)}</div>`:''}</div></div>`;
+}
+async function sotmCard(clientId,targetId,canPost){
+  const r=await sotmGet(clientId);
+  let h=r?`<div style="margin-bottom:12px">${sotmHtml(r,false)}</div>`:'';
+  if(canPost&&currentUser&&(currentUser.role!=='staff')){
+    h+=`<div style="margin-bottom:14px"><button class="btn-add" onclick="sotmOpen('${clientId}','${targetId}')">🏆 ${r?'Change':'Set'} Staff of the Month</button>${r?` <button class="btn-danger" onclick="sotmClear('${r.id}','${clientId}','${targetId}')">Remove</button>`:''}<div id="sotm-form-${targetId}"></div></div>`;
+  }
+  return h;
+}
+async function sotmOpen(clientId,targetId){
+  const {data}=await db.from('client_staff').select('id,name,photo_url').eq('client_id',clientId).neq('status','Terminated').order('name',{ascending:true});
+  const el=document.getElementById('sotm-form-'+targetId);if(!el)return;
+  window._sotmStaff=data||[];
+  el.innerHTML=`<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+    <select id="sotm-pick" style="padding:8px 10px;border:1px solid var(--border);border-radius:9px;font-size:13px">${(data||[]).map(s=>`<option value="${s.id}">${sotmEsc(s.name)}</option>`).join('')}</select>
+    <input id="sotm-msg" type="text" placeholder="Short message (e.g. Always on time and kind to customers)" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;font-size:13px">
+    <button class="btn-add" onclick="sotmSave('${clientId}','${targetId}')">Save</button></div>`;
+}
+async function sotmSave(clientId,targetId){
+  const id=document.getElementById('sotm-pick').value;const st=(window._sotmStaff||[]).find(x=>String(x.id)===String(id));
+  if(!st){alert('Pick a staff member first.');return;}
+  const poster=(currentUser&&currentUser.name)||'Haida Consulting';
+  const {error}=await db.from('client_spotlight').insert({client_id:clientId,staff_id:st.id,staff_name:st.name,photo_url:st.photo_url||null,message:document.getElementById('sotm-msg').value.trim(),posted_by:poster});
+  if(error){alert('Could not save: '+error.message+'\n\nRun staff_of_the_month.sql in Supabase first.');return;}
+  loadNotices(clientId,targetId,true);
+}
+async function sotmClear(id,clientId,targetId){
+  if(!confirm('Remove the current Staff of the Month?'))return;
+  await db.from('client_spotlight').delete().eq('id',id);
+  loadNotices(clientId,targetId,true);
+}
+async function sotmLoadTop(clientId,staffId){
+  const el=document.getElementById('sp-sotm-top');if(!el)return;
+  const r=await sotmGet(clientId);
+  if(!r){el.style.display='none';return;}
+  const me=String(r.staff_id)===String(staffId);
+  el.style.display='block';el.style.marginBottom='14px';
+  el.innerHTML=(me?`<div style="font-family:Arial;font-size:15px;font-weight:700;color:#8a6d00;margin-bottom:6px">🎉 Congratulations — you're Staff of the Month!</div>`:'')+sotmHtml(r,true);
+}
+
 // ══ NOTICE BOARD (shared) ══
 let _notClientId=null;
 async function loadNotices(clientId,targetId,canPost){
   _notClientId=clientId;
+  const spot=await sotmCard(clientId,targetId,canPost);
   const {data}=await db.from('client_notices').select('*').eq('client_id',clientId).order('created_at',{ascending:false});
   const rows=data||[];const el=document.getElementById(targetId);if(!el)return;
-  if(!rows.length){el.innerHTML='<p style="font-family:Arial;font-size:13px;color:var(--muted)">No notices posted.</p>';return;}
-  el.innerHTML=rows.map(n=>`<div style="border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:9px;padding:12px 16px;margin-bottom:10px;background:var(--gold-light)">
+  if(!rows.length){el.innerHTML=spot+'<p style="font-family:Arial;font-size:13px;color:var(--muted)">No notices posted.</p>';return;}
+  el.innerHTML=spot+rows.map(n=>`<div style="border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:9px;padding:12px 16px;margin-bottom:10px;background:var(--gold-light)">
     <div style="display:flex;justify-content:space-between;gap:8px">
       <div style="font-family:Arial;font-size:13px;font-weight:700;color:var(--ink)">📌 ${n.title}</div>
       <button class="btn-danger" onclick="deleteNotice('${n.id}','${targetId}','${clientId}')">Del</button>
@@ -15991,7 +16212,7 @@ const _origShowAdminTab = showAdminTab;
 const _origLoadApp = loadClients;
 
 // ══ UTILS ══
-const DIRECT_DELETE_TABLES=['client_staff','actions','documents','client_notices','client_qc','shifts','shift_assignments','client_inventory','staff_trainings','staff_notes','staff_candidates','talent_pool','course_enrollments','interview_sessions','interview_templates','screening_invites','screening_templates','courses','projects','project_tasks'];
+const DIRECT_DELETE_TABLES=['client_staff','actions','documents','client_notices','client_spotlight','client_qc','shifts','shift_assignments','client_inventory','staff_trainings','staff_notes','staff_candidates','talent_pool','course_enrollments','interview_sessions','interview_templates','screening_invites','screening_templates','courses','projects','project_tasks'];
 async function deleteRow(table,id,reloadFn){
   const canDelete=currentUser&&(currentUser.isOwner||DIRECT_DELETE_TABLES.includes(table));
   if(!canDelete){
@@ -17495,6 +17716,6 @@ document.getElementById('rf-client').addEventListener('change',()=>renderTypeFie
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 23 Nov · 18:00 (stock: use pieces out of a carton)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 30 Nov · 22:50 (staff of the month)</div>
 </body>
 </html>
