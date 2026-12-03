@@ -1282,6 +1282,7 @@ self.addEventListener('notificationclick',function(e){
         <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--border)">
           <div class="page-title" style="font-size:20px">📝 Daily Reports</div>
           <div class="page-sub">What staff logged as their day's work, for the date selected above</div>
+          <div id="dhr-report-check"></div>
           <div id="dhr-daily-reports-list"></div>
         </div>
 
@@ -13946,7 +13947,7 @@ function stkRender(id){
     el.innerHTML=`<div class="card" style="padding:18px;font-family:Arial;font-size:13px">The stock system needs its database tables first — run <strong>stock_system_migration.sql</strong> in Supabase, then refresh. <span style="color:var(--muted)">(${stkEsc(S.err)})</span></div>`;return;
   }
   const canManage=S.ctx!=='sp'||!!S.isAdmin;
-  const tabs=S.only?[]:(S.ctx==='sp'?(S.isAdmin?[['stock','📦 Stock list'],['usage','⚡ Quick update'],['count','✅ Stock count']]:[['usage','⚡ Quick update']]):[['stock','📦 Stock'],['usage','⚡ Quick update'],['count','✅ Stock count'],['activity','📊 Daily summary'],['figures','📒 Figures & export']]);
+  const tabs=S.only?[]:(S.ctx==='sp'?(S.isAdmin?[['stock','📦 Stock list'],['usage','⚡ Quick update'],['log','📋 Recorded'],['count','✅ Stock count']]:[['usage','⚡ Quick update'],['log','📋 Recorded']]):[['stock','📦 Stock'],['usage','⚡ Quick update'],['log','📋 Recorded'],['count','✅ Stock count'],['activity','📊 Daily summary'],['figures','📒 Figures & export']]);
   const cs=stkCountStatus(S);
   const low=S.items.filter(i=>i.is_active&&['low','out'].includes(stkStatus(i)));
   let head='';
@@ -13960,6 +13961,7 @@ function stkRender(id){
   if(S.tab==='stock')body=stkViewStock(id,S,canManage,low,cs);
   else if(S.tab==='usage')body=stkViewUsage(id,S);
   else if(S.tab==='count')body=stkViewCount(id,S,cs,canManage);
+  else if(S.tab==='log')body=stkViewLog(id,S);
   else if(S.tab==='figures')body=stkViewFigures(id,S);
   else body=stkViewActivity(id,S);
   el.innerHTML=head+body;
@@ -14178,8 +14180,32 @@ async function stkSubmitUsage(id){
   const newLow=S.items.filter(i=>i.is_active&&['low','out'].includes(stkStatus(i))&&entries.some(e=>e.id===i.id));
   stkRender(id);
   const fb2=document.getElementById('usage-fb-'+id);
-  if(fb2)fb2.innerHTML=`<div class="success-msg">✓ Saved ${entries.length} item${entries.length===1?'':'s'}. Stock updated automatically.</div>${newLow.length?`<div class="stk-alert" style="margin-top:8px"><div>🔴 <strong>Now low:</strong> ${newLow.map(i=>stkEsc(i.item_name)).join(', ')} — tell the manager to reorder.</div></div>`:''}`;
+  if(fb2)fb2.innerHTML=`<div class="success-msg">✓ Saved ${entries.length} item${entries.length===1?'':'s'}: ${entries.map(e=>{const it=S.items.find(i=>i.id===e.id);return stkEsc(it?it.item_name:'')+' '+(S.mode==='received'?'+':'−')+_fq(e.q);}).slice(0,6).join(', ')}${entries.length>6?' …':''}. Stock updated.<div style="margin-top:6px"><button class="btn-sm" onclick="stkTab('${id}','log')">📋 See everything recorded</button></div></div>${newLow.length?`<div class="stk-alert" style="margin-top:8px"><div>🔴 <strong>Now low:</strong> ${newLow.map(i=>stkEsc(i.item_name)).join(', ')} — tell the manager to reorder.</div></div>`:''}`;
 }
+
+// ── RECORDED: phone-friendly list of everything entered ──
+function stkViewLog(id,S){
+  const today=localDateStr();const date=S.logDate||today;
+  const yest=localDateStr(new Date(Date.now()-86400000));
+  const mv=S.moves.filter(m=>m.move_date===date).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  const cnts=S.counts.filter(c=>c.count_date===date);
+  const lab={used:['Used','−','#8a2a1a','#fdecea'],received:['Delivered','+','#17693a','#e9f6ee'],waste:['Wasted','−','#8a5a00','#fff6dc'],adjustment:['Adjusted','±','#444','#f1f1f1'],count:['Count fix','±','#444','#f1f1f1']};
+  const nice=new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const byWho={};mv.forEach(m=>{const w=m.done_by||'—';byWho[w]=(byWho[w]||0)+1;});
+  const tm=c=>{try{return new Date(c).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
+  const btn=(l,d,on)=>`<button type="button" onclick="_stkS['${id}'].logDate='${d}';stkRender('${id}')" style="padding:8px 14px;border-radius:20px;border:1.5px solid ${on?'var(--gold)':'var(--border)'};background:${on?'var(--gold-light,#fff6dc)':'white'};font-family:Arial;font-size:13px;font-weight:${on?700:500}">${l}</button>`;
+  const cards=mv.map(m=>{const L=lab[m.move_type]||[m.move_type,'','#444','#f1f1f1'];const q=Math.abs(Number(m.quantity)||0);
+    return `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:white">
+      <div style="min-width:0"><div style="font-family:Arial;font-size:14px;font-weight:700;color:var(--ink)">${stkEsc(m.item_name||'')}</div>
+      <div style="font-family:Arial;font-size:12px;color:var(--muted);margin-top:2px">${tm(m.created_at)} · ${stkEsc(m.done_by||'—')}${m.qty_after!=null?` · left: ${_fq(m.qty_after)} ${stkEsc(m.unit||'')}`:''}</div>
+      ${m.note?`<div style="font-family:Arial;font-size:11.5px;color:var(--muted);margin-top:2px">${stkEsc(m.note)}</div>`:''}</div>
+      <div style="text-align:center;flex-shrink:0;border-radius:10px;padding:6px 10px;background:${L[3]};color:${L[2]};font-family:Arial"><div style="font-size:16px;font-weight:800">${m.move_type==='count'||m.move_type==='adjustment'?(Number(m.quantity)>0?'+':'−'):L[1]}${_fq(q)}</div><div style="font-size:10.5px;font-weight:600">${L[0]}</div></div></div>`;}).join('');
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${btn('Today',today,date===today)}${btn('Yesterday',yest,date===yest)}<input type="date" value="${date}" max="${today}" onchange="_stkS['${id}'].logDate=this.value||'${today}';stkRender('${id}')" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:13px"></div>
+  <div style="font-family:Arial;font-size:13px;color:var(--ink2);margin-bottom:10px"><strong>${nice}</strong> — ${mv.length} entr${mv.length===1?'y':'ies'}${Object.keys(byWho).length?` (${Object.entries(byWho).map(([w,n])=>stkEsc(w)+' '+n).join(', ')})`:''}</div>
+  ${cnts.map(c=>`<div onclick="stkShowCount('${id}','${c.id}')" style="cursor:pointer;border:1.5px solid ${c.mismatched>0?'#b00020':'#2e8b57'};border-radius:12px;padding:10px 12px;margin-bottom:8px;font-family:Arial;font-size:13px;background:${c.mismatched>0?'#fdecea':'#e9f6ee'}">✅ <strong>Stock count</strong> by ${stkEsc(c.counted_by||'—')} · ${c.items_counted} items · ${c.matched} matched${c.mismatched>0?` · <strong>${c.mismatched} differ</strong>`:''} <span style="text-decoration:underline">view</span></div>`).join('')}
+  ${cards||(cnts.length?'':'<div style="font-family:Arial;font-size:13px;color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--border);border-radius:12px">Nothing was recorded on this day.</div>')}`;
+}
+
 // ── STOCK COUNT (quality control) ──
 function stkViewCount(id,S,cs,canManage){
   const act=S.items.filter(i=>i.is_active);
@@ -16352,6 +16378,7 @@ async function loadDailyHRReport(){
     onLeaveList.map(s=>`<div style="font-family:Arial;font-size:12.5px;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--border)">${s.name} — ${(s.clients&&s.clients.business_name)||'—'} · <em>on approved leave</em></div>`).join('')+`</details>`:'');
   loadTrainingGapList(scopedClientIds);
   loadDailyReportsList(scopedClientIds,date);
+  try{rptCheck(scopedClientIds,date);}catch(e){console.error(e);}
   loadDailyStockList(scopedClientIds,date);
   loadFaceChangeRequests(scopedClientIds);
   loadDailyIncidentsList(scopedClientIds);
@@ -16384,6 +16411,89 @@ async function denyFaceChange(reqId){
   if(req)await logActivity('Denied face change request',req.staff_name,req.client_id);
   loadDailyHRReport();
 }
+
+// ══ REPORT CHECK: who is sending their daily report ══
+let _rptText='',_rptStaff={};
+async function rptCheck(cids,date){
+  const el=document.getElementById('dhr-report-check');if(!el)return;
+  if(!cids||!cids.length){el.innerHTML='';return;}
+  const d0=new Date(date+'T12:00:00'),ds=n=>{const x=new Date(d0);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
+  const from=ds(-6);
+  const [{data:staff},{data:reps},{data:att},{data:sh},{data:lv}]=await Promise.all([
+    db.from('client_staff').select('id,name,phone,client_id,clients(business_name)').eq('status','Active').in('client_id',cids),
+    db.from('staff_daily_reports').select('staff_id,client_id,report_date,content,request_note').in('client_id',cids).gte('report_date',from).lte('report_date',date),
+    db.from('staff_attendance').select('staff_id,work_date').in('client_id',cids).gte('work_date',from).lte('work_date',date),
+    db.from('shifts').select('id,client_id,shift_date').in('client_id',cids).gte('shift_date',from).lte('shift_date',date),
+    db.from('staff_leave_requests').select('staff_id').eq('status','Approved').in('client_id',cids).lte('start_date',date).gte('end_date',date)
+  ]);
+  const shToday=(sh||[]).filter(x=>x.shift_date===date).map(x=>x.id);
+  const {data:asg}=shToday.length?await db.from('shift_assignments').select('staff_id').in('shift_id',shToday):{data:[]};
+  const sched=new Set((asg||[]).map(a=>a.staff_id)),onLeave=new Set((lv||[]).map(l=>l.staff_id));
+  const rosterClients=new Set((sh||[]).map(x=>x.client_id));
+  const repsToday=(reps||[]).filter(r=>r.report_date===date);
+  const sentToday=new Set(repsToday.map(r=>r.staff_id));
+  const attToday=new Set((att||[]).filter(a=>a.work_date===date).map(a=>a.staff_id));
+  const all=(staff||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const status=s=>{
+    if(sentToday.has(s.id))return 'sent';
+    if(onLeave.has(s.id))return 'leave';
+    const expected=attToday.has(s.id)||(rosterClients.has(s.client_id)?sched.has(s.id):false);
+    return expected?'missing':'off';
+  };
+  const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  const rows=all.map(s=>{
+    const days=[...new Set((att||[]).filter(a=>a.staff_id===s.id).map(a=>a.work_date))].sort();
+    const sent=new Set((reps||[]).filter(r=>r.staff_id===s.id).map(r=>r.report_date));
+    const st=status(s);
+    const dd=new Set(days);if(st==='missing')dd.add(date);
+    const dlist=[...dd].sort();
+    const isToday=date===localDateStr();
+    const dl2=isToday&&st==='missing'?dlist.filter(d=>d!==date):dlist; // today's shift may not be over yet: don't chase it in the staff message
+    const missed=dl2.filter(d=>!sent.has(d));
+    return {s,st,worked:dl2.length,done:dl2.length-missed.length,missed:missed.map(fmt)};
+  });
+  const sentR=rows.filter(r=>r.st==='sent'),missing=rows.filter(r=>r.st==='missing');
+  const expectedN=sentR.length+missing.length;
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const cn=s=>(s.clients&&s.clients.business_name)||'';
+  const nice=new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  let t=`📋 Daily report check — ${nice}\n\n${sentR.length} of ${expectedN} expected reports in.`;
+  if(missing.length)t+=`\n\n❌ Not sent yet:\n`+missing.map(r=>`• ${r.s.name}${cn(r.s)?' ('+cn(r.s)+')':''}`).join('\n');
+  else if(expectedN)t+=`\n\n✅ Everyone has reported.`;
+  const reqs=repsToday.filter(r=>r.request_note);
+  if(reqs.length)t+=`\n\n🙋 Requests:\n`+reqs.map(r=>{const st=all.find(x=>x.id===r.staff_id);return `• ${st?st.name:'Staff'}: ${r.request_note}`;}).join('\n');
+  if(sentR.length)t+=`\n\n📝 What they reported:\n`+sentR.map(r=>{const mine=repsToday.filter(x=>x.staff_id===r.s.id).map(x=>x.content).join(' ').replace(/\s+/g,' ').trim();return `• ${r.s.name}: ${mine.length>140?mine.slice(0,140)+'…':mine}`;}).join('\n');
+  const weak=rows.filter(r=>r.worked>=2&&r.done/r.worked<0.6);
+  if(weak.length)t+=`\n\n⚠️ Reporting on less than 60% of days worked this week:\n`+weak.map(r=>`• ${r.s.name} (${r.done}/${r.worked})`).join('\n');
+  _rptText=t;
+  // message to each staff member, with the evidence
+  _rptStaff={};
+  rows.forEach(r=>{
+    const first=String(r.s.name||'').split(' ')[0];
+    let m;
+    if(!r.worked){m=null;}
+    else if(!r.missed.length)m=`Hi ${first}, well done! 👏 You've sent your daily report on all ${r.worked} day${r.worked===1?'':'s'} you worked this week (${r.done}/${r.worked}). Thank you for keeping us updated — please keep it up. 🙏`;
+    else m=`Hi ${first}, quick check on your daily reports for this week. You worked ${r.worked} day${r.worked===1?'':'s'} and sent ${r.done} report${r.done===1?'':'s'} (${r.done}/${r.worked}).\n\nNo report found for:\n${r.missed.map(d=>'• '+d).join('\n')}\n\nPlease send your report at the end of every shift — it's part of the job and it's how we know what happened on the day. If you did send one and it's missing, reply with a screenshot. Thank you 🙏`;
+    _rptStaff[r.s.id]={m,phone:r.s.phone||''};
+  });
+  const pill=r=>r.st==='sent'?'<span class="badge badge-green">✓ Sent</span>':r.st==='missing'?'<span class="badge badge-red">Not sent</span>':r.st==='leave'?'<span class="badge badge-gray">On leave</span>':'<span class="badge badge-gray">Day off</span>';
+  const wk=r=>{if(!r.worked)return '<span style="color:var(--muted)">—</span>';const pc=r.done/r.worked;return `<span style="color:${pc>=0.8?'var(--success)':pc>=0.5?'#b8860b':'var(--danger)'};font-weight:600">${r.done}/${r.worked}</span>`;};
+  const ord={missing:0,sent:1,off:2,leave:2};
+  el.innerHTML=`<div class="card" style="padding:14px 18px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <div style="font-family:Arial;font-size:14px;font-weight:700;color:var(--ink)">✅ Who's sending their report <span style="font-weight:400;color:${missing.length?'var(--danger)':'var(--success)'}">— ${sentR.length} of ${expectedN} in${missing.length?`, ${missing.length} missing`:''}</span></div>
+      <div style="display:flex;gap:6px"><button class="btn-sm" onclick="rptSend()">📲 Send me this summary</button><button class="btn-sm" onclick="rptCopy()">Copy</button></div>
+    </div>
+    <table class="data-table"><thead><tr><th>Staff</th><th>Client</th><th>Today</th><th>This week<br><span style="font-weight:400;font-size:10px">reports ÷ days worked</span></th><th>Message them</th></tr></thead><tbody>`+
+    (rows.length?rows.slice().sort((a,b)=>ord[a.st]-ord[b.st]).map(r=>`<tr><td>${esc(r.s.name)}</td><td>${esc(cn(r.s))}</td><td>${pill(r)}</td><td>${wk(r)}</td><td>${_rptStaff[r.s.id].m?`<button class="btn-sm" onclick="rptMsg('${r.s.id}')">📲 WhatsApp</button>`:'<span style="color:var(--muted)">—</span>'}</td></tr>`).join(''):'<tr><td colspan="5" style="color:var(--muted)">No active staff.</td></tr>')+
+    `</tbody></table>
+    <div style="font-family:Arial;font-size:11.5px;color:var(--muted);margin-top:8px">The WhatsApp button opens a ready message with their own record (praise if complete, a reminder with the exact dates if not). You just tap send.</div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-family:Arial;font-size:12.5px;color:var(--ink2)">Preview the summary for me</summary><pre style="white-space:pre-wrap;font-family:Arial;font-size:12.5px;background:#faf7f0;border-radius:8px;padding:10px;margin-top:6px">${esc(t)}</pre></details></div>`;
+}
+function rptMsg(id){const x=_rptStaff[id];if(!x||!x.m)return;const ph=String(x.phone||'').replace(/\D/g,'').replace(/^0/,'234');window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(x.m),'_blank');}
+function rptSend(){window.open('https://wa.me/?text='+encodeURIComponent(_rptText),'_blank');}
+function rptCopy(){try{navigator.clipboard.writeText(_rptText).then(()=>alert('Copied.'));}catch(e){prompt('Copy this:',_rptText);}}
+
 async function loadDailyReportsList(scopedClientIds,date){
   const el=document.getElementById('dhr-daily-reports-list');if(!el)return;
   const {data}=await db.from('staff_daily_reports').select('*,client_staff(name),clients(business_name)').eq('report_date',date).in('client_id',scopedClientIds).order('created_at',{ascending:false});
@@ -17716,6 +17826,6 @@ document.getElementById('rf-client').addEventListener('change',()=>renderTypeFie
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 30 Nov · 22:50 (staff of the month)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 3 Dec · 12:20 (stock: recorded list)</div>
 </body>
 </html>
