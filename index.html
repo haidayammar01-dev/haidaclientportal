@@ -471,6 +471,63 @@ details.setbox>div,details.setbox>.card{margin:0 12px 12px}
 .stk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .stk-box{padding:12px 16px}.stk-box h4{font-family:Arial;font-size:13px;margin:0 0 8px}
 .stk-row{display:flex;justify-content:space-between;gap:10px;font-family:Arial;font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)}
+/* ===== STOCK v2 (phone-first) ===== */
+.sk-tabs{position:sticky;top:0;z-index:30;display:flex;gap:4px;background:rgba(255,255,255,.97);backdrop-filter:blur(6px);border-bottom:1px solid var(--border);margin:0 0 12px;padding:6px 2px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sk-tab{flex:1 0 auto;min-width:68px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 10px;border:0;background:transparent;border-radius:12px;font-family:Arial;font-size:11px;font-weight:600;color:var(--muted);position:relative;cursor:pointer}
+.sk-tab span.ic{font-size:20px;line-height:1}
+.sk-tab.on{background:var(--ink);color:white}
+.sk-tab .stk-dot{position:absolute;top:4px;right:12px}
+.sk-hero{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+@media(max-width:560px){.sk-hero{grid-template-columns:repeat(2,1fr)}}
+.sk-tile{border:2px solid transparent;border-radius:14px;padding:12px 12px 10px;text-align:left;font-family:Arial;cursor:pointer;background:#f4f2ec;transition:transform .08s}
+.sk-tile:active{transform:scale(.97)}
+.sk-tile.on{border-color:var(--ink)}
+.sk-tile .n{font-size:28px;font-weight:800;line-height:1}
+.sk-tile .l{font-size:12px;margin-top:4px;font-weight:600}
+.sk-tile.red{background:#fdecea;color:#b00020}.sk-tile.amber{background:#fff4d6;color:#8a6d00}.sk-tile.green{background:#e6f4ea;color:#17693a}
+.sk-banner{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-family:Arial;font-size:13px;cursor:pointer}
+.sk-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sk-actions button{flex:1 1 auto;min-height:44px;border:1.5px solid var(--border);background:white;border-radius:12px;font-family:Arial;font-size:13px;font-weight:700;padding:8px 12px;cursor:pointer}
+.sk-actions button.pri{background:var(--ink);color:white;border-color:var(--ink)}
+.sk-search{width:100%;box-sizing:border-box;padding:13px 14px;font-size:16px;border:1.5px solid var(--border);border-radius:12px;margin-bottom:8px;background:white}
+.sk-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;-webkit-overflow-scrolling:touch}
+.sk-chips button{white-space:nowrap;font-family:Arial;font-size:12.5px;font-weight:600;padding:8px 13px;border:1.5px solid var(--border);background:white;border-radius:999px;cursor:pointer}
+.sk-chips button.on{background:var(--ink);color:white;border-color:var(--ink)}
+.sk-item{background:white;border:1px solid var(--border);border-left:6px solid #2e8b57;border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sk-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;cursor:pointer}
+.sk-name{font-family:Arial;font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.25}
+.sk-meta{font-family:Arial;font-size:12px;color:var(--muted);margin-top:2px}
+.sk-qty{text-align:right;flex-shrink:0;font-family:Arial}
+.sk-qty b{font-size:24px;font-weight:800;line-height:1}
+.sk-qty small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.sk-bar{position:relative;height:8px;background:#ece9e1;border-radius:99px;margin:10px 0 6px;overflow:visible}
+.sk-bar i{display:block;height:100%;border-radius:99px}
+.sk-bar u{position:absolute;top:-3px;width:2px;height:14px;background:#555;opacity:.55;text-decoration:none}
+.sk-line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:Arial;font-size:12px;color:var(--ink2)}
+.sk-last{font-family:Arial;font-size:11.5px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+.sk-btns{display:flex;gap:8px;margin-top:10px}
+.sk-btns button{flex:1;min-height:44px;border-radius:11px;border:1.5px solid var(--border);background:white;font-family:Arial;font-size:14px;font-weight:700;cursor:pointer}
+.sk-btns button.use{background:#fdecea;border-color:#f3b9b2;color:#8a2a1a}
+.sk-btns button.in{background:#e6f4ea;border-color:#b5dcc0;color:#17693a}
+.sk-pill{font-family:Arial;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px;letter-spacing:.03em}
+.sk-feed{background:white;border:1px solid var(--border);border-radius:14px;padding:6px 12px;margin-bottom:12px}
+.sk-feed div{font-family:Arial;font-size:12.5px;padding:7px 0;border-bottom:1px solid #f0ede6;display:flex;justify-content:space-between;gap:8px}
+.sk-feed div:last-child{border-bottom:0}
+.sk-big{width:100%;box-sizing:border-box;text-align:center;font-size:30px;font-weight:800;padding:12px;border:2px solid var(--border);border-radius:14px}
+.sk-step{display:flex;gap:8px;align-items:center;margin:8px 0}
+.sk-step button{width:56px;height:56px;border-radius:14px;border:2px solid var(--border);background:white;font-size:28px;font-weight:700;cursor:pointer}
+.sk-quick{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.sk-quick button{padding:9px 14px;border-radius:999px;border:1.5px solid var(--border);background:white;font-weight:700;font-size:13px;cursor:pointer}
+.sk-seg{display:flex;gap:6px;margin-bottom:10px}
+.sk-seg button{flex:1;padding:11px 6px;border-radius:12px;border:2px solid var(--border);background:white;font-family:Arial;font-size:13px;font-weight:700;cursor:pointer}
+.sk-seg button.on{color:white}
+.sk-hist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f0ede6;font-family:Arial;font-size:12.5px}
+.sk-undo{border:1.5px solid #d9b4ae;background:#fff;color:#8a2a1a;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.sk-ct{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:white}
+.sk-ct input{width:96px;text-align:center;font-size:20px;font-weight:700;padding:10px 6px;border:2px solid var(--border);border-radius:11px}
+.sk-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1d1d1d;color:white;font-family:Arial;font-size:13.5px;padding:11px 18px;border-radius:999px;z-index:300;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:90vw}
+@media(max-width:640px){#stk-modal{align-items:flex-end!important}#stk-modal .modal{width:100%!important;max-width:100%!important;border-radius:20px 20px 0 0!important;max-height:92vh!important;animation:skUp .18s ease-out}@keyframes skUp{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}}
+
 </style>
 
 <script>
@@ -599,6 +656,7 @@ self.addEventListener('notificationclick',function(e){
   </div>
   <div id="sp-container" style="max-width:720px;margin:20px auto;padding:0 16px 60px;width:100%">
     <div id="sp-nav"></div>
+    <div id="sp-hold-top" style="display:none"></div>
     <div id="sp-sotm-top" style="display:none"></div>
     <div id="sp-low-stock-top" onclick="spShowGroup('stock')" style="display:none;cursor:pointer;background:#fdecea;border:1.5px solid #d93025;color:#8b1a1a;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-family:Arial;font-size:13px;font-weight:600"></div>
 
@@ -3617,6 +3675,7 @@ self.addEventListener('notificationclick',function(e){
         <div class="form-field" style="margin-top:10px"><label>Performance Notes</label><textarea id="sd-e-notes" rows="2"></textarea></div>
         <button class="btn-save" onclick="saveSdProfile()" style="margin-top:12px">Save Profile</button>
         <div id="sd-e-feedback" style="margin-top:8px"></div>
+        <div id="sd-hold-box"></div>
       </div>
 
       <!-- PERSONAL & HR DETAILS (self-filled by the staff member) -->
@@ -4775,6 +4834,7 @@ async function renderHandover(scope){
   loadHandoverList(scope);
 }
 async function postHandover(scope){
+  if(spHoldBlock())return;
   const c=await _hoCtx(scope);
   const body=document.getElementById('ho-body-'+scope).value.trim();
   const fb=document.getElementById('ho-feedback-'+scope);
@@ -5914,7 +5974,7 @@ function spBuildNav(){
     if(n.nodeType===8){const t=n.nodeValue.trim().toUpperCase();const i=SP_MAP.findIndex(m=>t.startsWith(m[0]));if(i>=0){cur=SP_MAP[i][1];ord=i*10;}}
     else if(n.nodeType===1&&n.id!=='sp-nav'){n.dataset.spg=cur;n.style.order=ord++;}
   });
-  {{const sq=document.getElementById('sp-sotm-top');if(sq){sq.dataset.spg='today';sq.style.order=-4;}}const lq=document.getElementById('sp-low-stock-top'),qq=document.getElementById('sp-quick');if(lq){lq.dataset.spg='today stock';lq.style.order=-3;}if(qq){qq.dataset.spg='today';qq.style.order=-2;}}
+  {{const hq=document.getElementById('sp-hold-top');if(hq){hq.dataset.spg='today';hq.style.order=-5;}const sq=document.getElementById('sp-sotm-top');if(sq){sq.dataset.spg='today';sq.style.order=-4;}}const lq=document.getElementById('sp-low-stock-top'),qq=document.getElementById('sp-quick');if(lq){lq.dataset.spg='today stock';lq.style.order=-3;}if(qq){qq.dataset.spg='today';qq.style.order=-2;}}
   const up=id=>{let e=document.getElementById(id);while(e&&e.parentElement!==box)e=e.parentElement;return e;};
   const form=up('sp-details-form-box');if(form)form.dataset.spg='me';
   const nag=up('sp-details-nag');if(nag){nag.dataset.spg='today';nag.style.order=25;}
@@ -6180,6 +6240,8 @@ async function showStaffPortal(staff){
   document.getElementById('app').style.display='none';
   document.getElementById('staff-portal-screen').style.display='flex';
   _spStaffId=staff.id;_spClientId=staff.client_id;
+  _spHold=!!staff.portal_hold;_spHoldNote=staff.hold_note||'';
+  try{spHoldBanner();}catch(e){}
   document.getElementById('sp-name').textContent=staff.name;
   document.getElementById('sp-client').textContent=(staff.clients&&staff.clients.business_name)||'';
   document.getElementById('sp-role').textContent=staff.role||'—';
@@ -6261,7 +6323,7 @@ async function showStaffPortal(staff){
   renderHandover('sp');
   // Team reports (only if this staff member is an Operations Manager)
   const teamBox=document.getElementById('sp-team-reports-box');
-  if(/admin|manager|supervisor|owner/i.test(staff.role||'')){
+  if(staff.is_ops_manager||/manager|supervisor/i.test(staff.role||'')){ // only managers see the team's reports; admin/kitchen/waiting staff see only their own
     teamBox.style.display='block';
     await loadSpTeamReports(staff.client_id,staff.id);
   } else {
@@ -6401,6 +6463,7 @@ async function loadSpTeamReports(clientId,excludeStaffId){
   </div>`):'<p style="font-size:12px;color:var(--muted)">No reports from the team yet.</p>';
 }
 async function submitDailyReport(){
+  if(spHoldBlock())return;
   const content=document.getElementById('sp-report-content').value.trim();
   const fb=document.getElementById('sp-report-feedback');
   const figRow={};let hasFig=false;
@@ -6436,6 +6499,7 @@ async function loadSpIncidents(){
   </div>`).join(''):'<p style="font-family:Arial;font-size:12px;color:var(--muted)">No incidents filed.</p>';
 }
 async function submitIncidentReport(){
+  if(spHoldBlock())return;
   const desc=document.getElementById('sp-incident-content').value.trim();
   const fb=document.getElementById('sp-incident-feedback');
   if(!desc){fb.innerHTML='<div class="error-msg">Describe the incident before filing.</div>';return;}
@@ -6862,6 +6926,7 @@ async function submitLeaveRequest(){
 let _spRotaMonth=new Date();
 async function loadSpShifts(){
   const el=document.getElementById('sp-shifts-list');
+  if(_spHold){el.innerHTML=spHoldRotaMsg();return;}
   const today=localDateStr();
   const {data:shiftRows}=await db.from('shifts').select('*').eq('client_id',_spClientId).gte('shift_date',today).order('shift_date',{ascending:true});
   const shiftsList=shiftRows||[];
@@ -6872,16 +6937,13 @@ async function loadSpShifts(){
   if(!mineShifts.length){el.innerHTML='<p style="font-family:Arial;font-size:13px;color:var(--muted)">You have no upcoming shifts. Your manager will assign you.</p>';return;}
   const dayName=ds=>ds===today?'Today':new Date(ds+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
   el.innerHTML=mineShifts.map(s=>{
-    const sameDay=shiftsList.filter(x=>x.shift_date===s.shift_date);
-    const mates=[];
-    sameDay.forEach(x=>assigns.filter(a=>a.shift_id===x.id&&a.staff_id!==_spStaffId).forEach(a=>{const nm=(a.client_staff&&a.client_staff.name)||'—';if(!mates.some(m=>m.nm===nm))mates.push({nm,role:x.shift_name||''});}));
     return`<div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:10px;${s.shift_date===today?'background:var(--gold-light);border-color:var(--gold)':''}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
         <div><strong style="font-family:Arial;font-size:14px">${dayName(s.shift_date)}</strong><br>
         <span style="font-family:Arial;font-size:13px;color:var(--ink2)">${_esc(s.shift_name||'Shift')} · ${String(s.start_time||'').slice(0,5)}–${String(s.end_time||'').slice(0,5)}</span></div>
         <button class="btn-sm" onclick="openRequestSwapModal('${s.id}','${(s.shift_name||'Shift').replace(/'/g,"\\'")} · ${s.shift_date||''}')">Request Swap</button>
       </div>
-      <div style="font-family:Arial;font-size:12px;color:var(--muted);margin-top:8px"><strong style="color:var(--ink2)">Working with you:</strong> ${mates.length?mates.map(m=>_esc(m.nm)+(m.role?' <span style="color:var(--muted)">('+_esc(m.role)+')</span>':'')).join(', '):'no one else is assigned yet'}</div>
+
     </div>`;
   }).join('');
 }
@@ -6892,6 +6954,7 @@ async function spRotaShiftMonth(delta){
 }
 async function loadSpRotaCalendar(){
   const grid=document.getElementById('sp-rota-calendar');if(!grid)return;
+  if(_spHold){grid.innerHTML=spHoldRotaMsg();return;}
   const label=document.getElementById('sp-rota-month-label');
   const y=_spRotaMonth.getFullYear(),m=_spRotaMonth.getMonth();
   label.textContent=_spRotaMonth.toLocaleString('default',{month:'long',year:'numeric'});
@@ -6931,6 +6994,7 @@ async function openRequestSwapModal(shiftId,shiftLabel){
   openModal('modal-request-swap');
 }
 async function submitSwapRequest(){
+  if(spHoldBlock())return;
   const fb=document.getElementById('swap-feedback');
   const shiftId=document.getElementById('swap-shift-id').value;
   const targetId=document.getElementById('swap-target-staff').value;
@@ -8162,11 +8226,45 @@ async function saveStaff(){
 
 // ══ STAFF DETAIL MODAL (shared admin + client) ══
 let _sdStaffId=null;
+
+// ══ ACCESS HOLD (e.g. staff who has not yet joined the group chat) ══
+let _spHold=false,_spHoldNote='';
+function spHoldBanner(){
+  const el=document.getElementById('sp-hold-top');if(!el)return;
+  if(!_spHold){el.style.display='none';return;}
+  el.style.display='block';el.style.marginBottom='14px';
+  el.innerHTML=`<div style="background:#fff6dc;border:1.5px solid #d6a900;color:#5a4300;border-radius:12px;padding:14px 16px;font-family:Arial;font-size:13.5px"><strong>⏸ Your access is on hold.</strong><br>${_esc(_spHoldNote||'Please join the team group chat as instructed. Once you have, your manager will release your access and your rota will show again.')}<br><span style="font-size:12px;opacity:.85">Until then you can clock in and out and see your profile, but you can't post reports, handover notes or requests, and your rota is hidden.</span></div>`;
+}
+function spHoldBlock(){
+  if(_spHold&&currentUser&&currentUser.role==='staff'){alert('Your access is on hold. Please join the team group chat first — your manager will then release you.');return true;}
+  return false;
+}
+function spHoldRotaMsg(){return '<p style="font-family:Arial;font-size:13px;color:#8a5a00;background:#fff6dc;border-radius:9px;padding:10px 14px">⏸ Your rota is hidden while your access is on hold. Join the team group chat and your manager will release it.</p>';}
+async function sdRenderHold(staff){
+  const box=document.getElementById('sd-hold-box');if(!box)return;
+  const on=!!staff.portal_hold;
+  box.innerHTML=`<div style="border:1.5px solid ${on?'#d6a900':'var(--border)'};background:${on?'#fff6dc':'white'};border-radius:12px;padding:12px 14px;margin-top:12px;font-family:Arial;font-size:13px">
+    <div style="font-weight:700;margin-bottom:4px">${on?'⏸ Access is ON HOLD':'🔓 Access is normal'}</div>
+    <div style="color:var(--ink2);margin-bottom:8px">${on?'This person cannot see their rota and cannot post reports, handover notes, incidents or swap requests. They can still clock in and out.':'Use "Put on hold" if this person must do something first (for example join the group chat). Their rota is hidden and they cannot post until you release them.'}</div>
+    ${on?'':`<input id="sd-hold-note" type="text" placeholder="Message they will see (optional)" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:9px;margin-bottom:8px;font-size:13px">`}
+    <button class="btn-sm" onclick="sdToggleHold(${on?'false':'true'})">${on?'✅ Release — they have joined':'⏸ Put on hold'}</button><span id="sd-hold-fb" style="margin-left:8px"></span></div>`;
+}
+async function sdToggleHold(on){
+  const note=on?((document.getElementById('sd-hold-note')||{value:''}).value.trim()||null):null;
+  const {error}=await db.from('client_staff').update({portal_hold:on,hold_note:note}).eq('id',_sdStaffId);
+  const fb=document.getElementById('sd-hold-fb');
+  if(error){if(fb)fb.innerHTML='<span class="error-msg">Run the Jun Café rota SQL first ('+_esc(error.message)+')</span>';return;}
+  try{await logActivity(on?'Put staff access on hold':'Released staff access','',null);}catch(e){}
+  const {data:st}=await db.from('client_staff').select('*').eq('id',_sdStaffId).single();
+  sdRenderHold(st||{portal_hold:on});
+}
+
 async function openStaffDetail(staffId){
   _sdStaffId=staffId;
   const {data:staff}=await db.from('client_staff').select('*').eq('id',staffId).single();
   if(!staff)return;
   document.getElementById('sd-title').textContent=staff.name;
+  try{sdRenderHold(staff);}catch(e){}
   document.getElementById('sd-name').textContent=staff.name;
   document.getElementById('sd-role').textContent=staff.role||'—';
   document.getElementById('sd-empid').textContent=staff.employee_id?('ID: '+staff.employee_id):'';
@@ -13925,6 +14023,7 @@ async function stkLoad(id){
   S.items=(a.data||[]).map(i=>Object.assign({item_type:'stock',is_active:true},i,{item_type:i.item_type||'stock',is_active:i.is_active!==false}));
   S.moves=b.data||[];S.counts=c.data||[];S.client=d.data||null;
   S.err=(a.error||b.error||c.error)?(a.error||b.error||c.error).message:null;
+  try{S.me=await stkWho();}catch(e){S.me='';}
 }
 async function renderStockHub(ctx,clientId,elId,opts){
   opts=opts||{};
@@ -13947,62 +14046,125 @@ function stkRender(id){
     el.innerHTML=`<div class="card" style="padding:18px;font-family:Arial;font-size:13px">The stock system needs its database tables first — run <strong>stock_system_migration.sql</strong> in Supabase, then refresh. <span style="color:var(--muted)">(${stkEsc(S.err)})</span></div>`;return;
   }
   const canManage=S.ctx!=='sp'||!!S.isAdmin;
-  const tabs=S.only?[]:(S.ctx==='sp'?(S.isAdmin?[['stock','📦 Stock list'],['usage','⚡ Quick update'],['log','📋 Recorded'],['count','✅ Stock count']]:[['usage','⚡ Quick update'],['log','📋 Recorded']]):[['stock','📦 Stock'],['usage','⚡ Quick update'],['log','📋 Recorded'],['count','✅ Stock count'],['activity','📊 Daily summary'],['figures','📒 Figures & export']]);
+  const T={stock:['📦','Stock'],usage:['⚡','Update'],log:['📋','Recorded'],count:['✅','Count'],activity:['📊','Summary'],figures:['📒','Figures']};
+  const keys=S.only?[]:(S.ctx==='sp'?(S.isAdmin?['stock','usage','log','count']:['stock','usage','log']):['stock','usage','log','count','activity','figures']);
   const cs=stkCountStatus(S);
   const low=S.items.filter(i=>i.is_active&&['low','out'].includes(stkStatus(i)));
   let head='';
-  if(!S.only){
-    head=`<div class="stk-tabs">${tabs.map(([k,l])=>`<button class="stk-tab ${S.tab===k?'on':''}" onclick="stkTab('${id}','${k}')">${l}${k==='count'&&cs.due?' <span class="stk-dot"></span>':''}</button>`).join('')}</div>`;
-  }
+  if(!S.only)head=`<div class="sk-tabs">${keys.map(k=>`<button class="sk-tab ${S.tab===k?'on':''}" onclick="stkTab('${id}','${k}')"><span class="ic">${T[k][0]}</span>${T[k][1]}${k==='count'&&cs.due&&canManage?'<span class="stk-dot"></span>':''}</button>`).join('')}</div>`;
   if(S.ctx==='sp'){const tb=document.getElementById('sp-low-stock-top');if(tb){if(low.length){tb.style.display='block';tb.innerHTML=`🔴 Low stock: ${low.length} item${low.length===1?'':'s'} at or below minimum — ${low.slice(0,8).map(i=>stkEsc(i.item_name)).join(', ')}${low.length>8?' …':''} <span style="font-weight:400;text-decoration:underline">tap to open Stock</span>`;}else tb.style.display='none';}}
-  if(!S.only&&!S.counts.length&&S.items.length&&(S.isAdmin||S.ctx!=='sp')&&S.tab!=='count')head+=`<div onclick="stkTab('${id}','count')" style="cursor:pointer;background:#fff6dc;border:1.5px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-family:Arial;font-size:13.5px"><strong>👉 First step: confirm the opening stock.</strong> Tap here, change any number that's wrong, and press Confirm. Takes a few minutes, done once.</div>`;
-  if(!S.only&&(S.isAdmin||S.ctx!=='sp'))head+=`<div style="margin:0 0 12px"><button class="btn-sm" onclick="stkSendBrief('${id}')">📲 Send today's stock brief on WhatsApp</button><span style="font-size:11.5px;color:var(--muted);margin-left:8px">opens WhatsApp with the message ready — pick the managers' group or a person and tap send</span></div>`;
+  if(!S.only&&!S.counts.length&&S.items.length&&canManage&&S.tab!=='count')head+=`<div onclick="stkTab('${id}','count')" class="sk-banner" style="background:#fff6dc;border:1.5px solid var(--gold)"><span><strong>👉 First step: confirm the opening stock.</strong> Tap here, fix any number that's wrong, press Confirm. Done once.</span></div>`;
   let body='';
   if(S.tab==='stock')body=stkViewStock(id,S,canManage,low,cs);
   else if(S.tab==='usage')body=stkViewUsage(id,S);
-  else if(S.tab==='count')body=stkViewCount(id,S,cs,canManage);
+  else if(S.tab==='count'&&canManage)body=stkViewCount(id,S,cs,canManage);
   else if(S.tab==='log')body=stkViewLog(id,S);
   else if(S.tab==='figures')body=stkViewFigures(id,S);
-  else body=stkViewActivity(id,S);
+  else if(S.tab==='activity')body=stkViewActivity(id,S);
+  else body=stkViewStock(id,S,canManage,low,cs);
   el.innerHTML=head+body;
+  if(S.tab==='stock')stkFilter(id);
 }
 // ── STOCK overview ──
+function stkTimeAgo(c){
+  try{const d=new Date(c),n=new Date();const hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    const dd=Math.round((new Date(n.toDateString())-new Date(d.toDateString()))/86400000);
+    return dd===0?'today '+hm:dd===1?'yesterday '+hm:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+hm;}catch(e){return '';}
+}
+const SK_MV={used:['used','−','#8a2a1a'],received:['delivered','+','#17693a'],waste:['wasted','−','#8a5a00'],adjustment:['adjusted','±','#555'],count:['count fix','±','#555']};
+function stkLastMove(S,itemId){return S.moves.find(m=>m.item_id===itemId)||null;}
+function stkMoveLine(m){const L=SK_MV[m.move_type]||[m.move_type,'','#555'];const q=Math.abs(Number(m.quantity)||0);const sg=(m.move_type==='adjustment'||m.move_type==='count')?(Number(m.quantity)>=0?'+':'−'):L[1];return `<span style="color:${L[2]};font-weight:700">${sg}${_fq(q)} ${L[0]}</span>`;}
+function skItemCard(id,S,i,canManage){
+  const st=stkStatus(i),stripe={out:'#8b0000',low:'#d32f2f',soon:'#e0a100',ok:'#2e8b57'}[st];
+  const q=Number(i.quantity)||0,re=Number(i.reorder_level)||0;
+  const target=Number(i.par_level)||(re>0?re*2.5:0)||Math.max(q,1);
+  const pct=Math.max(q>0?3:0,Math.min(100,q/target*100)),mk=re>0?Math.min(100,re/target*100):null;
+  const dl=stkDaysLeft(S,i);const lm=stkLastMove(S,i.id);
+  const pill={out:['OUT','#8b0000','#fdecea'],low:['REORDER','#b00020','#fdecea'],soon:['GETTING LOW','#8a6d00','#fff4d6'],ok:['OK','#17693a','#e6f4ea']}[st];
+  return `<div class="sk-item" style="border-left-color:${stripe}" data-n="${stkEsc((i.item_name||'').toLowerCase())}" data-c="${stkEsc(i.category||'Other')}" data-t="${i.item_type}" data-s="${st}">
+    <div class="sk-top" onclick="stkItemSheet('${id}','${i.id}')">
+      <div style="min-width:0"><div class="sk-name">${stkEsc(i.item_name)}</div>
+        <div class="sk-meta">${stkEsc(i.category||'Other')}${i.item_type==='supplies'?' · supplies':''}${i.supplier?' · '+stkEsc(i.supplier):''}</div>
+        <div style="margin-top:6px"><span class="sk-pill" style="color:${pill[1]};background:${pill[2]}">${pill[0]}</span></div></div>
+      <div class="sk-qty"><b style="color:${st==='ok'?'var(--ink)':pill[1]}">${_fq(q)}</b><small>${stkEsc(i.unit||'units')}${i.sub_per>0?` · ${_fq(Math.round(q*i.sub_per*100)/100)} ${stkEsc(i.sub_unit||'pcs')}`:''}</small></div>
+    </div>
+    <div class="sk-bar"><i style="width:${pct}%;background:${stripe}"></i>${mk!==null?`<u style="left:${mk}%"></u>`:''}</div>
+    <div class="sk-line"><span>${re>0?'Reorder at '+_fq(re):'No reorder level set'}${Number(i.par_level)?' · target '+_fq(i.par_level):''}</span><span style="${dl!==null&&dl<=2?'color:#b00020;font-weight:700':''}">${dl===null?'':(dl<1?'Lasts < 1 day':'Lasts ~'+Math.round(dl)+' day'+(Math.round(dl)===1?'':'s'))}</span></div>
+    ${lm?`<div class="sk-last">Last: ${stkMoveLine(lm)} · ${stkEsc(lm.done_by||'—')} · ${stkTimeAgo(lm.created_at)}</div>`:`<div class="sk-last">No activity recorded yet</div>`}
+    <div class="sk-btns"><button class="use" onclick="stkMoveModal('${id}','${i.id}','used')">－ Used</button><button class="in" onclick="stkMoveModal('${id}','${i.id}','received')">＋ Delivered</button></div>
+  </div>`;
+}
 function stkViewStock(id,S,canManage,low,cs){
   const act=S.items.filter(i=>i.is_active);
-  const soon=act.filter(i=>stkStatus(i)==='soon');
-  const f=S.f;
-  const cats=[...new Set(act.map(i=>i.category).filter(Boolean))].sort();
-  let rows=act.filter(i=>(f.type==='all'||i.item_type===f.type)&&(!f.cat||i.category===f.cat)&&(!f.q||(i.item_name||'').toLowerCase().includes(f.q.toLowerCase()))&&(!f.low||['low','out','soon'].includes(stkStatus(i))));
+  const f=S.f;if(f.status===undefined)f.status='';
+  const cnt={urgent:act.filter(i=>['out','low'].includes(stkStatus(i))).length,soon:act.filter(i=>stkStatus(i)==='soon').length,ok:act.filter(i=>stkStatus(i)==='ok').length};
+  const cats=[...new Set(act.map(i=>i.category||'Other'))].sort();
   const ord={out:0,low:1,soon:2,ok:3};
-  rows.sort((a,b)=>ord[stkStatus(a)]-ord[stkStatus(b)]||(a.item_name||'').localeCompare(b.item_name||''));
-  const cards=`<div class="stk-cards">
-    <div class="stk-card"><div class="stk-n">${act.length}</div><div class="stk-l">items tracked</div></div>
-    <div class="stk-card" style="${low.length?'border-color:#b00020;background:#fdecea':''}"><div class="stk-n" style="color:${low.length?'#b00020':'inherit'}">${low.length}</div><div class="stk-l">at / below minimum</div></div>
-    <div class="stk-card" style="${soon.length?'border-color:#d6a900;background:#fff6dc':''}"><div class="stk-n">${soon.length}</div><div class="stk-l">getting low</div></div>
-    <div class="stk-card" style="${cs.due?'border-color:#b00020;background:#fdecea':''}"><div class="stk-n" style="font-size:14px;line-height:1.3;color:${cs.due?'#b00020':'inherit'}">${cs.due?'⚠ Count due':'✓ Counts on track'}</div><div class="stk-l">${stkEsc(cs.text)}</div></div>
-  </div>`;
-  const banner=low.length?`<div class="stk-alert"><div><strong>🔴 ${low.length} item${low.length===1?'':'s'} need${low.length===1?'s':''} reordering:</strong> ${low.slice(0,8).map(i=>stkEsc(i.item_name)).join(', ')}${low.length>8?' …':''}</div><button class="btn-sm" onclick="stkShopping('${id}')">🛒 Shopping list</button></div>`:'';
+  const rows=act.slice().sort((a,b)=>ord[stkStatus(a)]-ord[stkStatus(b)]||(a.item_name||'').localeCompare(b.item_name||''));
+  const tile=(k,cls,n,l)=>`<button type="button" class="sk-tile ${cls} ${f.status===k?'on':''}" data-k="${k}" onclick="stkSetStatus('${id}','${k}')"><div class="n">${n}</div><div class="l">${l}</div></button>`;
+  const hero=`<div class="sk-hero">${tile('urgent','red',cnt.urgent,'🔴 Reorder now')}${tile('soon','amber',cnt.soon,'🟠 Getting low')}${tile('ok','green',cnt.ok,'🟢 All good')}${tile('','',act.length,'📦 All items')}</div>`;
+  const countBanner=canManage?`<div class="sk-banner" onclick="stkTab('${id}','count')" style="background:${cs.due?'#fdecea':'#e6f4ea'};color:${cs.due?'#b00020':'#17693a'}"><span><strong>${cs.due?'⚠ Stock count due':'✓ Counts on track'}</strong> · ${stkEsc(cs.text)}</span><span>›</span></div>`:'';
+  const recent=S.moves.slice(0,4);
+  const feed=recent.length?`<div style="font-family:Arial;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:2px 0 6px;display:flex;justify-content:space-between"><span>🕒 Latest recorded</span><a href="#" onclick="event.preventDefault();stkTab('${id}','log')" style="text-transform:none;letter-spacing:0">See all ›</a></div><div class="sk-feed">${recent.map(m=>`<div><span><b>${stkEsc(m.item_name||'')}</b> ${stkMoveLine(m)}</span><span style="color:var(--muted);text-align:right">${stkEsc(m.done_by||'—')} · ${stkTimeAgo(m.created_at)}</span></div>`).join('')}</div>`:'';
+  const actions=`<div class="sk-actions"><button class="pri" onclick="stkTab('${id}','usage')">⚡ Quick update</button><button onclick="stkShopping('${id}')">🛒 Shopping list${cnt.urgent?` (${cnt.urgent})`:''}</button>${canManage?`<button onclick="stkSendBrief('${id}')">📲 Send brief</button><button onclick="stkItemModal('${id}')">＋ Add item</button>`:''}</div>`;
   const setup=(act.length<5&&canManage)?stkSetupBox(id,S):'';
-  const toolbar=`<div class="stk-bar">
-    <input type="text" placeholder="🔍 Search items…" value="${stkEsc(f.q)}" oninput="_stkS['${id}'].f.q=this.value;stkRender('${id}');this.focus()" style="flex:1;min-width:150px">
-    <select onchange="_stkS['${id}'].f.type=this.value;stkRender('${id}')"><option value="all" ${f.type==='all'?'selected':''}>All items</option><option value="stock" ${f.type==='stock'?'selected':''}>Main stock</option><option value="supplies" ${f.type==='supplies'?'selected':''}>Small supplies</option></select>
-    <select onchange="_stkS['${id}'].f.cat=this.value;stkRender('${id}')"><option value="">All categories</option>${cats.map(c=>`<option ${f.cat===c?'selected':''}>${stkEsc(c)}</option>`).join('')}</select>
-    <label class="stk-chk"><input type="checkbox" ${f.low?'checked':''} onchange="_stkS['${id}'].f.low=this.checked;stkRender('${id}')"> Low only</label>
-    ${canManage?`<button class="btn-add" onclick="stkItemModal('${id}')">+ Add item</button>`:''}
-  </div>`;
-  const tbl=rows.length?`<div style="overflow-x:auto"><table class="data-table stk-table"><thead><tr><th>Status</th><th>Item</th><th>In stock</th><th>Reorder at</th><th>Days left</th><th></th></tr></thead><tbody>`+rows.map(i=>{
-    const st=stkStatus(i),m=STK_ST[st],dl=stkDaysLeft(S,i);
-    const typeChip=i.item_type==='supplies'?'<span class="stk-chip">supplies</span>':'';
-    return `<tr style="background:${m.bg}">
-      <td><span class="stk-pill" style="color:${m.c};border-color:${m.c}">${m.dot} ${m.t}</span></td>
-      <td style="font-family:Arial;font-size:13px;font-weight:600">${stkEsc(i.item_name)} ${typeChip}<div style="font-weight:400;font-size:11px;color:var(--muted)">${stkEsc(i.category||'')}${i.supplier?' · '+stkEsc(i.supplier):''}</div></td>
-      <td style="font-family:Arial;font-size:14px;font-weight:700;color:${m.c==='#17693a'?'inherit':m.c}">${_fq(i.quantity)} <span style="font-weight:400;font-size:12px;color:var(--muted)">${stkEsc(i.unit||'')}</span></td>
-      <td style="font-family:Arial;font-size:12.5px;color:var(--muted)">${i.reorder_level!=null&&i.reorder_level!==''?_fq(i.reorder_level)+' '+stkEsc(i.unit||''):'—'}${i.par_level?`<div style="font-size:10.5px">target ${_fq(i.par_level)}</div>`:''}</td>
-      <td style="font-family:Arial;font-size:12.5px;color:${dl!==null&&dl<=2?'#b00020':'var(--muted)'}">${dl===null?'—':(dl<1?'< 1 day':'~'+Math.round(dl)+' day'+(Math.round(dl)===1?'':'s'))}</td>
-      <td style="white-space:nowrap"><button class="btn-sm" onclick="stkMoveModal('${id}','${i.id}','received')">＋ In</button> <button class="btn-sm" onclick="stkMoveModal('${id}','${i.id}','used')">－ Use</button> ${canManage?`<button class="btn-sm" onclick="stkItemModal('${id}','${i.id}')">✎</button>`:''}</td>
-    </tr>`;}).join('')+`</tbody></table></div>`:`<p style="font-family:Arial;font-size:13px;color:var(--muted);padding:14px 0">${act.length?'No items match.':'No items yet — add your first item or load the starter list above.'}</p>`;
-  const settings=canManage?`<div style="margin-top:18px;font-family:Arial;font-size:12px;color:var(--muted)">Stock counts required per week: <select onchange="stkSetPerWeek('${id}',this.value)" style="padding:4px 8px;border:1px solid var(--border);border-radius:8px"><option ${cs.perWeek===2?'selected':''} value="2">2 times</option><option ${cs.perWeek===3?'selected':''} value="3">3 times</option><option ${cs.perWeek===4?'selected':''} value="4">4 times</option></select> · the admin is reminded when a count is due</div>`+(S.ctx==='cv'?`<div style="margin-top:10px;font-family:Arial;font-size:12px;color:var(--muted)">📲 Morning WhatsApp stock brief goes to (WhatsApp numbers with country code, separated by commas): <input id="stk-wa-${id}" value="${stkEsc((S.client&&S.client.stock_alert_phones)||'')}" placeholder="2348012345678, 2348098765432" style="padding:6px 10px;border:1px solid var(--border);border-radius:8px;width:300px;max-width:100%"> <button class="btn-sm" onclick="stkSaveWa('${id}')">Save</button></div>`:''):'';
-  return cards+banner+setup+toolbar+tbl+settings;
+  const type=f.type||'all';
+  const search=`<input type="search" class="sk-search" id="sk-q-${id}" placeholder="🔍 Search stock…" value="${stkEsc(f.q||'')}" oninput="_stkS['${id}'].f.q=this.value;stkFilter('${id}')" autocomplete="off">
+   <div class="sk-chips" id="sk-chips-${id}"><button class="${!f.cat?'on':''}" data-c="" onclick="stkSetCat('${id}',this)">All</button>${cats.map(c=>`<button class="${f.cat===c?'on':''}" data-c="${stkEsc(c)}" onclick="stkSetCat('${id}',this)">${stkEsc(c)}</button>`).join('')}</div>
+   <div class="sk-chips"><button class="${type==='all'?'on':''}" onclick="_stkS['${id}'].f.type='all';stkRender('${id}')">All types</button><button class="${type==='stock'?'on':''}" onclick="_stkS['${id}'].f.type='stock';stkRender('${id}')">Main stock</button><button class="${type==='supplies'?'on':''}" onclick="_stkS['${id}'].f.type='supplies';stkRender('${id}')">Small supplies</button></div>`;
+  const list=rows.filter(i=>type==='all'||i.item_type===type).map(i=>skItemCard(id,S,i,canManage)).join('');
+  const settings=canManage?`<div style="margin-top:18px;font-family:Arial;font-size:12px;color:var(--muted)">Stock counts required per week: <select onchange="stkSetPerWeek('${id}',this.value)" style="padding:6px 10px;border:1px solid var(--border);border-radius:8px"><option ${cs.perWeek===2?'selected':''} value="2">2 times</option><option ${cs.perWeek===3?'selected':''} value="3">3 times</option><option ${cs.perWeek===4?'selected':''} value="4">4 times</option></select></div>`:'';
+  return hero+countBanner+actions+setup+feed+search+`<div id="sk-count-${id}" style="font-family:Arial;font-size:12px;color:var(--muted);margin:2px 0 8px"></div><div id="sk-list-${id}">${list}</div><div id="sk-none-${id}" style="display:none;text-align:center;font-family:Arial;font-size:13.5px;color:var(--muted);padding:26px 10px;border:1.5px dashed var(--border);border-radius:14px">${act.length?'Nothing matches. Clear the search or pick another filter.':'No items yet. Add your first item or load the starter list above.'}</div>`+settings;
+}
+function stkFilter(id){
+  const S=_stkS[id];if(!S)return;const f=S.f;const q=(f.q||'').trim().toLowerCase();let n=0,tot=0;
+  document.querySelectorAll(`#sk-list-${id} .sk-item`).forEach(r=>{tot++;
+    const s=r.dataset.s;const stOk=!f.status||(f.status==='urgent'?(s==='out'||s==='low'):s===f.status);
+    const ok=stOk&&(!q||r.dataset.n.includes(q))&&(!f.cat||r.dataset.c===f.cat);
+    r.style.display=ok?'':'none';if(ok)n++;});
+  const none=document.getElementById('sk-none-'+id);if(none)none.style.display=n?'none':'block';
+  const c=document.getElementById('sk-count-'+id);if(c)c.textContent=tot?`Showing ${n} of ${tot} items`:'';
+}
+function stkSetStatus(id,k){const S=_stkS[id];S.f.status=(S.f.status===k?'':k);document.querySelectorAll(`#${id} .sk-tile`).forEach(b=>b.classList.toggle('on',b.dataset.k===S.f.status&&S.f.status!==''));stkFilter(id);}
+function stkSetCat(id,btn){const S=_stkS[id];S.f.cat=btn.dataset.c;document.querySelectorAll(`#sk-chips-${id} button`).forEach(b=>b.classList.toggle('on',b===btn));stkFilter(id);}
+function stkToast(msg){const o=document.getElementById('sk-toast');if(o)o.remove();const t=document.createElement('div');t.id='sk-toast';t.className='sk-toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>{t.remove();},2600);}
+// ── ITEM PAGE: level, history, actions ──
+function stkCanUndo(S,m,it){
+  if(!it||!['used','received','waste'].includes(m.move_type))return false;
+  if(Math.abs((Number(it.quantity)||0)-(Number(m.qty_after)||0))>0.0001)return false;
+  return S.ctx!=='sp'||S.isAdmin||(m.done_by&&m.done_by===S.me);
+}
+function stkItemSheet(id,itemId){
+  const S=_stkS[id];const i=S.items.find(x=>x.id===itemId);if(!i)return;
+  const canManage=S.ctx!=='sp'||!!S.isAdmin;
+  const st=stkStatus(i),m=STK_ST[st];const dl=stkDaysLeft(S,i);const avg=stkAvgDaily(S,i);
+  const hist=S.moves.filter(x=>x.item_id===itemId).slice(0,14);
+  const fact=(l,v)=>v?`<div style="background:#f6f4ee;border-radius:11px;padding:9px 11px"><div style="font-size:11px;color:var(--muted)">${l}</div><div style="font-size:14px;font-weight:700;margin-top:2px">${v}</div></div>`:'';
+  stkOpenModal(stkEsc(i.item_name),`
+   <div style="text-align:center;font-family:Arial;margin-bottom:12px"><div style="font-size:44px;font-weight:800;color:${st==='ok'?'var(--ink)':m.c};line-height:1">${_fq(i.quantity)}</div>
+     <div style="font-size:14px;color:var(--muted)">${stkEsc(i.unit||'units')}${i.sub_per>0?` · ${_fq(Math.round((Number(i.quantity)||0)*i.sub_per*100)/100)} ${stkEsc(i.sub_unit||'pcs')}`:''}</div>
+     <div style="margin-top:8px"><span class="stk-pill" style="color:${m.c};border-color:${m.c}">${m.dot} ${m.t}</span></div></div>
+   <div class="sk-btns" style="margin-bottom:12px"><button class="use" onclick="stkMoveModal('${id}','${i.id}','used')">－ Used</button><button class="in" onclick="stkMoveModal('${id}','${i.id}','received')">＋ Delivered</button><button onclick="stkMoveModal('${id}','${i.id}','waste')">🗑 Wasted</button></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:Arial;margin-bottom:14px">
+     ${fact('Reorder at',i.reorder_level!=null&&i.reorder_level!==''?_fq(i.reorder_level)+' '+stkEsc(i.unit||''):'Not set')}${fact('Target level',Number(i.par_level)?_fq(i.par_level)+' '+stkEsc(i.unit||''):'')}
+     ${fact('Uses per day',avg>0?'~'+(Math.round(avg*10)/10)+' '+stkEsc(i.unit||''):'')}${fact('Will last',dl===null?'':(dl<1?'less than a day':'~'+Math.round(dl)+' days'))}
+     ${fact('Supplier',stkEsc(i.supplier||''))}${fact('Cost per unit',Number(i.cost_per_unit)?_fm(i.cost_per_unit):'')}
+     ${fact('Last counted',i.last_counted_at?stkTimeAgo(i.last_counted_at):'Never')}${fact('Category',stkEsc(i.category||'Other'))}</div>
+   ${i.notes?`<div style="font-family:Arial;font-size:12.5px;background:#fff6dc;border-radius:10px;padding:9px 12px;margin-bottom:12px">📝 ${stkEsc(i.notes)}</div>`:''}
+   <div style="font-family:Arial;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px">History · last ${hist.length||0} entries</div>
+   ${hist.length?hist.map(h=>`<div class="sk-hist"><div style="min-width:0"><div>${stkMoveLine(h)} <span style="color:var(--muted)">→ ${_fq(h.qty_after)} left</span></div><div style="color:var(--muted);font-size:11.5px">${stkEsc(h.done_by||'—')} · ${stkTimeAgo(h.created_at)}${h.note?' · '+stkEsc(h.note):''}</div></div>${stkCanUndo(S,h,i)?`<button class="sk-undo" onclick="stkUndo('${id}','${h.id}')">↩ Undo</button>`:''}</div>`).join(''):'<div style="font-family:Arial;font-size:13px;color:var(--muted);padding:10px 0">Nothing recorded for this item in the last 5 weeks.</div>'}
+   ${canManage?`<button class="btn-sm" style="margin-top:14px" onclick="stkItemModal('${id}','${i.id}')">✎ Edit this item</button>`:''}`,560);
+}
+async function stkUndo(id,moveId){
+  const S=_stkS[id];const m=S.moves.find(x=>x.id===moveId);if(!m)return;const it=S.items.find(x=>x.id===m.item_id);
+  if(!stkCanUndo(S,m,it)){alert('This entry can no longer be undone because the stock has changed since.');return;}
+  if(!confirm(`Undo "${m.item_name}: ${m.move_type==='received'?'+':'−'}${_fq(Math.abs(Number(m.quantity)))}"? The stock goes back to ${_fq(Math.max(0,(Number(it.quantity)||0)-Number(m.quantity)))} ${it.unit||''}.`))return;
+  const back=Math.max(0,Math.round(((Number(it.quantity)||0)-Number(m.quantity))*1000)/1000);
+  const {error}=await db.from('client_inventory').update({quantity:back,updated_at:new Date().toISOString()}).eq('id',it.id);
+  if(error){alert('Could not undo: '+error.message);return;}
+  await db.from('stock_movements').delete().eq('id',moveId);
+  try{await logActivity('Stock entry undone',`${m.item_name} ${m.move_type} ${_fq(Math.abs(Number(m.quantity)))} (by ${m.done_by||'—'})`,S.clientId);}catch(e){}
+  stkCloseModal();await stkRefresh(id);stkToast('↩ Undone');
 }
 function stkSetupBox(id,S){
   const guess=stkGuessPack(S.client);
@@ -14095,20 +14257,29 @@ async function stkMove(item,type,qty,note,who,date){
 }
 function stkMoveModal(id,itemId,type){
   const S=_stkS[id];const it=S.items.find(x=>x.id===itemId);
-  const lab={received:'Stock received',used:'Used',waste:'Wasted / spoiled'}[type];
-  stkOpenModal(`${lab}: ${stkEsc(it.item_name)}`,`<div style="font-family:Arial;font-size:13px;margin-bottom:10px">Currently in stock: <strong>${_fq(it.quantity)} ${stkEsc(it.unit||'')}</strong></div>
-   <div class="stk-form"><label>How much (${stkEsc(it.unit||'units')})<input id="mv-qty" type="number" step="any" min="0" autofocus></label>
-   <label>Type<select id="mv-type"><option value="received" ${type==='received'?'selected':''}>＋ Received / delivered</option><option value="used" ${type==='used'?'selected':''}>－ Used</option><option value="waste" ${type==='waste'?'selected':''}>🗑 Wasted / spoiled / broken</option></select></label>
-   <label style="grid-column:1/-1">Note (optional)<input id="mv-note" placeholder="e.g. delivery from supplier, expired, dropped"></label></div><div id="mv-fb"></div>
-   <button class="btn-save" style="margin-top:12px" onclick="stkDoMove('${id}','${itemId}')">Save</button>`,440);
+  const cfg={used:['－ Used','#c62828'],received:['＋ Delivered','#2e7d32'],waste:['🗑 Wasted','#b26a00']};
+  const hasSub=it.sub_per>0;
+  stkOpenModal(stkEsc(it.item_name),`<div style="text-align:center;font-family:Arial;font-size:13px;margin-bottom:8px;color:var(--ink2)">In stock now: <strong>${_fq(it.quantity)} ${stkEsc(it.unit||'')}</strong>${hasSub?` (= ${_fq(Math.round((Number(it.quantity)||0)*it.sub_per*100)/100)} ${stkEsc(it.sub_unit||'pcs')})`:''}</div>
+   <div class="sk-seg" id="mv-seg">${Object.keys(cfg).map(k=>`<button type="button" data-k="${k}" class="${k===type?'on':''}" style="${k===type?`background:${cfg[k][1]};border-color:${cfg[k][1]}`:''}" onclick="stkMvType('${k}')">${cfg[k][0]}</button>`).join('')}</div>
+   <input type="hidden" id="mv-type" value="${type}">
+   <div class="sk-step"><button type="button" onclick="stkMvStep(-1)">−</button><input id="mv-qty" class="sk-big" type="number" inputmode="decimal" step="any" min="0" placeholder="0"><button type="button" onclick="stkMvStep(1)">+</button></div>
+   ${hasSub?`<div class="sk-seg" id="mv-unit"><button type="button" data-u="sub" class="on" style="background:var(--ink);border-color:var(--ink)" onclick="stkMvUnit('sub')">${stkEsc(it.sub_unit||'pieces')}</button><button type="button" data-u="main" onclick="stkMvUnit('main')">${stkEsc(it.unit||'pack')}</button></div>`:`<div style="text-align:center;font-family:Arial;font-size:12.5px;color:var(--muted)">${stkEsc(it.unit||'units')}</div>`}
+   <div class="sk-quick">${[1,2,3,5,10,12,24].map(n=>`<button type="button" onclick="stkMvStep(${n},true)">+${n}</button>`).join('')}</div>
+   <input id="mv-note" placeholder="Note (optional) — e.g. expired, dropped, supplier name" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid var(--border);border-radius:12px;font-size:15px"><div id="mv-fb"></div>
+   <button class="btn-save" style="margin-top:12px;width:100%;min-height:50px;font-size:16px" onclick="stkDoMove('${id}','${itemId}')">Save</button>`,440);
+  window._mvUnit=hasSub?'sub':'main';setTimeout(()=>{const q=document.getElementById('mv-qty');if(q)q.focus();},120);
 }
+function stkMvType(k){const cfg={used:'#c62828',received:'#2e7d32',waste:'#b26a00'};document.getElementById('mv-type').value=k;document.querySelectorAll('#mv-seg button').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.style.background=on?cfg[k]:'';b.style.borderColor=on?cfg[k]:'';});}
+function stkMvUnit(u){window._mvUnit=u;document.querySelectorAll('#mv-unit button').forEach(b=>{const on=b.dataset.u===u;b.classList.toggle('on',on);b.style.background=on?'var(--ink)':'';b.style.borderColor=on?'var(--ink)':'';});}
+function stkMvStep(d,add){const i=document.getElementById('mv-qty');const v=parseFloat(i.value)||0;i.value=Math.max(0,Math.round((v+d)*1000)/1000)||'';}
 async function stkDoMove(id,itemId){
   const S=_stkS[id];const it=S.items.find(x=>x.id===itemId);
-  const q=parseFloat(document.getElementById('mv-qty').value);const t=document.getElementById('mv-type').value;
-  if(!(q>0)){document.getElementById('mv-fb').innerHTML='<div class="error-msg">Enter how much.</div>';return;}
+  let q=parseFloat(document.getElementById('mv-qty').value);const t=document.getElementById('mv-type').value;
+  if(!(q>0)){document.getElementById('mv-fb').innerHTML='<div class="error-msg" style="margin-top:8px">Enter how much.</div>';return;}
+  if(it.sub_per>0&&window._mvUnit==='sub')q=Math.round(q/it.sub_per*10000)/10000;
   if(t!=='received'&&q>(Number(it.quantity)||0)&&!confirm(`That is more than the ${_fq(it.quantity)} ${it.unit||''} on record. Save anyway (stock will go to 0)?`))return;
   try{await stkMove(it,t,q,document.getElementById('mv-note').value.trim(),await stkWho());}catch(e){document.getElementById('mv-fb').innerHTML='<div class="error-msg">'+stkEsc(e.message)+'</div>';return;}
-  stkCloseModal();stkRefresh(id);
+  stkCloseModal();await stkRefresh(id);stkToast('✓ Saved: '+it.item_name+' '+(t==='received'?'+':'−')+_fq(q));
 }
 function stkBriefText(S){
   const act=S.items.filter(i=>i.is_active);const f=i=>`${i.item_name} (${_fq(i.quantity)}${i.unit?' '+i.unit:''}${i.par_level?', order up to '+_fq(i.par_level):''})`;
@@ -14126,12 +14297,17 @@ async function stkSetPerWeek(id,v){const S=_stkS[id];const {error}=await db.from
 // ── Shopping list ──
 function stkShoppingText(S){
   const need=S.items.filter(i=>i.is_active&&['low','out'].includes(stkStatus(i)));
-  const lines=need.map(i=>{const tgt=Number(i.par_level)||(Number(i.reorder_level)||0)*2;const buy=Math.max(0,Math.ceil((tgt-(Number(i.quantity)||0))*100)/100);return `• ${i.item_name}: have ${_fq(i.quantity)} ${i.unit||''} (min ${_fq(i.reorder_level)}) → order about ${buy?_fq(buy):'?'} ${i.unit||''}`;});
-  return `Shopping list — ${(S.client&&S.client.business_name)||''} — ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}\n\n${lines.join('\n')||'Nothing needs reordering.'}`;
+  const line=i=>{const tgt=Number(i.par_level)||(Number(i.reorder_level)||0)*2;const buy=Math.max(0,Math.ceil((tgt-(Number(i.quantity)||0))*100)/100);return `• ${i.item_name} — have ${_fq(i.quantity)} ${i.unit||''}, order ${buy?'about '+_fq(buy):'?'} ${i.unit||''}`;};
+  const by={};need.forEach(i=>{const k=i.supplier||'No supplier set';(by[k]=by[k]||[]).push(i);});
+  const keys=Object.keys(by).sort();
+  const body=keys.length?keys.map(k=>(keys.length>1||k!=='No supplier set'?`*${k}*\n`:'')+by[k].map(line).join('\n')).join('\n\n'):'Nothing needs reordering. ✅';
+  return `*Shopping list — ${(S.client&&S.client.business_name)||''}*\n${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}\n\n${body}`;
 }
 function stkShopping(id){
   const t=stkShoppingText(_stkS[id]);
-  stkOpenModal('🛒 Shopping list',`<textarea id="stk-shop" style="width:100%;height:260px;font-family:Arial;font-size:13px;padding:10px;border:1px solid var(--border);border-radius:9px">${stkEsc(t)}</textarea><button class="btn-save" style="margin-top:10px" onclick="navigator.clipboard.writeText(document.getElementById('stk-shop').value).then(()=>{this.textContent='✓ Copied'})">Copy (paste into WhatsApp)</button>`,560);
+  stkOpenModal('🛒 Shopping list',`<textarea id="stk-shop" style="width:100%;box-sizing:border-box;height:300px;font-family:Arial;font-size:14px;padding:12px;border:1.5px solid var(--border);border-radius:12px">${stkEsc(t)}</textarea>
+   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn-save" style="flex:1;min-height:48px" onclick="window.open('https://wa.me/?text='+encodeURIComponent(document.getElementById('stk-shop').value),'_blank')">📲 Send on WhatsApp</button><button class="btn-sm" style="min-height:48px" onclick="navigator.clipboard.writeText(document.getElementById('stk-shop').value).then(()=>{this.textContent='✓ Copied'})">Copy</button></div>
+   <div style="font-family:Arial;font-size:11.5px;color:var(--muted);margin-top:8px">You can edit the text above before sending. Add a supplier to each item to get the list grouped by supplier.</div>`,560);
 }
 // ── DAILY USAGE sheet ──
 function stkViewUsage(id,S){
@@ -14183,64 +14359,76 @@ async function stkSubmitUsage(id){
   if(fb2)fb2.innerHTML=`<div class="success-msg">✓ Saved ${entries.length} item${entries.length===1?'':'s'}: ${entries.map(e=>{const it=S.items.find(i=>i.id===e.id);return stkEsc(it?it.item_name:'')+' '+(S.mode==='received'?'+':'−')+_fq(e.q);}).slice(0,6).join(', ')}${entries.length>6?' …':''}. Stock updated.<div style="margin-top:6px"><button class="btn-sm" onclick="stkTab('${id}','log')">📋 See everything recorded</button></div></div>${newLow.length?`<div class="stk-alert" style="margin-top:8px"><div>🔴 <strong>Now low:</strong> ${newLow.map(i=>stkEsc(i.item_name)).join(', ')} — tell the manager to reorder.</div></div>`:''}`;
 }
 
-// ── RECORDED: phone-friendly list of everything entered ──
+// ── RECORDED: everything entered, who did it, with undo ──
 function stkViewLog(id,S){
   const today=localDateStr();const date=S.logDate||today;
   const yest=localDateStr(new Date(Date.now()-86400000));
-  const mv=S.moves.filter(m=>m.move_date===date).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  const mineOnly=S.ctx==='sp'&&!S.isAdmin;
+  if(S.logWho===undefined)S.logWho=mineOnly?'me':'all';
+  let all=S.moves.filter(m=>m.move_date===date).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  const people=[...new Set(all.map(m=>m.done_by||'—'))];
+  let mv=all;if(S.logWho==='me')mv=all.filter(m=>m.done_by===S.me);else if(S.logWho!=='all')mv=all.filter(m=>(m.done_by||'—')===S.logWho);
   const cnts=S.counts.filter(c=>c.count_date===date);
-  const lab={used:['Used','−','#8a2a1a','#fdecea'],received:['Delivered','+','#17693a','#e9f6ee'],waste:['Wasted','−','#8a5a00','#fff6dc'],adjustment:['Adjusted','±','#444','#f1f1f1'],count:['Count fix','±','#444','#f1f1f1']};
+  const sum={used:0,received:0,waste:0};mv.forEach(m=>{if(sum[m.move_type]!==undefined)sum[m.move_type]++;});
   const nice=new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  const byWho={};mv.forEach(m=>{const w=m.done_by||'—';byWho[w]=(byWho[w]||0)+1;});
   const tm=c=>{try{return new Date(c).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
-  const btn=(l,d,on)=>`<button type="button" onclick="_stkS['${id}'].logDate='${d}';stkRender('${id}')" style="padding:8px 14px;border-radius:20px;border:1.5px solid ${on?'var(--gold)':'var(--border)'};background:${on?'var(--gold-light,#fff6dc)':'white'};font-family:Arial;font-size:13px;font-weight:${on?700:500}">${l}</button>`;
-  const cards=mv.map(m=>{const L=lab[m.move_type]||[m.move_type,'','#444','#f1f1f1'];const q=Math.abs(Number(m.quantity)||0);
-    return `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:white">
-      <div style="min-width:0"><div style="font-family:Arial;font-size:14px;font-weight:700;color:var(--ink)">${stkEsc(m.item_name||'')}</div>
-      <div style="font-family:Arial;font-size:12px;color:var(--muted);margin-top:2px">${tm(m.created_at)} · ${stkEsc(m.done_by||'—')}${m.qty_after!=null?` · left: ${_fq(m.qty_after)} ${stkEsc(m.unit||'')}`:''}</div>
-      ${m.note?`<div style="font-family:Arial;font-size:11.5px;color:var(--muted);margin-top:2px">${stkEsc(m.note)}</div>`:''}</div>
-      <div style="text-align:center;flex-shrink:0;border-radius:10px;padding:6px 10px;background:${L[3]};color:${L[2]};font-family:Arial"><div style="font-size:16px;font-weight:800">${m.move_type==='count'||m.move_type==='adjustment'?(Number(m.quantity)>0?'+':'−'):L[1]}${_fq(q)}</div><div style="font-size:10.5px;font-weight:600">${L[0]}</div></div></div>`;}).join('');
-  return `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${btn('Today',today,date===today)}${btn('Yesterday',yest,date===yest)}<input type="date" value="${date}" max="${today}" onchange="_stkS['${id}'].logDate=this.value||'${today}';stkRender('${id}')" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:13px"></div>
-  <div style="font-family:Arial;font-size:13px;color:var(--ink2);margin-bottom:10px"><strong>${nice}</strong> — ${mv.length} entr${mv.length===1?'y':'ies'}${Object.keys(byWho).length?` (${Object.entries(byWho).map(([w,n])=>stkEsc(w)+' '+n).join(', ')})`:''}</div>
-  ${cnts.map(c=>`<div onclick="stkShowCount('${id}','${c.id}')" style="cursor:pointer;border:1.5px solid ${c.mismatched>0?'#b00020':'#2e8b57'};border-radius:12px;padding:10px 12px;margin-bottom:8px;font-family:Arial;font-size:13px;background:${c.mismatched>0?'#fdecea':'#e9f6ee'}">✅ <strong>Stock count</strong> by ${stkEsc(c.counted_by||'—')} · ${c.items_counted} items · ${c.matched} matched${c.mismatched>0?` · <strong>${c.mismatched} differ</strong>`:''} <span style="text-decoration:underline">view</span></div>`).join('')}
-  ${cards||(cnts.length?'':'<div style="font-family:Arial;font-size:13px;color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--border);border-radius:12px">Nothing was recorded on this day.</div>')}`;
+  const pill=(l,d,on)=>`<button type="button" onclick="_stkS['${id}'].logDate='${d}';stkRender('${id}')" class="${on?'on':''}">${l}</button>`;
+  const who=(l,k)=>`<button type="button" class="${S.logWho===k?'on':''}" onclick="_stkS['${id}'].logWho=${JSON.stringify(k).replace(/"/g,'&quot;')};stkRender('${id}')">${stkEsc(l)}</button>`;
+  const cards=mv.map(m=>{const L=SK_MV[m.move_type]||[m.move_type,'','#555'];const q=Math.abs(Number(m.quantity)||0);const it=S.items.find(x=>x.id===m.item_id);
+    const bg={used:'#fdecea',received:'#e6f4ea',waste:'#fff4d6'}[m.move_type]||'#f1f1f1';
+    const sg=(m.move_type==='adjustment'||m.move_type==='count')?(Number(m.quantity)>=0?'+':'−'):L[1];
+    return `<div style="border:1px solid var(--border);border-radius:14px;padding:11px 13px;margin-bottom:8px;background:white">
+      <div style="display:flex;gap:10px;align-items:center;justify-content:space-between">
+        <div style="min-width:0;cursor:pointer" onclick="${it?`stkItemSheet('${id}','${it.id}')`:''}"><div style="font-family:Arial;font-size:15px;font-weight:700;color:var(--ink)">${stkEsc(m.item_name||'')}</div>
+          <div style="font-family:Arial;font-size:12px;color:var(--muted);margin-top:2px">${tm(m.created_at)} · ${stkEsc(m.done_by||'—')}${m.qty_after!=null?` · ${_fq(m.qty_after)} ${stkEsc(m.unit||'')} left`:''}</div>
+          ${m.note?`<div style="font-family:Arial;font-size:11.5px;color:var(--muted);margin-top:2px">${stkEsc(m.note)}</div>`:''}</div>
+        <div style="text-align:center;flex-shrink:0;border-radius:11px;padding:7px 11px;background:${bg};color:${L[2]};font-family:Arial"><div style="font-size:18px;font-weight:800">${sg}${_fq(q)}</div><div style="font-size:10.5px;font-weight:700;text-transform:capitalize">${L[0]}</div></div></div>
+      ${stkCanUndo(S,m,it)?`<div style="margin-top:8px;text-align:right"><button class="sk-undo" onclick="stkUndo('${id}','${m.id}')">↩ Undo this entry</button></div>`:''}</div>`;}).join('');
+  return `<div class="sk-chips">${pill('Today',today,date===today)}${pill('Yesterday',yest,date===yest)}<input type="date" value="${date}" max="${today}" onchange="_stkS['${id}'].logDate=this.value||'${today}';stkRender('${id}')" style="padding:7px 10px;border:1.5px solid var(--border);border-radius:999px;font-size:13px"></div>
+  ${people.length>0?`<div class="sk-chips">${who(mineOnly?'Mine':'Everyone',mineOnly?'me':'all')}${mineOnly?who('Everyone','all'):who('Mine','me')}${people.filter(p=>p!==S.me).map(p=>who(p,p)).join('')}</div>`:''}
+  <div class="sk-hero" style="grid-template-columns:repeat(3,1fr)"><div class="sk-tile red" style="cursor:default"><div class="n">${sum.used}</div><div class="l">Used</div></div><div class="sk-tile green" style="cursor:default"><div class="n">${sum.received}</div><div class="l">Delivered</div></div><div class="sk-tile amber" style="cursor:default"><div class="n">${sum.waste}</div><div class="l">Wasted</div></div></div>
+  <div style="font-family:Arial;font-size:13px;color:var(--ink2);margin:2px 0 10px"><strong>${nice}</strong> — ${mv.length} entr${mv.length===1?'y':'ies'}</div>
+  ${cnts.map(c=>`<div onclick="stkShowCount('${id}','${c.id}')" style="cursor:pointer;border:1.5px solid ${c.mismatched>0?'#b00020':'#2e8b57'};border-radius:14px;padding:11px 13px;margin-bottom:8px;font-family:Arial;font-size:13px;background:${c.mismatched>0?'#fdecea':'#e6f4ea'}">✅ <strong>Stock count</strong> by ${stkEsc(c.counted_by||'—')} · ${c.items_counted} items · ${c.matched} matched${c.mismatched>0?` · <strong>${c.mismatched} differ</strong>`:''} <span style="text-decoration:underline">view</span></div>`).join('')}
+  ${cards||(cnts.length?'':`<div style="font-family:Arial;font-size:13.5px;color:var(--muted);padding:28px 14px;text-align:center;border:1.5px dashed var(--border);border-radius:14px">Nothing was recorded${S.logWho!=='all'?' by this person':''} on this day.</div>`)}`;
 }
-
 // ── STOCK COUNT (quality control) ──
 function stkViewCount(id,S,cs,canManage){
   const act=S.items.filter(i=>i.is_active);
   const first=!S.counts.length;if(first)S.blind=false;
-  const status=`<div class="stk-alert" style="background:${cs.due?'#fdecea':'#e9f6ee'};border-color:${cs.due?'#b00020':'#2e8b57'};color:${cs.due?'#b00020':'#17693a'}"><div><strong>${cs.due?'⚠ Stock count needed':'✓ Stock counts on track'}</strong> — ${stkEsc(cs.text)}. <span style="opacity:.8">Required ${cs.perWeek}× per week.</span></div></div>`;
+  const status=`<div class="sk-banner" style="cursor:default;background:${cs.due?'#fdecea':'#e6f4ea'};color:${cs.due?'#b00020':'#17693a'}"><span><strong>${cs.due?'⚠ Stock count needed':'✓ Stock counts on track'}</strong> — ${stkEsc(cs.text)}. <span style="opacity:.8">Required ${cs.perWeek}× per week.</span></span></div>`;
   const hist=S.counts.slice(0,8).map(c=>{
     const bad=c.mismatched>0;
     return `<div class="stk-hist" onclick="stkShowCount('${id}','${c.id}')"><div><strong>${new Date(c.count_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</strong> <span style="color:var(--muted)">by ${stkEsc(c.counted_by||'—')}</span></div>
       <div>${c.items_counted} items · <span style="color:#17693a">${c.matched} matched</span>${bad?` · <span style="color:#b00020;font-weight:700">${c.mismatched} differ</span>`:''}${Number(c.shortage_value)>0?` · <span style="color:#b00020">${_fm(c.shortage_value)} short</span>`:''}</div></div>`;}).join('');
-  const sheet=act.length?`<div class="card" style="padding:14px 16px;margin:14px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px"><div style="font-weight:700;font-size:14px">${first?'Confirm opening stock':'New stock count'}</div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><select onchange="_stkS['${id}'].countType=this.value;stkRender('${id}')" style="padding:6px 10px;border:1px solid var(--border);border-radius:9px"><option value="all">All items</option><option value="stock" ${S.countType==='stock'?'selected':''}>Main stock only</option><option value="supplies" ${S.countType==='supplies'?'selected':''}>Small supplies only</option></select>
-    <label class="stk-chk"><input type="checkbox" ${S.blind?'checked':''} onchange="_stkS['${id}'].blind=this.checked;stkRender('${id}')"> Blind count (hide what the system expects)</label></div></div>
-    ${first?`<div style="background:#fff6dc;border:1.5px solid var(--gold);border-radius:10px;padding:10px 14px;font-family:Arial;font-size:13px;margin-bottom:10px"><strong>Do this once, today.</strong> Every number below is already filled in from the stock book. Walk the shelves, <strong>change only the ones that are different</strong>, then press <strong>Confirm opening stock</strong>. After that, staff just tap + when something is used.</div>`:''}<div style="font-family:Arial;font-size:12.5px;color:var(--ink2);margin-bottom:10px">Physically count each item on the shelf and type the number. Leave blank to skip an item. The system compares it with what it expects and flags every difference.</div>
-    <div style="overflow-x:auto"><table class="data-table stk-table"><thead><tr><th>Item</th>${S.blind?'':'<th>System says</th>'}<th>You counted</th><th>Difference</th></tr></thead><tbody>`+
-    [...new Set(act.map(i=>i.category||'Other'))].sort().map(c=>{
-      const its=act.filter(i=>(i.category||'Other')===c&&(S.countType==='all'||i.item_type===S.countType));
-      if(!its.length)return '';
-      return `<tr><td colspan="4" class="stk-cat">${stkEsc(c)}</td></tr>`+its.map(i=>`<tr><td style="font-family:Arial;font-size:13px;font-weight:600">${stkEsc(i.item_name)} <span style="font-weight:400;font-size:11px;color:var(--muted)">(${stkEsc(i.unit||'units')})</span></td>
-        ${S.blind?'':`<td style="font-family:Arial;font-size:13px">${_fq(i.quantity)}</td>`}
-        <td><input type="number" step="any" min="0" class="stk-cnt" data-id="${i.id}" data-sys="${Number(i.quantity)||0}" oninput="stkVar(this)" style="width:100px" placeholder="count" ${first?`value="${_fq(i.quantity)}"`:''}></td>
-        <td class="stk-var" style="font-family:Arial;font-size:12.5px;font-weight:700;${first?'color:#17693a':''}">${first?'✓ matches':''}</td></tr>`).join('');
-    }).join('')+`</tbody></table></div>
-    <div style="margin-top:10px"><input id="cnt-notes-${id}" placeholder="Notes (optional) — e.g. where you found missing items" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:9px"></div>
+  const cats=[...new Set(act.map(i=>i.category||'Other'))].sort();
+  const rowsHtml=cats.map(c=>{
+    const its=act.filter(i=>(i.category||'Other')===c&&(S.countType==='all'||i.item_type===S.countType));
+    if(!its.length)return '';
+    return `<div class="stk-cat" style="padding:8px 4px;margin:10px 0 6px" data-cat="${stkEsc(c)}">${stkEsc(c)}</div>`+its.map(i=>`<div class="sk-ct" data-n="${stkEsc((i.item_name||'').toLowerCase())}"><div style="min-width:0"><div style="font-family:Arial;font-size:14.5px;font-weight:700">${stkEsc(i.item_name)}</div><div style="font-family:Arial;font-size:12px;color:var(--muted)">count in ${stkEsc(i.unit||'units')}${S.blind?'':` · system says <b>${_fq(i.quantity)}</b>`}</div><div class="stk-var" style="font-family:Arial;font-size:12.5px;font-weight:700;margin-top:2px;${first?'color:#17693a':''}">${first?'✓ matches':''}</div></div>
+      <input type="number" inputmode="decimal" step="any" min="0" class="stk-cnt" data-id="${i.id}" data-sys="${Number(i.quantity)||0}" data-blind="${S.blind?1:0}" oninput="stkVar(this);stkCountTally('${id}')" placeholder="—" ${first?`value="${_fq(i.quantity)}"`:''}></div>`).join('');
+  }).join('');
+  const sheet=act.length?`<div class="card" style="padding:14px 14px;margin:12px 0">
+    <div style="font-weight:700;font-size:15px;margin-bottom:8px">${first?'Confirm opening stock':'New stock count'}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><select onchange="_stkS['${id}'].countType=this.value;stkRender('${id}')" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:11px;font-size:14px"><option value="all">All items</option><option value="stock" ${S.countType==='stock'?'selected':''}>Main stock only</option><option value="supplies" ${S.countType==='supplies'?'selected':''}>Small supplies only</option></select>
+    <label class="stk-chk"><input type="checkbox" ${S.blind?'checked':''} onchange="_stkS['${id}'].blind=this.checked;stkRender('${id}')"> Blind count (hide what the system expects)</label></div>
+    ${first?`<div style="background:#fff6dc;border:1.5px solid var(--gold);border-radius:12px;padding:11px 14px;font-family:Arial;font-size:13px;margin-bottom:10px"><strong>Do this once, today.</strong> Every number is already filled in from the stock book. Walk the shelves, <strong>change only what's different</strong>, then press <strong>Confirm opening stock</strong>. After that, staff just tap when something is used.</div>`:`<div style="font-family:Arial;font-size:12.5px;color:var(--ink2);margin-bottom:10px">Count each item on the shelf and type the number. Leave blank to skip. Differences are flagged automatically.</div>`}
+    <input type="search" class="sk-search" placeholder="🔍 Find an item to count…" oninput="stkCountSearch('${id}',this.value)" autocomplete="off">
+    <div id="cnt-prog-${id}" style="font-family:Arial;font-size:12.5px;color:var(--ink2);margin-bottom:6px"></div>
+    <div id="cnt-list-${id}">${rowsHtml}</div>
+    <input id="cnt-notes-${id}" placeholder="Notes (optional) — e.g. where you found missing items" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid var(--border);border-radius:12px;margin-top:10px;font-size:15px">
     <div id="cnt-fb-${id}" style="margin-top:10px"></div>
-    <button class="btn-save" style="margin-top:10px" onclick="stkSubmitCount('${id}')">${first?'✓ Confirm opening stock':'Submit stock count'}</button></div>`:'<p style="font-family:Arial;font-size:13px;color:var(--muted)">No items to count yet. Add items on the Stock tab first.</p>';
+    <button class="btn-save" style="margin-top:10px;width:100%;min-height:52px;font-size:16px" onclick="stkSubmitCount('${id}')">${first?'✓ Confirm opening stock':'Submit stock count'}</button></div>`:'<p style="font-family:Arial;font-size:13px;color:var(--muted)">No items to count yet. Add items on the Stock tab first.</p>';
+  setTimeout(()=>stkCountTally(id),0);
   return status+sheet+(hist?`<div style="font-family:Arial;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px">Previous counts</div>${hist}`:'');
 }
+function stkCountSearch(id,v){v=(v||'').trim().toLowerCase();document.querySelectorAll(`#cnt-list-${id} .sk-ct`).forEach(r=>{r.style.display=(!v||r.dataset.n.includes(v))?'':'none';});}
+function stkCountTally(id){const all=document.querySelectorAll(`#${id} .stk-cnt`);let n=0;all.forEach(e=>{if(e.value!=='')n++;});const el=document.getElementById('cnt-prog-'+id);if(el)el.innerHTML=`<strong>${n}</strong> of ${all.length} items counted`;}
 function stkVar(inp){
-  const td=inp.closest('tr').querySelector('.stk-var');if(!td)return;
+  const td=inp.closest('.sk-ct').querySelector('.stk-var');if(!td)return;
   if(inp.value===''){td.textContent='';return;}
+  if(inp.dataset.blind==='1'){td.textContent='';return;}
   const d=Math.round((parseFloat(inp.value)-parseFloat(inp.dataset.sys))*100)/100;
-  const blind=inp.closest('table').querySelectorAll('thead th').length===3;
-  if(blind){td.textContent=inp.value===''?'':'';return;}
-  td.textContent=d===0?'✓ matches':(d>0?'+'+d+' (more)':d+' (short)');td.style.color=d===0?'#17693a':'#b00020';
+  td.textContent=d===0?'✓ matches':(d>0?'+'+d+' (more than system)':d+' (short)');td.style.color=d===0?'#17693a':'#b00020';
 }
 async function stkSubmitCount(id){
   const S=_stkS[id];const fb=document.getElementById('cnt-fb-'+id);
@@ -17826,6 +18014,6 @@ document.getElementById('rf-client').addEventListener('change',()=>renderTypeFie
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 3 Dec · 12:20 (stock: recorded list)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 6 Dec · 07:30 (stock v2)</div>
 </body>
 </html>
