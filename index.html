@@ -1107,6 +1107,7 @@ self.addEventListener('notificationclick',function(e){
         <div class="nav-head" onclick="toggleNavGroup(this)"><span>☀ Today</span><span class="chev">▾</span></div>
         <div class="nav-items">
           <button class="tab-btn active" id="dashboard-tab-btn" data-dept="all" onclick="showAdminTab('dashboard',this)">☀ Morning briefing <span id="dashboard-badge" style="background:var(--danger);color:white;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:4px;display:none">0</span></button>
+          <button class="tab-btn" data-dept="all" onclick="showAdminTab('alerts',this)">📨 Requests & Telegram</button>
           <button class="tab-btn" id="dailyhr-tab-btn" data-dept="all" onclick="showAdminTab('dailyhr',this)">📋 Daily HR Report</button>
           <button class="tab-btn" onclick="showAdminTab('mywork',this)">📋 My Work</button>
           <button class="tab-btn" onclick="showAdminTab('calendar',this)">📅 Calendar</button>
@@ -1189,6 +1190,11 @@ self.addEventListener('notificationclick',function(e){
         <div id="my-rank-badge-box" class="card" style="display:none;padding:12px 18px;margin-bottom:16px;align-items:center;gap:12px;max-width:320px"></div>
         <div id="my-training-reminder-box" style="display:none"></div>
         <div id="dashboard-content"></div>
+      </div>
+      <div class="page" id="page-alerts">
+        <div class="page-title">Requests &amp; Telegram</div>
+        <div class="page-sub">Every staff request in one place, and who gets the Telegram alerts</div>
+        <div id="alerts-body"><p style="font-size:13px;color:var(--muted)">Loading…</p></div>
       </div>
       <div class="page" id="page-contacts">
         <div class="page-title">Contacts</div>
@@ -15274,11 +15280,13 @@ async function loadSpRequests(){
 }
 // Admin: requests inbox + Telegram setup (shown at the top of the Notice Board)
 async function rqInbox(clientId){
-  const {data,error}=await db.from('staff_requests').select('*').eq('client_id',clientId).order('created_at',{ascending:false}).limit(60);
+  let rqq=db.from('staff_requests').select('*').order('created_at',{ascending:false}).limit(60);if(clientId)rqq=rqq.eq('client_id',clientId);
+  const {data,error}=await rqq;
+  const cn=r=>((allClients||[]).find(c=>c.id===r.client_id)||{}).business_name||'';
   if(error)return '<div style="font-family:Arial;font-size:12px;color:var(--muted);margin-bottom:12px">📨 Requests are not set up — run requests_telegram.sql in Supabase.</div>';
   const rows=data||[];const open=rows.filter(r=>r.status==='Submitted'||r.status==='Seen'),done=rows.filter(r=>!(r.status==='Submitted'||r.status==='Seen')).slice(0,10);
-  const item=(r,act)=>`<div style="border:1.5px solid ${act?'var(--gold)':'var(--border)'};border-radius:9px;padding:10px 14px;margin-bottom:8px;font-family:Arial;font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><strong>${_esc(r.staff_name)}</strong> · ${_esc(r.kind_label||r.kind)}<br><strong>${_esc(r.title)}</strong>${r.details?'<br><span style="color:var(--ink2)">'+_esc(r.details)+'</span>':''}${r.date_from?'<br>Date: '+_esc(r.date_from):''}${r.amount?'<br>Amount: ₦'+Number(r.amount).toLocaleString():''}<div style="font-size:11px;color:var(--muted)">${(r.created_at||'').slice(0,16).replace('T',' ')}</div></div>
-    ${act?`<div style="display:flex;gap:6px;align-items:flex-start"><button class="btn-sm" data-id="${r.id}" data-c="${clientId}" onclick="rqDecide(this.dataset.id,true,this.dataset.c)">✓ Approve</button><button class="btn-danger" style="padding:4px 10px;font-size:11px" data-id="${r.id}" data-c="${clientId}" onclick="rqDecide(this.dataset.id,false,this.dataset.c)">Decline</button></div>`:`<span class="badge ${r.status==='Approved'?'badge-green':'badge-red'}">${_esc(r.status)}</span>`}</div>${!act&&r.decision_reason?'<div style="color:#d93025;font-size:12px">Reason: '+_esc(r.decision_reason)+'</div>':''}${!act&&r.decided_by?'<div style="font-size:11px;color:var(--muted)">by '+_esc(r.decided_by)+(r.decided_via?' via '+_esc(r.decided_via):'')+'</div>':''}</div>`;
+  const item=(r,act)=>`<div style="border:1.5px solid ${act?'var(--gold)':'var(--border)'};border-radius:9px;padding:10px 14px;margin-bottom:8px;font-family:Arial;font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><strong>${_esc(r.staff_name)}</strong>${clientId?'':' · <em>'+_esc(cn(r))+'</em>'} · ${_esc(r.kind_label||r.kind)}<br><strong>${_esc(r.title)}</strong>${r.details?'<br><span style="color:var(--ink2)">'+_esc(r.details)+'</span>':''}${r.date_from?'<br>Date: '+_esc(r.date_from):''}${r.amount?'<br>Amount: ₦'+Number(r.amount).toLocaleString():''}<div style="font-size:11px;color:var(--muted)">${(r.created_at||'').slice(0,16).replace('T',' ')}</div></div>
+    ${act?`<div style="display:flex;gap:6px;align-items:flex-start"><button class="btn-sm" data-id="${r.id}" data-c="${r.client_id}" onclick="rqDecide(this.dataset.id,true,this.dataset.c)">✓ Approve</button><button class="btn-danger" style="padding:4px 10px;font-size:11px" data-id="${r.id}" data-c="${r.client_id}" onclick="rqDecide(this.dataset.id,false,this.dataset.c)">Decline</button></div>`:`<span class="badge ${r.status==='Approved'?'badge-green':'badge-red'}">${_esc(r.status)}</span>`}</div>${!act&&r.decision_reason?'<div style="color:#d93025;font-size:12px">Reason: '+_esc(r.decision_reason)+'</div>':''}${!act&&r.decided_by?'<div style="font-size:11px;color:var(--muted)">by '+_esc(r.decided_by)+(r.decided_via?' via '+_esc(r.decided_via):'')+'</div>':''}</div>`;
   return `<div style="margin-bottom:16px"><div style="font-family:Arial;font-size:12px;text-transform:uppercase;font-weight:700;color:var(--ink2);margin-bottom:8px">📨 Staff requests ${open.length?'<span class="badge badge-red">'+open.length+' waiting</span>':''}</div>${open.length?open.map(r=>item(r,true)).join(''):'<p style="font-family:Arial;font-size:12.5px;color:var(--muted)">Nothing waiting.</p>'}${done.length?'<details><summary style="font-family:Arial;font-size:12px;cursor:pointer;color:var(--muted)">Recently answered</summary><div style="margin-top:8px">'+done.map(r=>item(r,false)).join('')+'</div></details>':''}</div>`;
 }
 async function rqDecide(id,approve,clientId){
@@ -15289,29 +15297,40 @@ async function rqDecide(id,approve,clientId){
   if(error){alert('Could not save: '+error.message);return;}
   await logActivity((approve?'Approved':'Declined')+' staff request','',clientId);
   ['cv-notices-list','portal-notices-list'].forEach(t=>{if(document.getElementById(t))loadNotices(clientId,t,true);});
+  if(document.getElementById('alerts-body')&&document.getElementById('page-alerts').classList.contains('active'))loadAlerts();
 }
 async function tgSettingsHtml(clientId){
   if(!currentUser||currentUser.role==='client')return '';
-  const {data,error}=await db.from('telegram_recipients').select('*').or('client_id.eq.'+clientId+',client_id.is.null').order('name');
-  if(error)return '';
-  return `<details style="margin-bottom:16px"><summary style="font-family:Arial;font-size:12.5px;cursor:pointer;font-weight:700;color:var(--ink2)">✈️ Telegram alerts (${(data||[]).length} people)</summary>
-   <div style="margin-top:8px;font-family:Arial;font-size:12.5px">${(data||[]).map(x=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:5px 0"><span>${_esc(x.name)} · ${_esc(x.chat_id)} ${x.client_id?'':'(all clients)'} ${x.can_decide?'· can approve':'· alerts only'} · ${x.kinds&&x.kinds.length?(x.kinds.length===1?x.kinds[0].replace('_',' ')+' only':'not stock'):'everything'}</span><button class="btn-danger" style="padding:2px 8px;font-size:11px" data-id="${x.id}" data-c="${clientId}" onclick="tgDel(this.dataset.id,this.dataset.c)">Remove</button></div>`).join('')||'<span style="color:var(--muted)">Nobody added yet.</span>'}
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><input id="tg-name" placeholder="Name" style="flex:1;min-width:90px;padding:7px;border:1px solid var(--border);border-radius:8px"><input id="tg-chat" placeholder="Chat ID" style="flex:1;min-width:90px;padding:7px;border:1px solid var(--border);border-radius:8px"><select id="tg-dec" style="padding:7px;border:1px solid var(--border);border-radius:8px"><option value="1">Can approve</option><option value="0">Alerts only</option></select><select id="tg-kinds" style="padding:7px;border:1px solid var(--border);border-radius:8px"><option value="">Gets everything</option><option value="stock_repair">Stock / repair only</option><option value="overtime,advance,expense,other,swap,leave,incident">Everything except stock</option></select><select id="tg-scope" style="padding:7px;border:1px solid var(--border);border-radius:8px"><option value="this">This client</option><option value="all">All clients</option></select><button class="btn-sm" data-c="${clientId}" onclick="tgAdd(this.dataset.c)">Add</button></div>
+  let tgq=db.from('telegram_recipients').select('*').order('name');if(clientId)tgq=tgq.or('client_id.eq.'+clientId+',client_id.is.null');
+  const {data,error}=await tgq;
+  if(error)return '<div class="wcard" style="font-size:13px">✈️ Telegram is not set up yet — run <b>requests_telegram.sql</b> in Supabase.</div>';
+  return `<details ${clientId?'':'open'} style="margin-bottom:16px"><summary style="font-family:Arial;font-size:12.5px;cursor:pointer;font-weight:700;color:var(--ink2)">✈️ Telegram alerts (${(data||[]).length} people)</summary>
+   <div style="margin-top:8px;font-family:Arial;font-size:12.5px">${(data||[]).map(x=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:5px 0"><span>${_esc(x.name)} · ${_esc(x.chat_id)} ${x.client_id?'':'(all clients)'} ${x.can_decide?'· can approve':'· alerts only'} · ${x.kinds&&x.kinds.length?(x.kinds.length===1?x.kinds[0].replace('_',' ')+' only':'not stock'):'everything'}</span><button class="btn-danger" style="padding:2px 8px;font-size:11px" data-id="${x.id}" data-c="${clientId||''}" onclick="tgDel(this.dataset.id,this.dataset.c)">Remove</button></div>`).join('')||'<span style="color:var(--muted)">Nobody added yet.</span>'}
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><input id="tg-name" placeholder="Name" style="flex:1;min-width:90px;padding:7px;border:1px solid var(--border);border-radius:8px"><input id="tg-chat" placeholder="Chat ID" style="flex:1;min-width:90px;padding:7px;border:1px solid var(--border);border-radius:8px"><select id="tg-dec" style="padding:7px;border:1px solid var(--border);border-radius:8px"><option value="1">Can approve</option><option value="0">Alerts only</option></select><select id="tg-kinds" style="padding:7px;border:1px solid var(--border);border-radius:8px"><option value="">Gets everything</option><option value="stock_repair">Stock / repair only</option><option value="overtime,advance,expense,other,swap,leave,incident">Everything except stock</option></select><select id="tg-scope" style="padding:7px;border:1px solid var(--border);border-radius:8px">${clientId?'<option value="this">This client</option>':''}<option value="all">All clients</option></select><button class="btn-sm" data-c="${clientId||''}" onclick="tgAdd(this.dataset.c)">Add</button></div>
    <div style="font-size:11px;color:var(--muted);margin-top:6px">To get a Chat ID: the person opens the portal's Telegram bot and sends /start. The bot replies with their number.</div></div></details>`;
 }
 async function tgAdd(clientId){
   const name=document.getElementById('tg-name').value.trim(),chat=document.getElementById('tg-chat').value.trim();
   if(!name||!chat){alert('Enter a name and a Chat ID.');return;}
-  const {error}=await db.from('telegram_recipients').insert({client_id:document.getElementById('tg-scope').value==='all'?null:clientId,name,chat_id:chat,can_decide:document.getElementById('tg-dec').value==='1',kinds:document.getElementById('tg-kinds').value?document.getElementById('tg-kinds').value.split(','):null});
+  const {error}=await db.from('telegram_recipients').insert({client_id:(document.getElementById('tg-scope').value==='all'||!clientId)?null:clientId,name,chat_id:chat,can_decide:document.getElementById('tg-dec').value==='1',kinds:document.getElementById('tg-kinds').value?document.getElementById('tg-kinds').value.split(','):null});
   if(error){alert(error.message);return;}
   ['cv-notices-list','portal-notices-list'].forEach(t=>{if(document.getElementById(t))loadNotices(clientId,t,true);});
+  if(document.getElementById('alerts-body')&&document.getElementById('page-alerts').classList.contains('active'))loadAlerts();
 }
 async function tgDel(id,clientId){
   if(!confirm('Remove this person from Telegram alerts?'))return;
   await db.from('telegram_recipients').delete().eq('id',id);
   ['cv-notices-list','portal-notices-list'].forEach(t=>{if(document.getElementById(t))loadNotices(clientId,t,true);});
+  if(document.getElementById('alerts-body')&&document.getElementById('page-alerts').classList.contains('active'))loadAlerts();
 }
 
+
+async function loadAlerts(){
+  const el=document.getElementById('alerts-body');if(!el)return;
+  const steps=`<div class="wcard" style="font-size:13px;line-height:1.6"><div class="w-h"><span>How Telegram alerts work</span></div>1. The person opens your portal bot in Telegram and sends <b>/start</b>. The bot replies with their Chat ID.<br>2. Add their name and Chat ID below.<br>3. From then on every staff request, swap, leave request and incident reaches them in Telegram. People marked <b>Can approve</b> get Approve and Decline buttons.</div>`;
+  const [tg,rq]=await Promise.all([tgSettingsHtml(null),rqInbox(null)]);
+  el.innerHTML=steps+`<div class="wcard">${tg}</div><div class="wcard">${rq}</div>`;
+}
 
 // ══ CONTACTS (one list) + CLIENTS FOLDER ══
 let _ctAll=[];
@@ -17829,6 +17848,7 @@ function showAdminTab(tab,btn){
   if(tab==='dashboard') loadDashboard();
   if(tab==='calendar') loadGlobalCalendar();
   if(tab==='projects') loadProjects();
+  if(tab==='alerts') loadAlerts();
   try{igStrip(tab);}catch(e){}
   if(tab==='contracts') loadContracts();
   if(tab==='myprofile') loadMyProfile();
@@ -19074,6 +19094,6 @@ A) …
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 05:00 (infographics everywhere)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 06:00 (Requests & Telegram in the main menu)</div>
 </body>
 </html>
