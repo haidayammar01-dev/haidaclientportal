@@ -931,6 +931,7 @@ self.addEventListener('notificationclick',function(e){
     <!-- DAILY REPORT -->
     <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px">
       <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">📝 Daily Report</div>
+      <div style="font-family:Arial;font-size:12px;color:var(--ink2);margin-bottom:8px">Send it before you sign out. Daily reports go to management at <b>9pm every night</b>. Always explain what you did and anything that went wrong.</div>
       <textarea id="sp-report-content" rows="3" placeholder="What did you work on today?" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:13px;margin-bottom:8px"></textarea>
       <input id="sp-report-request" placeholder="🙋 Need something? Use “Make a Request” on this page — it alerts HR on Telegram. (Optional note here)" style="width:100%;padding:9px 12px;border:1.5px dashed #d6a900;border-radius:9px;font-family:Arial;font-size:13px;margin-bottom:10px;background:#fffaf0">
       <div id="sp-fig-wrap" style="display:none;margin-bottom:10px">
@@ -954,6 +955,7 @@ self.addEventListener('notificationclick',function(e){
     <!-- INCIDENT / ACCIDENT REPORT -->
     <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px">
       <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">⚠ Report an Incident / Accident</div>
+      <div style="font-family:Arial;font-size:12px;color:var(--ink2);margin-bottom:8px"><b>Urgent</b> (for example a customer causing trouble)? Message the staff and management group chat first and tag HR and management. Then file the report here. Management is alerted as soon as you file, and it is in the 9pm summary too.</div>
       <textarea id="sp-incident-content" rows="3" placeholder="Describe what happened, when, and who was involved…" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:13px;margin-bottom:8px"></textarea>
       <button class="btn-danger" onclick="submitIncidentReport()">File Incident Report</button>
       <div id="sp-incident-feedback" style="margin-top:8px"></div>
@@ -962,6 +964,7 @@ self.addEventListener('notificationclick',function(e){
     </div>
 
     
+    <div id="sp-handbook-top" data-spg="me" style="display:none"></div>
     <!-- PROFILE HEADER · MY DAY -->
     <div id="sp-myday" style="background:white;border:1.5px solid var(--gold);border-radius:14px;padding:16px 20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)"><div style="font-family:Arial;font-size:12px;color:var(--muted)">Loading your day…</div></div>
     <!-- ATTENDANCE / CLOCK IN-OUT -->
@@ -980,7 +983,7 @@ self.addEventListener('notificationclick',function(e){
         <input type="date" id="sp-leave-start" style="padding:7px 10px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:12px">
         <input type="date" id="sp-leave-end" style="padding:7px 10px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:12px">
       </div>
-      <textarea id="sp-leave-reason" rows="2" placeholder="Reason for leave…" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:13px;margin-bottom:8px"></textarea>
+      <textarea id="sp-leave-reason" rows="2" placeholder="Reason for leave (required, please explain)…" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:13px;margin-bottom:8px"></textarea>
       <button class="btn-save" onclick="submitLeaveRequest()">Submit Leave Request</button>
       <div id="sp-leave-feedback" style="margin-top:8px"></div>
       <div style="margin-top:16px;font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted)">Your Leave History</div>
@@ -1010,11 +1013,11 @@ self.addEventListener('notificationclick',function(e){
     <!-- NOTICE BOARD · STAFF REQUESTS -->
     <div id="sp-requests-box" style="background:white;border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:16px" data-spg="today">
       <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">📨 Make a Request</div>
-      <div style="font-family:Arial;font-size:12px;color:var(--ink2);margin-bottom:10px">Use this for anything you need — not WhatsApp. HR and management are alerted straight away, and the answer shows here. (Leave and shift swaps have their own buttons under My shifts.)</div>
+      <div style="font-family:Arial;font-size:12px;color:var(--ink2);margin-bottom:10px">Use this for anything you need, including complaints and questions. <b>Not WhatsApp.</b> HR and management are alerted straight away, and the answer shows here. <b>Always explain</b> why. (Leave and shift swaps have their own buttons on the Schedule tab.)</div>
       <select id="sp-rq-kind" onchange="rqKindChange()" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;margin-bottom:8px">
-        <option value="overtime">Overtime</option><option value="advance">Salary advance</option><option value="expense">Expense to be reimbursed</option><option value="stock_repair">Stock, equipment or repair</option><option value="other">Something else</option></select>
+        <option value="overtime">Overtime</option><option value="advance">Salary advance</option><option value="expense">Expense to be reimbursed</option><option value="stock_repair">Stock, equipment or repair</option><option value="complaint">Complaint</option><option value="question">Question for HR / management</option><option value="other">Something else</option></select>
       <input id="sp-rq-title" placeholder="What do you need? (short)" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;margin-bottom:8px">
-      <textarea id="sp-rq-details" rows="3" placeholder="Details" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;margin-bottom:8px"></textarea>
+      <textarea id="sp-rq-details" rows="3" placeholder="Explain: what happened, or why you need this (required)" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;margin-bottom:8px"></textarea>
       <div style="display:flex;gap:8px;margin-bottom:8px"><input type="date" id="sp-rq-date" style="flex:1;padding:9px;border:1.5px solid var(--border);border-radius:9px"><input type="number" id="sp-rq-amount" placeholder="Amount ₦ (if any)" style="flex:1;padding:9px;border:1.5px solid var(--border);border-radius:9px"></div>
       <button class="btn-save" style="width:100%;padding:12px" onclick="submitStaffRequest()">Send request</button>
       <div id="sp-rq-feedback" style="margin-top:8px"></div>
@@ -6459,13 +6462,43 @@ function spBuildNav(){
   const nag=up('sp-details-nag');if(nag){nag.dataset.spg='today';nag.style.order=25;}
   document.getElementById('sp-nav').innerHTML=SP_TABS.map(t=>`<button class="spn" data-g="${t[0]}" onclick="spShowGroup('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}</button>`).join('');
   _spNavBuilt=true;
-  {const md=document.getElementById('sp-myday');if(md){md.dataset.spg='today';md.style.order=-9;}}
+  {const md=document.getElementById('sp-myday');if(md){md.dataset.spg='today';md.style.order=-9;}const hb=document.getElementById('sp-handbook-top');if(hb){hb.dataset.spg='me';hb.style.order=-8;}}
   {const sb=document.querySelector('#sp-nav .spn[data-g="stock"]');const stb=document.getElementById('sp-stock-box');if(sb&&(!stb||stb.style.display!=='block'))sb.style.display='none';}
   let g='today';try{g=sessionStorage.getItem('spTab')||'today';}catch(e){}
   spShowGroup(g);
 }
 function spClockGo(){spShowGroup('today');const e=document.getElementById('sp-clock-status');if(e){const b=e.closest('div[data-spg]')||e.parentElement;setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'start'}),50);}}
+const SP_RULES_HTML=`<div style="background:#fff;border:2px solid #651c34;border-radius:16px;padding:16px 18px;margin-bottom:16px;font-family:Arial">
+      <div style="font-family:Georgia,serif;font-size:19px;font-weight:700;color:#651c34;margin-bottom:8px">📌 How we communicate now</div>
+      <div style="font-size:13.5px;line-height:1.55;color:var(--ink)">
+        <p style="margin:0 0 8px"><b>Nothing goes on WhatsApp any more.</b> Requests, incident reports and questions sent there will <b>not</b> be answered.</p>
+        <p style="margin:0 0 8px"><b>Use the portal for:</b> leave, salary advance, overtime, expenses, complaints, questions, stock or repairs, and incident reports. HR and management answer you here, in the portal.</p>
+        <p style="margin:0 0 8px"><b>Something urgent</b> (for example a customer causing trouble)? Message the <b>staff and management group chat</b> and tag <b>HR</b> and <b>management</b>. Then file the incident report here.</p>
+        <p style="margin:0 0 8px"><b>Daily report:</b> send it before you sign out. Daily reports and incident reports go to management at <b>9pm every night</b>.</p>
+        <p style="margin:0"><b>Always explain.</b> Every request, report and complaint needs a clear explanation of what happened or why you need it.</p>
+      </div>
+    </div>`;
+async function spHandbook(){
+  const box=document.getElementById('sp-handbook-top');if(!box||typeof _spClientId==='undefined'||!_spClientId)return;
+  const slot0=document.getElementById('sp-handbook-slot');
+  try{
+    const {data}=await db.from('client_policies').select('*').eq('client_id',_spClientId).eq('visible_to_staff',true).or('title.ilike.%staff policy%,title.ilike.%handbook%').order('created_at',{ascending:true});
+    const p=(data||[]).filter(rlApproved)[0];
+    if(!p){box.style.display='none';if(slot0)slot0.style.display='none';return;}
+    _polCache[p.id]=p;
+    if(!(window._rl&&window._rl.rows))await loadSpReadingList();
+    const L=window._rl||{};const sig=rlSigFor(p,L.sigs);
+    const html=`<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.8">📘 Your handbook · number one</div>
+      <div style="font-family:Georgia,serif;font-size:21px;margin:4px 0 6px">${_esc(p.title)}</div>
+      <div style="font-size:13px;line-height:1.5;opacity:.92">This is how we work. If you are not sure about anything, check the handbook first.${sig?'':' <b>You have not signed it yet.</b>'}</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap"><button style="background:#fff!important;color:#651c34!important;border:0;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;text-transform:none;letter-spacing:0" data-id="${p.id}" onclick="rlOpen(this.dataset.id)">${sig?'Open the handbook':'Read and sign'}</button>${sig?'<span style="font-size:12px;opacity:.85">✓ Signed '+String(sig.signed_at).slice(0,10)+(p.version?' · v'+_esc(p.version):'')+'</span>':''}</div>`;
+    const css='display:block;background:linear-gradient(150deg,#3a1124,#6e1d47 70%,#8c2a5a);color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:16px;font-family:Arial';
+    box.style.cssText=css+';order:-8';box.innerHTML=html;
+    const slot=document.getElementById('sp-handbook-slot');if(slot){slot.style.cssText=css;slot.innerHTML=html;}
+  }catch(e){}
+}
 function spShowGroup(g){
+  if((g==='today'||g==='me')&&typeof spHandbook==='function'&&window._spNavBuilt2)spHandbook();
   if(g==='today'&&typeof spMyDay==='function'&&window._spNavBuilt2)spMyDay();
   window._spNavBuilt2=true;
   document.querySelectorAll('#sp-container [data-spg]').forEach(e=>e.classList.toggle('spg-off',!e.dataset.spg.split(' ').includes(g)));
@@ -6953,6 +6986,7 @@ async function submitDailyReport(){
   FIG_COLS.forEach(c=>{const e=document.getElementById('sp-fg-'+c[0]);if(e&&e.value!==''){figRow[c[0]]=parseFloat(e.value);hasFig=true;}});
   const reqNote=(document.getElementById('sp-report-request')||{value:''}).value.trim();
   if(!content&&!hasFig&&!reqNote){fb.innerHTML='<div class="error-msg">Write something before submitting.</div>';return;}
+  if(content.length<20){fb.innerHTML='<div class="error-msg">Please write a short explanation of your day: what you did and anything that went wrong.</div>';return;}
   const today=localDateStr();
   if(content||reqNote){
     const base={staff_id:_spStaffId,client_id:_spClientId,report_date:today,content:content||'(request only)'};
@@ -6985,7 +7019,7 @@ async function submitIncidentReport(){
   if(spHoldBlock())return;
   const desc=document.getElementById('sp-incident-content').value.trim();
   const fb=document.getElementById('sp-incident-feedback');
-  if(!desc){fb.innerHTML='<div class="error-msg">Describe the incident before filing.</div>';return;}
+  if(desc.length<20){fb.innerHTML='<div class="error-msg">Please explain fully: what happened, when, and who was involved.</div>';return;}
   const {data:incRow,error}=await db.from('staff_incidents').insert({staff_id:_spStaffId,client_id:_spClientId,incident_date:new Date().toISOString().slice(0,10),description:desc,status:'Reported'}).select('id');
   if(!error&&incRow&&incRow[0])tgNotify('incident',incRow[0].id);
   if(error){fb.innerHTML=`<div class="error-msg">${error.message}</div>`;return;}
@@ -7410,6 +7444,7 @@ async function submitLeaveRequest(){
   const end=document.getElementById('sp-leave-end').value;
   const fb=document.getElementById('sp-leave-feedback');
   if(!start||!end){fb.innerHTML='<div class="error-msg">Pick a start and end date.</div>';return;}
+  if(document.getElementById('sp-leave-reason').value.trim().length<10){fb.innerHTML='<div class="error-msg">Please explain the reason for your leave.</div>';return;}
   const {data:lvRow,error}=await db.from('staff_leave_requests').insert({staff_id:_spStaffId,client_id:_spClientId,start_date:start,end_date:end,reason:document.getElementById('sp-leave-reason').value.trim(),status:'Pending'}).select('id');
   if(!error&&lvRow&&lvRow[0])tgNotify('leave',lvRow[0].id);
   if(error){fb.innerHTML=`<div class="error-msg">${error.message}</div>`;return;}
@@ -7496,29 +7531,63 @@ async function submitSwapRequest(){
   const shiftId=document.getElementById('swap-shift-id').value;
   const targetId=document.getElementById('swap-target-staff').value;
   if(!targetId){fb.innerHTML='<div class="error-msg">Choose who you\'d like to swap with.</div>';return;}
+  if(document.getElementById('swap-reason').value.trim().length<8){fb.innerHTML='<div class="error-msg">Please explain why you need the swap.</div>';return;}
   const {data:me}=await db.from('client_staff').select('name').eq('id',_spStaffId).single();
   const {data:target}=await db.from('client_staff').select('name').eq('id',targetId).single();
   const {data:swapRow,error}=await db.from('shift_swap_requests').insert({
     shift_id:shiftId,client_id:_spClientId,
     requesting_staff_id:_spStaffId,requesting_staff_name:me?me.name:'',
     target_staff_id:targetId,target_staff_name:target?target.name:'',
-    reason:document.getElementById('swap-reason').value.trim()||null,status:'Pending'
+    reason:document.getElementById('swap-reason').value.trim()||null,status:'Awaiting colleague'
   }).select('id');
   if(error){fb.innerHTML=`<div class="error-msg">${error.message}</div>`;return;}
-  if(swapRow&&swapRow[0])tgNotify('swap',swapRow[0].id);
-  fb.innerHTML='<div class="success-msg">✓ Request sent to HR.</div>';
+  fb.innerHTML='<div class="success-msg">✓ Sent to '+_esc(target?target.name:'your colleague')+'. They must accept first, then HR approves. You keep your shift until then.</div>';
   setTimeout(()=>{closeModal('modal-request-swap');loadSpSwapRequests();},1200);
 }
 async function loadSpSwapRequests(){
   const el=document.getElementById('sp-swaps-list');if(!el)return;
-  const {data}=await db.from('shift_swap_requests').select('*,shifts(shift_name,shift_date)').eq('requesting_staff_id',_spStaffId).order('created_at',{ascending:false});
-  const rows=data||[];
-  if(!rows.length){el.innerHTML='<p style="font-family:Arial;font-size:12px;color:var(--muted)">No swap requests yet.</p>';return;}
-  const sb={Pending:'badge-gold',Approved:'badge-green',Denied:'badge-red'};
-  el.innerHTML=rows.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:9px;padding:9px 14px;margin-bottom:6px">
-    <div style="font-family:Arial;font-size:12.5px;color:var(--ink)">${(r.shifts&&r.shifts.shift_name)||'Shift'} · ${(r.shifts&&r.shifts.shift_date)||''}<br><span style="font-size:11px;color:var(--muted)">Swap with ${r.target_staff_name}</span></div>
-    <span class="badge ${sb[r.status]||'badge-gray'}">${r.status}</span>
+  const today=(typeof localDateStr==='function')?localDateStr(new Date()):new Date().toISOString().slice(0,10);
+  const [mine,inc]=await Promise.all([
+    db.from('shift_swap_requests').select('*,shifts(shift_name,shift_date,start_time,end_time)').eq('requesting_staff_id',_spStaffId).order('created_at',{ascending:false}),
+    db.from('shift_swap_requests').select('*,shifts(shift_name,shift_date,start_time,end_time)').eq('target_staff_id',_spStaffId).eq('status','Awaiting colleague').order('created_at',{ascending:true})
+  ]);
+  const late=r=>r.status==='Awaiting colleague'&&r.shifts&&String(r.shifts.shift_date).slice(0,10)<today;
+  const rows=mine.data||[];
+  rows.forEach(r=>{if(late(r)){r.status='Expired';db.from('shift_swap_requests').update({status:'Expired',resolved_at:new Date().toISOString(),resolved_by:'System'}).eq('id',r.id).then(()=>{});}});
+  const incoming=(inc.data||[]).filter(r=>!late(r));
+  const when=r=>((r.shifts&&r.shifts.shift_name)||'Shift')+' · '+((r.shifts&&String(r.shifts.shift_date).slice(0,10))||'')+(r.shifts&&r.shifts.start_time?' · '+String(r.shifts.start_time).slice(0,5)+'–'+String(r.shifts.end_time||'').slice(0,5):'');
+  const sb={'Awaiting colleague':'badge-gold',Pending:'badge-gold',Approved:'badge-green',Denied:'badge-red','Declined by colleague':'badge-red',Cancelled:'badge-gray',Expired:'badge-gray'};
+  const lab={'Awaiting colleague':'Waiting for '+'colleague',Pending:'Waiting for HR'};
+  const note=r=>r.status==='Awaiting colleague'?'<br><span style="font-size:11px;color:var(--muted)">'+_esc(r.target_staff_name)+' has not answered yet. You keep your shift.</span>':r.status==='Pending'?'<br><span style="font-size:11px;color:var(--muted)">'+_esc(r.target_staff_name)+' accepted. HR will confirm.</span>':r.status==='Declined by colleague'?'<br><span style="font-size:11px;color:#d93025">'+_esc(r.target_staff_name)+' said no'+(r.reason_declined?': '+_esc(r.reason_declined):'')+'. You still have your shift.</span>':r.status==='Denied'?'<br><span style="font-size:11px;color:#d93025">HR said no. You still have your shift.</span>':r.status==='Expired'?'<br><span style="font-size:11px;color:var(--muted)">Nobody answered before the shift. You still have it.</span>':'';
+  const inHtml=incoming.length?'<div style="border:1.5px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:12px"><div style="font-family:Arial;font-size:12px;font-weight:700;margin-bottom:8px">🔔 Waiting for YOU ('+incoming.length+')</div>'+incoming.map(r=>`<div style="font-family:Arial;font-size:13px;border-top:1px solid var(--border);padding:8px 0"><strong>${_esc(r.requesting_staff_name)}</strong> asks you to take<br>${_esc(when(r))}${r.reason?'<br><span style="font-size:11.5px;color:var(--muted)">Reason: '+_esc(r.reason)+'</span>':''}<div style="display:flex;gap:6px;margin-top:6px"><button class="btn-sm" data-id="${r.id}" onclick="swapRespond(this.dataset.id,true)">✓ Accept</button><button class="btn-danger" style="padding:4px 10px;font-size:11px" data-id="${r.id}" onclick="swapRespond(this.dataset.id,false)">Decline</button></div></div>`).join('')+'</div>':'';
+  if(!rows.length&&!incoming.length){el.innerHTML='<p style="font-family:Arial;font-size:12px;color:var(--muted)">No swap requests yet.</p>';return;}
+  el.innerHTML=inHtml+rows.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:9px;padding:9px 14px;margin-bottom:6px">
+    <div style="font-family:Arial;font-size:12.5px;color:var(--ink)">${_esc(when(r))}<br><span style="font-size:11px;color:var(--muted)">Swap with ${_esc(r.target_staff_name)}</span>${note(r)}</div>
+    <div style="text-align:right"><span class="badge ${sb[r.status]||'badge-gray'}">${_esc(lab[r.status]||r.status)}</span>${(r.status==='Awaiting colleague'||r.status==='Pending')?`<br><a href="#" style="font-size:11px;color:#d93025" data-id="${r.id}" onclick="event.preventDefault();swapCancel(this.dataset.id)">Cancel</a>`:''}</div>
   </div>`).join('');
+}
+async function swapRespond(id,accept){
+  const {data:r}=await db.from('shift_swap_requests').select('*,shifts(shift_name,shift_date,start_time,end_time)').eq('id',id).single();
+  if(!r||r.status!=='Awaiting colleague'){alert('This request is no longer open.');loadSpSwapRequests();return;}
+  if(accept){
+    if(r.shifts){const conflict=await checkShiftConflict(_spStaffId,r.shifts.shift_date,r.shifts.start_time,r.shifts.end_time,r.shift_id);
+      if(conflict){alert("You can't take this shift — "+conflict);return;}}
+    const {error}=await db.from('shift_swap_requests').update({status:'Pending'}).eq('id',id);
+    if(error){alert(error.message);return;}
+    tgNotify('swap',id);
+  }else{
+    const why=prompt('Reason for saying no (optional):')||'';
+    const upd={status:'Declined by colleague',resolved_at:new Date().toISOString(),resolved_by:r.target_staff_name||'Colleague'};
+    let {error}=await db.from('shift_swap_requests').update({...upd,reason_declined:why||null}).eq('id',id);
+    if(error)({error}=await db.from('shift_swap_requests').update(upd).eq('id',id));
+    if(error){alert(error.message);return;}
+  }
+  loadSpSwapRequests();
+}
+async function swapCancel(id){
+  if(!confirm('Cancel this swap request? You keep your shift.'))return;
+  await db.from('shift_swap_requests').update({status:'Cancelled',resolved_at:new Date().toISOString(),resolved_by:'Requester'}).eq('id',id);
+  loadSpSwapRequests();
 }
 async function claimShift(shiftId){
   const shift=(await db.from('shifts').select('*').eq('id',shiftId).single()).data;
@@ -14116,12 +14185,14 @@ async function loadSwapRequestsForClient(clientId,boxId){
   const canFinalise=!!(currentUser&&currentUser.role!=='client'); // internal team only, not the client
   const {data}=await db.from('shift_swap_requests').select('*,shifts(shift_name,shift_date,start_time,end_time)').eq('client_id',clientId).eq('status','Pending').order('created_at',{ascending:true});
   const rows=data||[];
-  if(!rows.length){box.innerHTML='';box.style.marginBottom='0';return;}
+  const {data:aw}=await db.from('shift_swap_requests').select('requesting_staff_name,target_staff_name,shifts(shift_name,shift_date)').eq('client_id',clientId).eq('status','Awaiting colleague');
+  const awHtml=(aw&&aw.length)?`<div style="font-family:Arial;font-size:12px;color:var(--muted);margin-bottom:10px">⏳ Waiting for the colleague to accept (not for you yet): ${aw.map(r=>_esc(r.requesting_staff_name)+' → '+_esc(r.target_staff_name)+((r.shifts&&r.shifts.shift_date)?' ('+String(r.shifts.shift_date).slice(0,10)+')':'')).join(', ')}</div>`:'';
+  if(!rows.length){box.innerHTML=awHtml;box.style.marginBottom=awHtml?'14px':'0';return;}
   box.style.marginBottom='14px';
-  box.innerHTML=`<div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:8px">🔁 Pending Shift Swaps${canFinalise?'':' (awaiting HR)'}</div>`+
+  box.innerHTML=awHtml+`<div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:8px">🔁 Shift swaps the colleague has accepted${canFinalise?'':' (awaiting HR)'}</div>`+
   rows.map(r=>`<div style="border:1.5px solid var(--gold);border-radius:9px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
     <div style="font-family:Arial;font-size:12.5px;color:var(--ink)">
-      <strong>${r.requesting_staff_name}</strong> wants <strong>${r.target_staff_name}</strong> to take <strong>${(r.shifts&&r.shifts.shift_name)||'a shift'}</strong> · ${(r.shifts&&r.shifts.shift_date)||''}
+      <strong>${r.requesting_staff_name}</strong> and <strong>${r.target_staff_name}</strong> agreed: ${r.target_staff_name} takes <strong>${(r.shifts&&r.shifts.shift_name)||'a shift'}</strong> · ${(r.shifts&&r.shifts.shift_date)||''}
       ${r.reason?`<br><span style="color:var(--muted);font-size:11.5px">Reason: ${r.reason}</span>`:''}
     </div>
     ${canFinalise?`<div style="display:flex;gap:6px;flex-shrink:0">
@@ -15277,7 +15348,7 @@ async function addNotice(){
 
 
 // ══ STAFF REQUESTS + TELEGRAM ══
-const RQ_KINDS={overtime:'Overtime',advance:'Salary advance',expense:'Expense',stock_repair:'Stock / equipment / repair',other:'Other'};
+const RQ_KINDS={overtime:'Overtime',advance:'Salary advance',expense:'Expense',stock_repair:'Stock / equipment / repair',complaint:'Complaint',question:'Question',other:'Other'};
 async function tgNotify(kind,id){try{if(db.functions&&db.functions.invoke)await db.functions.invoke('telegram-notify',{body:{kind,id}});}catch(e){}}
 function rqKindChange(){}
 async function submitStaffRequest(){
@@ -15285,6 +15356,7 @@ async function submitStaffRequest(){
   const fb=document.getElementById('sp-rq-feedback');
   const kind=document.getElementById('sp-rq-kind').value,title=document.getElementById('sp-rq-title').value.trim();
   if(!title){fb.innerHTML='<div class="error-msg">Say what you need.</div>';return;}
+  if(document.getElementById('sp-rq-details').value.trim().length<15){fb.innerHTML='<div class="error-msg">Please explain. Say what happened, or why you need this (a sentence or two).</div>';return;}
   const me=await rlMe();
   const amt=document.getElementById('sp-rq-amount').value;
   const row={client_id:_spClientId,staff_id:_spStaffId,staff_name:me.name||'',kind,kind_label:RQ_KINDS[kind],title,details:document.getElementById('sp-rq-details').value.trim()||null,date_from:document.getElementById('sp-rq-date').value||null,amount:amt?Number(amt):null,status:'Submitted'};
@@ -15330,7 +15402,7 @@ async function tgSettingsHtml(clientId){
   if(error)return '<div class="wcard" style="font-size:13px">✈️ Telegram is not set up yet — run <b>requests_telegram.sql</b> in Supabase.</div>';
   return `<details ${clientId?'':'open'} style="margin-bottom:16px"><summary style="font-family:Arial;font-size:12.5px;cursor:pointer;font-weight:700;color:var(--ink2)">✈️ Telegram alerts (${(data||[]).length} people)</summary>
    <div style="margin-top:8px;font-family:Arial;font-size:12.5px">${(data||[]).map(x=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:5px 0"><span>${_esc(x.name)} · ${_esc(x.chat_id)} ${x.client_id?'':'(all clients)'} ${x.can_decide?'· can approve':'· alerts only'} · ${x.kinds&&x.kinds.length?(x.kinds.length===1?x.kinds[0].replace('_',' ')+' only':'not stock'):'everything'}</span><button class="btn-danger" style="padding:2px 8px;font-size:11px" data-id="${x.id}" data-c="${clientId||''}" onclick="tgDel(this.dataset.id,this.dataset.c)">Remove</button></div>`).join('')||'<span style="color:var(--muted)">Nobody added yet.</span>'}
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><input id="tg-name" placeholder="Name" style="flex:1;min-width:90px;padding:7px;border:1px solid var(--border);border-radius:8px"><input id="tg-chat" placeholder="Chat ID" style="flex:1;min-width:90px;padding:7px;border:1px solid var(--border);border-radius:8px"><select id="tg-dec" style="padding:7px;border:1px solid var(--border);border-radius:8px"><option value="1">Can approve</option><option value="0">Alerts only</option></select><select id="tg-kinds" style="padding:7px;border:1px solid var(--border);border-radius:8px"><option value="">Gets everything</option><option value="stock_repair">Stock / repair only</option><option value="overtime,advance,expense,other,swap,leave,incident">Everything except stock</option></select><select id="tg-scope" style="padding:7px;border:1px solid var(--border);border-radius:8px">${clientId?'<option value="this">This client</option>':''}<option value="all">All clients</option></select><button class="btn-sm" data-c="${clientId||''}" onclick="tgAdd(this.dataset.c)">Add</button></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><input id="tg-name" placeholder="Name" style="flex:1;min-width:90px;padding:7px;border:1px solid var(--border);border-radius:8px"><input id="tg-chat" placeholder="Chat ID" style="flex:1;min-width:90px;padding:7px;border:1px solid var(--border);border-radius:8px"><select id="tg-dec" style="padding:7px;border:1px solid var(--border);border-radius:8px"><option value="1">Can approve</option><option value="0">Alerts only</option></select><select id="tg-kinds" style="padding:7px;border:1px solid var(--border);border-radius:8px"><option value="">Gets everything</option><option value="stock_repair">Stock / repair only</option><option value="overtime,advance,expense,other,complaint,question,swap,leave,incident">Everything except stock</option></select><select id="tg-scope" style="padding:7px;border:1px solid var(--border);border-radius:8px">${clientId?'<option value="this">This client</option>':''}<option value="all">All clients</option></select><button class="btn-sm" data-c="${clientId||''}" onclick="tgAdd(this.dataset.c)">Add</button></div>
    <div style="font-size:11px;color:var(--muted);margin-top:6px">To get a Chat ID: the person opens the portal's Telegram bot and sends /start. The bot replies with their number.</div></div></details>`;
 }
 async function tgAdd(clientId){
@@ -15428,14 +15500,15 @@ async function spMyDay(){
   const el=document.getElementById('sp-myday');if(!el||!_spStaffId)return;
   const today=localDateStr(),sid=_spStaffId;
   const q=(p)=>p.then(r=>r.error?{data:null}:r).catch(()=>({data:null}));
-  const [me,att,rep,asg,rqs,lv,sw]=await Promise.all([
+  const [me,att,rep,asg,rqs,lv,sw,swin]=await Promise.all([
     q(db.from('client_staff').select('name,role').eq('id',sid).maybeSingle()),
     q(db.from('staff_attendance').select('clock_in,clock_out').eq('staff_id',sid).eq('work_date',today).limit(1)),
     q(db.from('staff_daily_reports').select('id').eq('staff_id',sid).eq('report_date',today).limit(1)),
     q(db.from('shift_assignments').select('*,shifts(shift_name,shift_date,start_time,end_time)').eq('staff_id',sid)),
     q(db.from('staff_requests').select('title,status,decision_reason,decided_at,decided_by').eq('staff_id',sid).order('created_at',{ascending:false}).limit(15)),
     q(db.from('staff_leave_requests').select('start_date,end_date,status').eq('staff_id',sid).order('created_at',{ascending:false}).limit(5)),
-    q(db.from('shift_swap_requests').select('status,shifts(shift_date,shift_name)').eq('requesting_staff_id',sid).order('created_at',{ascending:false}).limit(5))
+    q(db.from('shift_swap_requests').select('status,target_staff_name,shifts(shift_date,shift_name)').eq('requesting_staff_id',sid).order('created_at',{ascending:false}).limit(5)),
+    q(db.from('shift_swap_requests').select('requesting_staff_name,status,shifts(shift_date,shift_name)').eq('target_staff_id',sid).eq('status','Awaiting colleague'))
   ]);
   const name=(me.data&&me.data.name)||'';const first=String(name).split(' ')[0]||'there';
   const a=att.data&&att.data[0];
@@ -15447,7 +15520,7 @@ async function spMyDay(){
   if(!a)todo.push(['⏰','Sign in with a selfie — you have not signed in yet','today']);
   else if(!a.clock_out){done.push(['✓','Signed in at '+t(a.clock_in),'today']);}
   else done.push(['✓','Signed in '+t(a.clock_in)+' and out '+t(a.clock_out),'today']);
-  if(a&&!(rep.data&&rep.data.length))todo.push(['📝','Send your daily report before you sign out','reports']);
+  if(a&&!(rep.data&&rep.data.length))todo.push(['📝','Send your daily report before you sign out (it goes to management at 9pm)','reports']);
   else if(rep.data&&rep.data.length)done.push(['✓','Daily report sent','reports']);
   if(a&&!a.clock_out)todo.push(['🚪','Remember to sign out when you finish','today']);
   if(od.length)todo.push(['📚','OVERDUE reading: '+od.map(r=>r.title).join(', ')+' — read, answer the questions and sign','learn']);
@@ -15459,7 +15532,8 @@ async function spMyDay(){
     else if(r.decided_at&&new Date(r.decided_at).getTime()>recent)info.push([r.status==='Approved'?'✅':'❌','Your request "'+r.title+'" was '+r.status.toLowerCase()+(r.decision_reason?' — '+r.decision_reason:''),'today']);
   });
   (lv.data||[]).forEach(r=>{if(r.status==='Pending')info.push(['⏳','Leave '+r.start_date+' → '+r.end_date+' is waiting for an answer','schedule']);});
-  (sw.data||[]).forEach(r=>{if(r.status==='Pending')info.push(['⏳','Shift swap is waiting for HR','schedule']);});
+  (swin.data||[]).forEach(r=>todo.push(['🔁',r.requesting_staff_name+' asked you to take their shift'+(r.shifts?' on '+String(r.shifts.shift_date).slice(0,10):'')+' — accept or decline','schedule']));
+  (sw.data||[]).forEach(r=>{if(r.status==='Awaiting colleague')info.push(['⏳','Shift swap: waiting for '+(r.target_staff_name||'your colleague')+' to answer','schedule']);else if(r.status==='Pending')info.push(['⏳','Shift swap: '+(r.target_staff_name||'colleague')+' accepted, waiting for HR','schedule']);else if(r.status==='Declined by colleague')info.push(['❌',(r.target_staff_name||'Your colleague')+' declined the swap. You keep your shift.','schedule']);});
   const row=(x,c)=>`<div data-g="${x[2]}" onclick="spShowGroup(this.dataset.g)" style="display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-top:1px solid #f0e8d4;cursor:pointer;font-family:Arial;font-size:13.5px;color:${c}"><span style="width:22px;text-align:center">${x[0]}</span><span style="flex:1">${_esc(x[1])}</span><span style="color:var(--muted)">›</span></div>`;
   const yrRes=await q(db.from('staff_attendance').select('work_date').eq('staff_id',sid).gte('work_date',new Date().getFullYear()+'-01-01'));
   const wkRes=await q(db.from('staff_attendance').select('work_date,clock_in,clock_out').eq('staff_id',sid).gte('work_date',localDateStr(new Date(Date.now()-6*86400000))));
@@ -15470,6 +15544,7 @@ async function spMyDay(){
   const card=(title,rows)=>rows.length?`<div class="wcard"><div class="w-h"><span>${title}</span></div>${rows}</div>`:'';
   el.innerHTML=lifeHero(first,dtxt+(todo.length?' · '+todo.length+' to do':' · all clear'),hello2)+
     (todo.length?oneThing(_esc(todo[0][1]),'Do it now',"spShowGroup('"+todo[0][2]+"')"):oneThing('Nothing waiting — well done.','',''))+
+    '<div id="sp-handbook-slot" style="display:none"></div>'+SP_RULES_HTML+
     card('To do now',todo.map(x=>row(x,'var(--ink)')).join(''))+
     card('Follow up',info.map(x=>row(x,'var(--ink2)')).join(''))+
     card('Done today',done.map(x=>row(x,'#1e8e3e')).join(''))+
@@ -15477,6 +15552,7 @@ async function spMyDay(){
     (wkVals.some(v=>v>0)?`<div class="igrid" style="margin-bottom:12px">${igBarChart('My hours this week',wkVals,wkLab,v=>v+'h',false,(Math.round(wkVals.reduce((a,b)=>a+b,0)*10)/10)+'h','total, last 7 days')}</div>`:'')+
     `<div class="wcard"><div class="w-h"><span>My year</span><span style="font-size:12px;font-family:Arial;color:var(--muted)">${Object.keys(yrMap).length} days signed in</span></div>${igHeat(yrMap,new Date().getFullYear())}</div>`;
   try{spInfographics();}catch(e){}
+  try{spHandbook();}catch(e){}
 }
 
 
@@ -19092,7 +19168,7 @@ A) …
       <input type="hidden" id="swap-shift-id">
       <div id="swap-shift-summary" style="font-family:Arial;font-size:13px;color:var(--ink);margin-bottom:12px;background:var(--surface2);padding:10px 12px;border-radius:9px"></div>
       <div class="form-field"><label>Swap with</label><select id="swap-target-staff"><option value="">Select a colleague…</option></select></div>
-      <div class="form-field" style="margin-top:10px"><label>Reason (optional)</label><textarea id="swap-reason" rows="2" placeholder="Why you need the swap"></textarea></div>
+      <div class="form-field" style="margin-top:10px"><label>Reason (required)</label><textarea id="swap-reason" rows="2" placeholder="Explain why you need the swap"></textarea></div>
       <div style="font-family:Arial;font-size:11px;color:var(--muted);margin-top:6px">This just sends a request — nothing changes on the rota until HR finalises it.</div>
       <div style="margin-top:16px;display:flex;gap:8px;align-items:center">
         <button class="btn-save" onclick="submitSwapRequest()">Send Request</button>
@@ -19118,6 +19194,6 @@ A) …
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 07:00 (secure login)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 09:00 (rules, handbook, 9pm summary)</div>
 </body>
 </html>
