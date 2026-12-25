@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <style>
 :root{
@@ -528,6 +527,23 @@ details.setbox>div,details.setbox>.card{margin:0 12px 12px}
 .sk-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1d1d1d;color:white;font-family:Arial;font-size:13.5px;padding:11px 18px;border-radius:999px;z-index:300;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:90vw}
 @media(max-width:640px){#stk-modal{align-items:flex-end!important}#stk-modal .modal{width:100%!important;max-width:100%!important;border-radius:20px 20px 0 0!important;max-height:92vh!important;animation:skUp .18s ease-out}@keyframes skUp{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}}
 
+
+/* ── Soft rose theme (v25 Dec) ── */
+:root{--ink:#4a1626;--ink2:#6b2a3d;--gold:#9c4a5e;--gold-light:#f9eeec;--gold-mid:#ecd3cf;--surface:#f4e1dd;--surface2:#ecd2cd;--border:#e3c7c2;--muted:#8a6b6f;--tag-bg:#ecd3cf;--tag-text:#4a1626;--danger:#a12f3f;--success:#4f7d5c}
+body{background:linear-gradient(180deg,#f6e6e2 0%,#efd3cd 100%) fixed}
+.card,#staff-portal-screen [style*="border-radius:12px"],#staff-portal-screen [style*="border-radius:14px"]{border-radius:18px !important;box-shadow:0 4px 18px rgba(92,31,51,.08) !important;border-color:var(--border) !important}
+h1,h2,.page-title,.card h3,#sp-myday .sp-hello{font-family:'Cormorant Garamond',serif !important;font-weight:600 !important;letter-spacing:.2px}
+.page-title{font-size:2rem !important;color:var(--ink)}
+.btn-save{border-radius:999px !important;background:var(--ink) !important}
+.btn-sm{border-radius:999px !important}
+#admin-nav{background:linear-gradient(180deg,#5c1f33,#431324) !important}
+.tab-btn.active{background:rgba(255,255,255,.92) !important;color:var(--ink) !important;border-radius:12px !important;font-weight:600}
+#sp-nav .spn{border-radius:14px !important}
+#sp-nav .spn.on{background:var(--ink) !important;color:#fff !important}
+#sp-myday{background:linear-gradient(135deg,#fff 0%,#fbeeec 100%) !important;border:none !important;border-radius:22px !important}
+.topbar{background:#4a1626 !important}
+.topbar .brand,.topbar .brand *{color:#f3dcd8 !important}
+.btn-logout{border-color:rgba(243,220,216,.5) !important;color:#f3dcd8 !important}
 </style>
 
 <script>
@@ -628,7 +644,6 @@ self.addEventListener('notificationclick',function(e){
 
 <!-- LOGIN -->
 <div id="login-screen" style="position:relative;overflow:hidden">
-  <canvas id="login-3d-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
   <div class="login-card" style="position:relative;z-index:1">
     <div class="login-header">
       <div class="wordmark">Haida Yammar Consulting</div>
@@ -870,6 +885,8 @@ self.addEventListener('notificationclick',function(e){
     </div>
 
     
+    <!-- PROFILE HEADER · MY DAY -->
+    <div id="sp-myday" style="background:white;border:1.5px solid var(--gold);border-radius:14px;padding:16px 20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)"><div style="font-family:Arial;font-size:12px;color:var(--muted)">Loading your day…</div></div>
     <!-- ATTENDANCE / CLOCK IN-OUT -->
     <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px">
       <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">🕒 Attendance</div>
@@ -1022,6 +1039,18 @@ self.addEventListener('notificationclick',function(e){
         <div class="nav-head" onclick="toggleNavGroup(this)"><span>🏢 Clients</span><span class="chev">▾</span></div>
         <div class="nav-items">
           <button class="tab-btn" id="clients-tab-btn" data-dept="all" onclick="showAdminTab('clients',this)">🏢 All Clients</button>
+          <div id="nav-clients-folder" style="margin:2px 0 6px 6px;border-left:2px solid rgba(184,145,42,.35);padding-left:6px"></div>
+        </div>
+      </div>
+      <div class="nav-group" data-g="contacts">
+        <div class="nav-head" onclick="toggleNavGroup(this)"><span>📇 Contacts</span><span class="chev">▾</span></div>
+        <div class="nav-items">
+          <button class="tab-btn" data-dept="all" onclick="showAdminTab('contacts',this)">📇 All Contacts</button>
+        </div>
+      </div>
+      <div class="nav-group" data-g="clientwork">
+        <div class="nav-head" onclick="toggleNavGroup(this)"><span>📂 Client Work</span><span class="chev">▾</span></div>
+        <div class="nav-items">
           <button class="tab-btn" onclick="showAdminTab('reports',this)">📝 Reports &amp; Audits</button>
           <button class="tab-btn" onclick="showAdminTab('complaints',this)">⚠ Complaints</button>
           <button class="tab-btn" onclick="showAdminTab('actions',this)">✔ Action Tracker</button>
@@ -1032,11 +1061,16 @@ self.addEventListener('notificationclick',function(e){
         </div>
       </div>
       <div class="nav-group" data-g="staff">
-        <div class="nav-head" onclick="toggleNavGroup(this)"><span>👥 Staff &amp; HR</span><span class="chev">▾</span></div>
+        <div class="nav-head" onclick="toggleNavGroup(this)"><span>👥 HR &amp; People</span><span class="chev">▾</span></div>
         <div class="nav-items">
           <button class="tab-btn" onclick="showAdminTab('staff',this)">👥 Client Staff</button>
           <button class="tab-btn" id="dailyhr-tab-btn" data-dept="all" onclick="showAdminTab('dailyhr',this)">📋 Daily HR Report</button>
           <button class="tab-btn" id="compliance-tab-btn" onclick="showAdminTab('compliance',this)">🗂 Compliance</button>
+          <button class="tab-btn" onclick="showAdminTab('talentpool',this)">🧑‍💻 Talent Pool</button>
+          <button class="tab-btn" onclick="showAdminTab('recruit',this)">📝 Recruitment Intake</button>
+          <button class="tab-btn" onclick="showAdminTab('interviews',this)">🗣 Interviews</button>
+          <button class="tab-btn" onclick="showAdminTab('screening',this)">📝 Screening Tests</button>
+          <button class="tab-btn" onclick="showAdminTab('onboard',this)">✅ Onboarding &amp; Checks</button>
         </div>
       </div>
       <div class="nav-group" data-g="money">
@@ -1050,15 +1084,10 @@ self.addEventListener('notificationclick',function(e){
         </div>
       </div>
       <div class="nav-group" data-g="talent">
-        <div class="nav-head" onclick="toggleNavGroup(this)"><span>🎓 Training &amp; Talent</span><span class="chev">▾</span></div>
+        <div class="nav-head" onclick="toggleNavGroup(this)"><span>🎓 Training</span><span class="chev">▾</span></div>
         <div class="nav-items">
           <button class="tab-btn" onclick="showAdminTab('training',this)">🍽 Food Training</button>
           <button class="tab-btn" onclick="showAdminTab('courses',this)">🎓 Courses</button>
-          <button class="tab-btn" onclick="showAdminTab('interviews',this)">🗣 Interviews</button>
-          <button class="tab-btn" onclick="showAdminTab('screening',this)">📝 Screening Tests</button>
-          <button class="tab-btn" onclick="showAdminTab('talentpool',this)">🧑‍💻 Talent Pool</button>
-          <button class="tab-btn" onclick="showAdminTab('recruit',this)">📝 Recruitment Intake</button>
-          <button class="tab-btn" onclick="showAdminTab('onboard',this)">✅ Onboarding &amp; Checks</button>
         </div>
       </div>
       <div class="nav-group" data-g="admin">
@@ -1089,6 +1118,12 @@ self.addEventListener('notificationclick',function(e){
         <div id="my-rank-badge-box" class="card" style="display:none;padding:12px 18px;margin-bottom:16px;align-items:center;gap:12px;max-width:320px"></div>
         <div id="my-training-reminder-box" style="display:none"></div>
         <div id="dashboard-content"></div>
+      </div>
+      <div class="page" id="page-contacts">
+        <div class="page-title">Contacts</div>
+        <div class="page-sub">Everyone in one place — clients, their staff, candidates and your team</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input id="ct-search" placeholder="Search name, business, phone…" oninput="ctRender()" style="flex:1;min-width:180px;padding:10px;border:1.5px solid var(--border);border-radius:9px"><select id="ct-type" onchange="ctRender()" style="padding:10px;border:1.5px solid var(--border);border-radius:9px"><option value="">Everyone</option><option>Client</option><option>Client staff</option><option>Candidate</option></select></div>
+        <div id="ct-list"></div>
       </div>
       <div class="page" id="page-myprofile">
         <div class="page-title">My Profile</div>
@@ -1336,6 +1371,7 @@ self.addEventListener('notificationclick',function(e){
           <input type="date" id="dhr-date" onchange="loadDailyHRReport()" style="padding:7px 12px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:13px">
           <select id="dhr-client-filter" onchange="loadDailyHRReport()" style="padding:7px 12px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:13px"><option value="">All Clients</option></select>
         </div>
+        <div id="dhr-followups"></div>
         <div id="dhr-summary" style="margin-bottom:16px"></div>
         <div id="dhr-list"></div>
 
@@ -4940,7 +4976,7 @@ function rlBlock(b){
   const ty=b.type;
   if(ty==='paragraph')return '<p style="margin:0 0 12px">'+rlBold(b.text)+'</p>';
   if(ty==='heading')return '<h3 style="font-size:15px;color:var(--ink);margin:18px 0 8px">'+rlBold(b.text)+'</h3>';
-  if(ty==='callout')return '<div style="background:#fdf6dc;border:1.5px solid #c9a227;border-radius:10px;padding:12px 14px;margin:0 0 14px">'+(b.paragraphs||[]).map(x=>'<p style="margin:0 0 8px">'+rlBold(x)+'</p>').join('')+'</div>';
+  if(ty==='callout')return '<div style="background:var(--gold-light);border:1.5px solid var(--gold);border-radius:10px;padding:12px 14px;margin:0 0 14px">'+(b.paragraphs||[]).map(x=>'<p style="margin:0 0 8px">'+rlBold(x)+'</p>').join('')+'</div>';
   if(ty==='bullet_list')return '<ul style="margin:0 0 12px;padding-left:22px">'+(b.items||[]).map(x=>'<li style="margin-bottom:6px">'+rlBold(x)+'</li>').join('')+'</ul>';
   if(ty==='numbered_list')return '<ol style="margin:0 0 12px;padding-left:22px">'+(b.items||[]).map(x=>'<li style="margin-bottom:6px">'+rlBold(x)+'</li>').join('')+'</ol>';
   if(ty==='table')return '<div style="overflow-x:auto;margin:0 0 14px"><table style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr>'+(b.columns||[]).map(c=>'<th style="text-align:left;background:#f7f1e6;border:1px solid #d9cdb8;padding:7px 9px">'+rlBold(c)+'</th>').join('')+'</tr></thead><tbody>'+(b.rows||[]).map(r=>'<tr>'+r.map(c=>'<td style="border:1px solid #d9cdb8;padding:7px 9px;vertical-align:top">'+rlBold(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -5027,10 +5063,10 @@ async function loadSpReadingList(){
   const groups={};all.forEach(x=>{const k=x.r.category||'Other';(groups[k]=groups[k]||[]).push(x);});
   const complete=monthSet.length>0&&doneN===monthSet.length;
   const pct=monthSet.length?Math.round(100*doneN/monthSet.length):100;
-  el.innerHTML=`<div style="border-radius:12px;padding:14px 16px;background:${complete?'#e6f4ea':'#fdf6dc'};border:1.5px solid ${complete?'#1e8e3e':'#c9a227'};font-family:Arial">
+  el.innerHTML=`<div style="border-radius:12px;padding:14px 16px;background:${complete?'#e6f4ea':'var(--gold-light)'};border:1.5px solid ${complete?'#1e8e3e':'var(--gold)'};font-family:Arial">
       <div style="font-size:15px;font-weight:700;color:var(--ink)">${complete?'✅':'📚'} ${_polMonthLabel(cur).split(' ')[0]} reading ${complete?'— all done':''}</div>
       <div style="font-size:12.5px;color:var(--ink2);margin-top:3px">${monthSet.length?doneN+' of '+monthSet.length+' completed':'Nothing due this month.'}</div>
-      <div style="height:7px;border-radius:5px;background:#fff;margin-top:8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${complete?'#1e8e3e':'#c9a227'}"></div></div>
+      <div style="height:7px;border-radius:5px;background:#fff;margin-top:8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${complete?'#1e8e3e':'var(--gold)'}"></div></div>
       <div style="font-size:11.5px;color:var(--muted);margin-top:8px">To complete each one: read to the end → pass the questions → tick and type your name to sign.</div></div>`
     +sec('⚠ Overdue',overdue,'cur','#d93025')
     +sec('📌 This month — '+_polMonthLabel(cur),thisMonth,'cur')
@@ -5051,7 +5087,7 @@ function rlBanner(s){
   const el=document.getElementById('sp-reading-top');if(!el)return;
   if(!s){el.style.display='none';return;}
   el.style.display='block';
-  el.innerHTML=`<div onclick="spShowGroup('learn')" style="cursor:pointer;background:${s.overdue?'#fdecea':'#fdf6dc'};border:1.5px solid ${s.overdue?'#d93025':'#c9a227'};border-radius:12px;padding:11px 14px;margin-bottom:12px;font-family:Arial;font-size:13px;color:var(--ink)">📚 <strong>${s.overdue?'Overdue reading — please complete it now':s.month+' reading is due'}</strong>${s.total?' — '+s.done+' of '+s.total+' completed':''}. <span style="color:var(--gold);font-weight:700">Tap to continue →</span></div>`;
+  el.innerHTML=`<div onclick="spShowGroup('learn')" style="cursor:pointer;background:${s.overdue?'#fdecea':'var(--gold-light)'};border:1.5px solid ${s.overdue?'#d93025':'var(--gold)'};border-radius:12px;padding:11px 14px;margin-bottom:12px;font-family:Arial;font-size:13px;color:var(--ink)">📚 <strong>${s.overdue?'Overdue reading — please complete it now':s.month+' reading is due'}</strong>${s.total?' — '+s.done+' of '+s.total+' completed':''}. <span style="color:var(--gold);font-weight:700">Tap to continue →</span></div>`;
   // Overdue: open the reading page first, once per login (never blocks sign-in, sign-out or incident reports)
   if(s.overdue&&!window._rlAutoOpened){window._rlAutoOpened=true;try{spShowGroup('learn');}catch(e){}}
 }
@@ -5136,7 +5172,7 @@ async function rlOpen(id,startSec){
   function buildSign(){
     stepEl.textContent='Step '+(qs.length?3:2)+' of '+(qs.length?3:2)+' — Sign';
     const box=document.getElementById('rl-signbox');
-    box.innerHTML='<div style="border:1.5px solid #c9a227;background:#fdf6dc;border-radius:12px;padding:16px"><div style="font-size:15px;font-weight:700;margin-bottom:10px;color:var(--ink)">Declaration</div><div style="font-size:14px;margin-bottom:14px;color:var(--ink)">'+rlBold(declText)+'</div>'+
+    box.innerHTML='<div style="border:1.5px solid var(--gold);background:var(--gold-light);border-radius:12px;padding:16px"><div style="font-size:15px;font-weight:700;margin-bottom:10px;color:var(--ink)">Declaration</div><div style="font-size:14px;margin-bottom:14px;color:var(--ink)">'+rlBold(declText)+'</div>'+
       '<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="rl-tick" style="margin-top:3px;width:18px;height:18px"><span>I agree with the declaration above.</span></label>'+
       '<label style="font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase">Type your full name</label><input type="text" id="rl-name" autocomplete="off" placeholder="'+_esc(me.name||'Your full name')+'" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1.5px solid var(--border);border-radius:9px;font-size:15px"><div id="rl-signmsg" style="font-size:12.5px;margin-top:8px;color:var(--danger)"></div></div>';
     document.getElementById('rl-text').style.display='none';document.getElementById('rl-quizbox').style.display='none';box.style.display='';
@@ -6168,6 +6204,7 @@ function _saveNavState(){
 }
 function toggleNavGroup(h){h.parentElement.classList.toggle('collapsed');_saveNavState();}
 function initNavGroups(){
+  try{navFillClients();}catch(e){}
   const saved=_navState();
   document.querySelectorAll('#admin-nav .nav-group').forEach(g=>{
     const any=[...g.querySelectorAll('.tab-btn')].some(b=>getComputedStyle(b).display!=='none');
@@ -6312,12 +6349,15 @@ function spBuildNav(){
   const nag=up('sp-details-nag');if(nag){nag.dataset.spg='today';nag.style.order=25;}
   document.getElementById('sp-nav').innerHTML=SP_TABS.map(t=>`<button class="spn" data-g="${t[0]}" onclick="spShowGroup('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}</button>`).join('');
   _spNavBuilt=true;
+  {const md=document.getElementById('sp-myday');if(md){md.dataset.spg='today';md.style.order=-9;}}
   {const sb=document.querySelector('#sp-nav .spn[data-g="stock"]');const stb=document.getElementById('sp-stock-box');if(sb&&(!stb||stb.style.display!=='block'))sb.style.display='none';}
   let g='today';try{g=sessionStorage.getItem('spTab')||'today';}catch(e){}
   spShowGroup(g);
 }
 function spClockGo(){spShowGroup('today');const e=document.getElementById('sp-clock-status');if(e){const b=e.closest('div[data-spg]')||e.parentElement;setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'start'}),50);}}
 function spShowGroup(g){
+  if(g==='today'&&typeof spMyDay==='function'&&window._spNavBuilt2)spMyDay();
+  window._spNavBuilt2=true;
   document.querySelectorAll('#sp-container [data-spg]').forEach(e=>e.classList.toggle('spg-off',!e.dataset.spg.split(' ').includes(g)));
   document.querySelectorAll('#sp-nav .spn').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
   try{sessionStorage.setItem('spTab',g);}catch(e){}
@@ -6671,6 +6711,7 @@ async function showStaffPortal(staff){
   await loadSpSwapRequests();
   await loadSpRequests();
   await loadSpReadingList();
+  spMyDay();
   renderAuditHub('sp',_spClientId,'sp-audits-list');
   (async()=>{try{const {data:cl}=await db.from('clients').select('*').eq('id',_spClientId).maybeSingle();if(cl&&clientHas(cl,'operations')){const b=document.getElementById('sp-stock-box');if(b){b.style.display='block';const sb=document.querySelector('#sp-nav .spn[data-g="stock"]');if(sb)sb.style.display='';const sq=document.getElementById('sp-q-stock');if(sq)sq.style.display='';}renderStockHub('sp',_spClientId,'sp-stock-hub');}}catch(e){}})();
   await loadClientStaffDetails();
@@ -15005,7 +15046,7 @@ function sotmEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp
 function sotmMonth(r){const d=new Date(r.created_at||Date.now());return d.toLocaleString('en-GB',{month:'long',year:'numeric'});}
 function sotmHtml(r,big){
   const photo=r.photo_url?`<img src="${sotmEsc(r.photo_url)}" style="width:${big?64:48}px;height:${big?64:48}px;border-radius:50%;object-fit:cover;border:2px solid #fff">`:`<div style="width:${big?64:48}px;height:${big?64:48}px;border-radius:50%;background:#fff;color:#b8860b;display:flex;align-items:center;justify-content:center;font-size:${big?28:22}px;font-weight:700">${sotmEsc((r.staff_name||'?').charAt(0).toUpperCase())}</div>`;
-  return `<div style="display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#f6e3a1,#e8c45c);border:1.5px solid #c9a227;border-radius:14px;padding:${big?'16px 18px':'12px 16px'};font-family:Arial;color:#3d2e00">
+  return `<div style="display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#f6e3a1,#e8c45c);border:1.5px solid var(--gold);border-radius:14px;padding:${big?'16px 18px':'12px 16px'};font-family:Arial;color:#3d2e00">
     ${photo}
     <div style="flex:1;min-width:0"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700">🏆 Staff of the Month · ${sotmMonth(r)}</div>
     <div style="font-size:${big?20:17}px;font-weight:700;margin-top:2px">${sotmEsc(r.staff_name)}</div>
@@ -15050,7 +15091,7 @@ async function sotmSuggest(clientId,targetId){
   const maxDays=Math.max(...rows.map(r=>r.days));
   rows.forEach(r=>{r.score=Math.round(50*Math.min(1,r.repDays/r.days)+30*(1-r.late/r.days)+20*(r.days/maxDays));});
   rows.sort((x,y)=>y.score-x.score);
-  box.innerHTML=`<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">Score = reports sent (50) + on-time sign-ins (30) + days worked (20). It is a guide — you decide.</div>`+rows.slice(0,5).map((r,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:9px;padding:8px 12px;margin-bottom:6px;font-family:Arial;font-size:13px;${i===0?'background:#fdf6dc;border-color:#c9a227':''}">
+  box.innerHTML=`<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">Score = reports sent (50) + on-time sign-ins (30) + days worked (20). It is a guide — you decide.</div>`+rows.slice(0,5).map((r,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:9px;padding:8px 12px;margin-bottom:6px;font-family:Arial;font-size:13px;${i===0?'background:var(--gold-light);border-color:var(--gold)':''}">
     <div><strong>${i===0?'🥇 ':''}${sotmEsc(r.st.name)}</strong> <span style="color:var(--muted);font-size:12px">· ${r.repDays}/${r.days} reports · ${r.late} late · ${r.days} days</span></div>
     <div style="display:flex;gap:8px;align-items:center"><strong>${r.score}</strong><button class="btn-sm" onclick="document.getElementById('sotm-pick').value='${r.st.id}'">Pick</button></div></div>`).join('');
 }
@@ -15177,6 +15218,118 @@ async function tgDel(id,clientId){
   if(!confirm('Remove this person from Telegram alerts?'))return;
   await db.from('telegram_recipients').delete().eq('id',id);
   ['cv-notices-list','portal-notices-list'].forEach(t=>{if(document.getElementById(t))loadNotices(clientId,t,true);});
+}
+
+
+// ══ CONTACTS (one list) + CLIENTS FOLDER ══
+let _ctAll=[];
+async function loadContacts(){
+  const el=document.getElementById('ct-list');el.innerHTML='<p style="font-family:Arial;font-size:13px;color:var(--muted)">Loading…</p>';
+  const [cl,st,tp]=await Promise.all([
+    db.from('clients').select('*').order('business_name'),
+    db.from('client_staff').select('id,name,role,phone,client_id,status,clients(business_name)').neq('status','Terminated').order('name'),
+    db.from('talent_pool').select('full_name,phone,position_applied').order('full_name').limit(1000)
+  ]);
+  _ctAll=[];
+  (cl.data||[]).forEach(c=>_ctAll.push({type:'Client',name:c.business_name,sub:[c.contact_name||c.contact_person,c.contact_email].filter(Boolean).join(' · '),phone:c.contact_phone||c.phone||'',cid:c.id}));
+  (st.data||[]).forEach(s=>_ctAll.push({type:'Client staff',name:s.name,sub:[s.role,s.clients&&s.clients.business_name].filter(Boolean).join(' · '),phone:s.phone||'',cid:s.client_id}));
+  (tp.data||[]).forEach(t=>_ctAll.push({type:'Candidate',name:t.full_name,sub:t.position_applied||'',phone:t.phone||''}));
+  ctRender();
+}
+function ctWa(p){let d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.startsWith('0'))d='234'+d.slice(1);return d;}
+function ctRender(){
+  const q=String((document.getElementById('ct-search')||{}).value||'').toLowerCase(),ty=(document.getElementById('ct-type')||{}).value||'';
+  const rows=_ctAll.filter(r=>(!ty||r.type===ty)&&(!q||(r.name+' '+r.sub+' '+r.phone).toLowerCase().indexOf(q)>=0));
+  const el=document.getElementById('ct-list');if(!el)return;
+  const col={Client:'badge-gold','Client staff':'badge-green',Candidate:'badge-gray'};
+  el.innerHTML=rows.length?rows.slice(0,400).map(r=>{const w=ctWa(r.phone);return `<div style="border:1px solid var(--border);border-radius:9px;padding:9px 12px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-family:Arial;font-size:13px"><div><strong>${_esc(r.name)}</strong> <span class="badge ${col[r.type]}">${r.type}</span><div style="font-size:11.5px;color:var(--muted)">${_esc(r.sub)}</div></div><div style="display:flex;gap:6px;white-space:nowrap">${r.phone?`<a href="tel:${_esc(r.phone)}" style="text-decoration:none">📞 ${_esc(r.phone)}</a>`:'<span style="color:var(--muted)">no number</span>'}${w?`<a href="https://wa.me/${w}" target="_blank" rel="noopener" style="text-decoration:none">💬</a>`:''}</div></div>`;}).join(''):'<p style="font-family:Arial;font-size:13px;color:var(--muted)">No contacts found.</p>';
+}
+async function navFillClients(){
+  const box=document.getElementById('nav-clients-folder');if(!box)return;
+  const {data}=await db.from('clients').select('id,business_name,status').neq('status','Inactive').order('business_name');
+  box.innerHTML=(data||[]).map(c=>`<button class="tab-btn" style="padding-left:10px;font-size:12.5px" data-id="${c.id}" onclick="navOpenClient(this)">📁 ${_esc(c.business_name)}</button>`).join('')||'<div style="font-size:11px;color:var(--muted);padding:4px 10px">No clients yet</div>';
+}
+function navOpenClient(b){
+  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  if(window.innerWidth<=880)closeAdminSidebar();
+  viewClient(b.dataset.id);
+}
+
+
+// ══ STAFF "MY DAY": what to do and follow up on, as soon as the portal opens ══
+async function spMyDay(){
+  const el=document.getElementById('sp-myday');if(!el||!_spStaffId)return;
+  const today=localDateStr(),sid=_spStaffId;
+  const q=(p)=>p.then(r=>r.error?{data:null}:r).catch(()=>({data:null}));
+  const [me,att,rep,asg,rqs,lv,sw]=await Promise.all([
+    q(db.from('client_staff').select('name,role').eq('id',sid).maybeSingle()),
+    q(db.from('staff_attendance').select('clock_in,clock_out').eq('staff_id',sid).eq('work_date',today).limit(1)),
+    q(db.from('staff_daily_reports').select('id').eq('staff_id',sid).eq('report_date',today).limit(1)),
+    q(db.from('shift_assignments').select('*,shifts(shift_name,shift_date,start_time,end_time)').eq('staff_id',sid)),
+    q(db.from('staff_requests').select('title,status,decision_reason,decided_at,decided_by').eq('staff_id',sid).order('created_at',{ascending:false}).limit(15)),
+    q(db.from('staff_leave_requests').select('start_date,end_date,status').eq('staff_id',sid).order('created_at',{ascending:false}).limit(5)),
+    q(db.from('shift_swap_requests').select('status,shifts(shift_date,shift_name)').eq('requesting_staff_id',sid).order('created_at',{ascending:false}).limit(5))
+  ]);
+  const name=(me.data&&me.data.name)||'';const first=String(name).split(' ')[0]||'there';
+  const a=att.data&&att.data[0];
+  const shifts=((asg.data||[]).filter(x=>x.shifts&&x.shifts.shift_date===today));
+  const L=window._rl||{};const unsigned=(L.rows||[]).filter(r=>!rlSigFor(r,L.sigs));const od=unsigned.filter(r=>rlStatus(r,(L.readMap||{})[r.id],null)==='overdue');
+  const todo=[],done=[],info=[];
+  const t=s=>s?new Date(s).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+  if(shifts.length)info.push(['📅','Your shift today: '+shifts.map(x=>x.shifts.shift_name+' '+String(x.shifts.start_time||'').slice(0,5)+'–'+String(x.shifts.end_time||'').slice(0,5)).join(', '),'schedule']);
+  if(!a)todo.push(['⏰','Sign in with a selfie — you have not signed in yet','today']);
+  else if(!a.clock_out){done.push(['✓','Signed in at '+t(a.clock_in),'today']);}
+  else done.push(['✓','Signed in '+t(a.clock_in)+' and out '+t(a.clock_out),'today']);
+  if(a&&!(rep.data&&rep.data.length))todo.push(['📝','Send your daily report before you sign out','reports']);
+  else if(rep.data&&rep.data.length)done.push(['✓','Daily report sent','reports']);
+  if(a&&!a.clock_out)todo.push(['🚪','Remember to sign out when you finish','today']);
+  if(od.length)todo.push(['📚','OVERDUE reading: '+od.map(r=>r.title).join(', ')+' — read, answer the questions and sign','learn']);
+  else if(unsigned.length)todo.push(['📚','Reading to finish: '+unsigned.map(r=>r.title).join(', '),'learn']);
+  else if((L.rows||[]).length)done.push(['✓','All your reading is signed','learn']);
+  const recent=Date.now()-3*86400000;
+  (rqs.data||[]).forEach(r=>{
+    if(r.status==='Submitted'||r.status==='Seen')info.push(['⏳','Waiting for an answer: '+r.title,'today']);
+    else if(r.decided_at&&new Date(r.decided_at).getTime()>recent)info.push([r.status==='Approved'?'✅':'❌','Your request "'+r.title+'" was '+r.status.toLowerCase()+(r.decision_reason?' — '+r.decision_reason:''),'today']);
+  });
+  (lv.data||[]).forEach(r=>{if(r.status==='Pending')info.push(['⏳','Leave '+r.start_date+' → '+r.end_date+' is waiting for an answer','schedule']);});
+  (sw.data||[]).forEach(r=>{if(r.status==='Pending')info.push(['⏳','Shift swap is waiting for HR','schedule']);});
+  const row=(x,c)=>`<div data-g="${x[2]}" onclick="spShowGroup(this.dataset.g)" style="display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-top:1px solid #f0e8d4;cursor:pointer;font-family:Arial;font-size:13.5px;color:${c}"><span style="width:22px;text-align:center">${x[0]}</span><span style="flex:1">${_esc(x[1])}</span><span style="color:var(--muted)">›</span></div>`;
+  el.innerHTML=`<div class="sp-hello" style="font-size:30px;color:var(--ink);line-height:1.1">Hello, <em>${_esc(first)}</em>.</div><div style="font-family:Arial;font-size:12px;color:var(--muted);margin-bottom:6px">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div>`+
+    (todo.length?`<div style="font-family:Arial;font-size:11px;text-transform:uppercase;font-weight:700;color:#d93025;margin:8px 0 2px">To do now</div>${todo.map(x=>row(x,'var(--ink)')).join('')}`:'<div style="font-family:Arial;font-size:14px;font-weight:700;color:#1e8e3e;margin:8px 0">✅ Nothing waiting — well done.</div>')+
+    (info.length?`<div style="font-family:Arial;font-size:11px;text-transform:uppercase;font-weight:700;color:var(--muted);margin:12px 0 2px">Follow up</div>${info.map(x=>row(x,'var(--ink2)')).join('')}`:'')+
+    (done.length?`<div style="font-family:Arial;font-size:11px;text-transform:uppercase;font-weight:700;color:var(--muted);margin:12px 0 2px">Done today</div>${done.map(x=>row(x,'#1e8e3e')).join('')}`:'');
+}
+
+
+// ══ Daily HR: follow-up messages she can copy and send ══
+async function dhrFollowups(date,clientIds){
+  const el=document.getElementById('dhr-followups');if(!el)return;
+  const q=p=>p.then(r=>r.error?{data:[]}:r).catch(()=>({data:[]}));
+  const [st,att,rep,asg]=await Promise.all([
+    q(db.from('client_staff').select('id,name,phone,client_id,clients(business_name)').eq('status','Active').in('client_id',clientIds)),
+    q(db.from('staff_attendance').select('staff_id,clock_in,clock_out').eq('work_date',date).in('client_id',clientIds)),
+    q(db.from('staff_daily_reports').select('staff_id').eq('report_date',date).in('client_id',clientIds)),
+    q(db.from('shift_assignments').select('staff_id,shifts(shift_date,shift_name,client_id)'))
+  ]);
+  const inSet=new Map((att.data||[]).map(a=>[a.staff_id,a])),repSet=new Set((rep.data||[]).map(r=>r.staff_id));
+  const rostered=new Set((asg.data||[]).filter(x=>x.shifts&&x.shifts.shift_date===date).map(x=>x.staff_id));
+  const isToday=date===localDateStr();
+  const items=[];
+  (st.data||[]).forEach(s=>{
+    const a=inSet.get(s.id);const miss=[];
+    if(rostered.has(s.id)&&!a&&!isToday)miss.push('you were on the rota but there is no sign-in recorded');
+    if(a&&!a.clock_out&&!isToday)miss.push('you did not sign out');
+    if(a&&!repSet.has(s.id)&&!isToday)miss.push('your daily report was not submitted');
+    if(!miss.length)return;
+    const msg='Hi '+String(s.name).split(' ')[0]+', for '+date+': '+miss.join('; ')+'. Please send it on the portal today (Today / Reports) and tell HR on the portal if you have a reason. Thank you.';
+    items.push({s,msg});
+  });
+  window._dhrMsgs=items.map(x=>x.msg);
+  el.innerHTML=items.length?`<div class="card" style="padding:14px 16px;margin-bottom:14px"><div style="font-family:Arial;font-size:13px;font-weight:700;margin-bottom:8px">📲 Follow-ups to send (${items.length}) <button class="btn-sm" style="margin-left:8px" onclick="dhrCopy(-1)">Copy all</button></div>${items.map((x,i)=>{const w=ctWa(x.s.phone);return `<div style="border:1px solid var(--border);border-radius:9px;padding:9px 12px;margin-bottom:6px;font-family:Arial;font-size:12.5px"><strong>${_esc(x.s.name)}</strong> · ${_esc((x.s.clients&&x.s.clients.business_name)||'')}<div style="margin:4px 0;color:var(--ink2)">${_esc(x.msg)}</div><button class="btn-sm" data-i="${i}" onclick="dhrCopy(this.dataset.i)">Copy message</button> ${w?`<a href="https://wa.me/${w}?text=${encodeURIComponent(x.msg)}" target="_blank" rel="noopener" style="margin-left:6px">Open WhatsApp</a>`:''}</div>`;}).join('')}</div>`:(isToday?'<p style="font-family:Arial;font-size:12px;color:var(--muted);margin-bottom:10px">Follow-up messages appear here for finished days (pick yesterday or an earlier date).</p>':'<p style="font-family:Arial;font-size:12.5px;color:#1e8e3e;margin-bottom:10px">✅ No follow-ups needed for this date.</p>');
+}
+function dhrCopy(i){
+  const NL=String.fromCharCode(10),m=window._dhrMsgs||[];const text=Number(i)<0?m.join(NL+NL):m[Number(i)];
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>alert('Copied — paste it into WhatsApp or Telegram.'),()=>prompt('Copy this:',text));else prompt('Copy this:',text);
 }
 
 // ══ LEADERBOARD (shared) ══
@@ -16975,6 +17128,7 @@ async function loadDailyHRReport(){
   let q=db.from('staff_attendance').select('*,client_staff(name),clients(business_name)').eq('work_date',date).in('client_id',scopedClientIds);
   const {data:records}=await q.order('clock_in',{ascending:true});
   const rows=records||[];
+  dhrFollowups(date,scopedClientIds);
   let staffQ=db.from('client_staff').select('id,name,client_id,clients(business_name)').eq('status','Active').in('client_id',scopedClientIds);
   const {data:allStaff}=await staffQ;
   const clockedIds=new Set(rows.map(r=>r.staff_id));
@@ -17229,6 +17383,7 @@ function showAdminTab(tab,btn){
   if(tab==='accounting') loadAccountingPageInit();
   if(tab==='income') loadCompanyIncome();
   if(tab==='mywork') loadMyWork();
+  if(tab==='contacts') loadContacts();
   if(tab==='talentpool') loadTalentPool();
   if(tab==='recruit') loadRecruit();
   if(tab==='onboard') loadOnboarding();
@@ -18478,6 +18633,6 @@ A) …
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 25 Dec · 16:00 (policies: read, quiz, sign)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 25 Dec · 19:00 (rose theme, my day, contacts)</div>
 </body>
 </html>
