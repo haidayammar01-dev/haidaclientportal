@@ -6856,7 +6856,7 @@ async function showStaffPortal(staff){
   await loadSpReadingList();
   spMyDay();
   renderAuditHub('sp',_spClientId,'sp-audits-list');
-  (async()=>{try{const {data:cl}=await db.from('clients').select('*').eq('id',_spClientId).maybeSingle();if(cl&&clientHas(cl,'operations')){const b=document.getElementById('sp-stock-box');if(b){b.style.display='block';const sb=document.querySelector('#sp-nav .spn[data-g="stock"]');if(sb)sb.style.display='';const sq=document.getElementById('sp-q-stock');if(sq)sq.style.display='';}renderStockHub('sp',_spClientId,'sp-stock-hub');}}catch(e){}})();
+  (async()=>{try{const {data:cl}=await db.from('clients').select('*').eq('id',_spClientId).maybeSingle();let okStock=true;try{const {data:me}=await db.from('client_staff').select('stock_access').eq('id',_spStaffId).maybeSingle();if(me&&me.stock_access===false)okStock=false;}catch(e){}window._spStockOK=okStock;if(!okStock){const b0=document.getElementById('sp-stock-box');if(b0)b0.style.display='none';const n0=document.querySelector('#sp-nav .spn[data-g="stock"]');if(n0)n0.style.display='none';const q0=document.getElementById('sp-q-stock');if(q0)q0.style.display='none';const l0=document.getElementById('sp-low-stock-top');if(l0)l0.style.display='none';const ig0=document.getElementById('sp-ig-stock');if(ig0)ig0.innerHTML='';}if(cl&&clientHas(cl,'operations')&&okStock){const b=document.getElementById('sp-stock-box');if(b){b.style.display='block';const sb=document.querySelector('#sp-nav .spn[data-g="stock"]');if(sb)sb.style.display='';const sq=document.getElementById('sp-q-stock');if(sq)sq.style.display='';}renderStockHub('sp',_spClientId,'sp-stock-hub');}}catch(e){}})();
   await loadClientStaffDetails();
 }
 // ══ CLIENT STAFF PERSONAL/HR DETAILS (self-filled, HR-visible) ══
@@ -14622,6 +14622,24 @@ async function renderStockHub(ctx,clientId,elId,opts){
 }
 function stkRefresh(id){return stkLoad(id).then(()=>stkRender(id));}
 function stkTab(id,t){_stkS[id].tab=t;stkRender(id);}
+async function stkAccessLoad(id){
+  const S=_stkS[id];const box=document.getElementById('stk-access-'+id);if(!S||!box)return;
+  const {data,error}=await db.from('client_staff').select('id,name,status,stock_access').eq('client_id',S.clientId).order('name');
+  if(error){box.innerHTML='';return;}
+  const rows=(data||[]).filter(x=>x.status!=='Terminated'&&x.status!=='Inactive');
+  const n=rows.filter(x=>x.stock_access!==false).length;
+  box.innerHTML=`<details style="border:1px solid var(--border);border-radius:12px;padding:10px 14px;background:#fff"><summary style="cursor:pointer;font-family:Arial;font-size:13px;font-weight:700;color:var(--ink)">🔐 Who can use Stock — ${n} of ${rows.length} staff</summary>
+    <div style="font-family:Arial;font-size:12px;color:var(--muted);margin:8px 0">Only ticked staff see the Stock tab and can update stock. Untick anyone who should not.</div>
+    ${rows.map(x=>`<label style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--border);font-family:Arial;font-size:13.5px;cursor:pointer"><input type="checkbox" ${x.stock_access!==false?'checked':''} data-sid="${x.id}" data-bx="${id}" onchange="stkAccessSet(this)" style="width:18px;height:18px"> ${_esc(x.name)}</label>`).join('')||'<p style="font-size:12px;color:var(--muted)">No staff yet.</p>'}
+    <div id="stk-access-fb-${id}" style="font-family:Arial;font-size:12px;margin-top:6px"></div></details>`;
+}
+async function stkAccessSet(cb){
+  const fb=document.getElementById('stk-access-fb-'+cb.dataset.bx);
+  const {error}=await db.from('client_staff').update({stock_access:cb.checked}).eq('id',cb.dataset.sid);
+  if(error){cb.checked=!cb.checked;if(fb)fb.innerHTML='<span class="error-msg">Could not save: '+_esc(error.message)+'</span>';return;}
+  if(fb)fb.innerHTML='<span style="color:#1e8e3e">✓ Saved</span>';
+  try{await logActivity(cb.checked?'Gave staff Stock access':'Removed staff Stock access','',null);}catch(e){}
+}
 function stkRender(id){
   const S=_stkS[id];const el=document.getElementById(id);if(!el||!S)return;
   if(S.err){
@@ -14645,7 +14663,8 @@ function stkRender(id){
   else if(S.tab==='figures')body=stkViewFigures(id,S);
   else if(S.tab==='activity')body=stkViewActivity(id,S);
   else body=stkViewStock(id,S,canManage,low,cs);
-  el.innerHTML=head+body;
+  el.innerHTML=(S.ctx!=='sp'&&canManage?`<div id="stk-access-${id}" style="margin-bottom:10px"></div>`:'')+head+body;
+  if(S.ctx!=='sp'&&canManage)stkAccessLoad(id);
   if(S.tab==='stock')stkFilter(id);
 }
 // ── STOCK overview ──
@@ -15479,7 +15498,7 @@ async function spInfographics(){
   ]);
   const dk=x=>String(x).slice(0,10);
   // stock
-  {const items=(inv.data||[]).filter(x=>x.is_active!==false),low=items.filter(x=>(x.quantity||0)<=(x.reorder_level||0));
+  if(window._spStockOK!==false){const items=(inv.data||[]).filter(x=>x.is_active!==false),low=items.filter(x=>(x.quantity||0)<=(x.reorder_level||0));
    ensure('stock').innerHTML=`<div class="igrid">${igFill('Stock health',items.length?100*(items.length-low.length)/items.length:0,items.length?(items.length-low.length)+' of '+items.length+' items OK':'No stock items yet')}${igTile('Running low',low.length,low.length?'tap Stock below to update':'nothing running low')}${igHBars('Lowest items',low.slice(0,5).map(x=>[x.item_name,x.quantity||0]),v=>v,'quantity left')}</div>`;}
   // schedule
   {const today=localDateStr(),nx=[];for(let i=0;i<7;i++)nx.push(localDateStr(new Date(Date.now()+i*86400000)));
@@ -19194,6 +19213,6 @@ A) …
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 09:00 (rules, handbook, 9pm summary)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 10:00 (choose who can use Stock)</div>
 </body>
 </html>
