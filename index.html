@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="face-api.min.js" onerror="document.write('<script src=&quot;https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js&quot;><\/script>')"></script>
+
 <style>
 :root{
   --ink:#1B2A4A;--ink2:#28395e;--gold:#C9A24B;--gold-light:#F7F5F0;--gold-mid:#e8d9b5;
@@ -658,6 +658,7 @@ self.addEventListener('notificationclick',function(e){
     <div id="sp-nav"></div>
     <div id="sp-hold-top" style="display:none"></div>
     <div id="sp-sotm-top" style="display:none"></div>
+    <div id="sp-reading-top" style="display:none"></div>
     <div id="sp-low-stock-top" onclick="spShowGroup('stock')" style="display:none;cursor:pointer;background:#fdecea;border:1.5px solid #d93025;color:#8b1a1a;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-family:Arial;font-size:13px;font-weight:600"></div>
 
     <div class="sp-quick" id="sp-quick">
@@ -684,7 +685,7 @@ self.addEventListener('notificationclick',function(e){
     <!-- READING LIST -->
     <div id="sp-reading-box" style="background:white;border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:16px">
       <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:4px">📖 Reading List — Policies &amp; Procedures</div>
-      <div style="font-family:Arial;font-size:11.5px;color:var(--muted);margin-bottom:12px">Read each one and tap "Mark as read" so your manager knows you've understood it.</div>
+      <div style="font-family:Arial;font-size:11.5px;color:var(--muted);margin-bottom:12px">Your list for the month appears here automatically. Open each document and read it to the end — the timer and scroll are checked. When all are read, the questions unlock.</div>
       <div id="sp-reading-list"></div>
     </div>
 
@@ -839,7 +840,7 @@ self.addEventListener('notificationclick',function(e){
     <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px">
       <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">📝 Daily Report</div>
       <textarea id="sp-report-content" rows="3" placeholder="What did you work on today?" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:13px;margin-bottom:8px"></textarea>
-      <input id="sp-report-request" placeholder="🙋 Need something or have a request? Write it here (optional) — keeps it from getting lost in your report" style="width:100%;padding:9px 12px;border:1.5px dashed #d6a900;border-radius:9px;font-family:Arial;font-size:13px;margin-bottom:10px;background:#fffaf0">
+      <input id="sp-report-request" placeholder="🙋 Need something? Use “Make a Request” on this page — it alerts HR on Telegram. (Optional note here)" style="width:100%;padding:9px 12px;border:1.5px dashed #d6a900;border-radius:9px;font-family:Arial;font-size:13px;margin-bottom:10px;background:#fffaf0">
       <div id="sp-fig-wrap" style="display:none;margin-bottom:10px">
         <details id="sp-fig-det" style="border:1px dashed var(--border);border-radius:10px;padding:10px 14px;background:var(--surface2)">
           <summary style="cursor:pointer;font-family:Arial;font-size:13px;font-weight:700;color:var(--ink2)">💰 Today's figures — only fill if needed (optional)</summary>
@@ -868,14 +869,7 @@ self.addEventListener('notificationclick',function(e){
       <div id="sp-incidents-list" style="margin-top:8px"></div>
     </div>
 
-    <!-- FACE REGISTRATION (for photo-match check at clock-in) -->
-    <div id="sp-face-box" style="background:white;border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px">
-      <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">🙂 Face on File</div>
-      <div style="font-family:Arial;font-size:11.5px;color:var(--muted);margin-bottom:10px">One quick photo to set up face-check clock-ins. The photo itself is never stored — only a private mathematical reference is kept, which can't be turned back into an image. Once this is set up, clocking in will require it to actually be your face.</div>
-      <div id="sp-face-status" style="font-family:Arial;font-size:13px;margin-bottom:10px"></div>
-      <button class="btn-save" onclick="registerMyFace()">📷 Register My Face</button>
-    </div>
-
+    
     <!-- ATTENDANCE / CLOCK IN-OUT -->
     <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px">
       <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">🕒 Attendance</div>
@@ -919,6 +913,20 @@ self.addEventListener('notificationclick',function(e){
       <div id="sp-shifts-list"></div>
     </div>
 
+    <!-- NOTICE BOARD · STAFF REQUESTS -->
+    <div id="sp-requests-box" style="background:white;border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:16px" data-spg="today">
+      <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">📨 Make a Request</div>
+      <div style="font-family:Arial;font-size:12px;color:var(--ink2);margin-bottom:10px">Use this for anything you need — not WhatsApp. HR and management are alerted straight away, and the answer shows here. (Leave and shift swaps have their own buttons under My shifts.)</div>
+      <select id="sp-rq-kind" onchange="rqKindChange()" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;margin-bottom:8px">
+        <option value="overtime">Overtime</option><option value="advance">Salary advance</option><option value="expense">Expense to be reimbursed</option><option value="stock_repair">Stock, equipment or repair</option><option value="other">Something else</option></select>
+      <input id="sp-rq-title" placeholder="What do you need? (short)" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;margin-bottom:8px">
+      <textarea id="sp-rq-details" rows="3" placeholder="Details" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;margin-bottom:8px"></textarea>
+      <div style="display:flex;gap:8px;margin-bottom:8px"><input type="date" id="sp-rq-date" style="flex:1;padding:9px;border:1.5px solid var(--border);border-radius:9px"><input type="number" id="sp-rq-amount" placeholder="Amount ₦ (if any)" style="flex:1;padding:9px;border:1.5px solid var(--border);border-radius:9px"></div>
+      <button class="btn-save" style="width:100%;padding:12px" onclick="submitStaffRequest()">Send request</button>
+      <div id="sp-rq-feedback" style="margin-top:8px"></div>
+      <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px">My requests</div>
+      <div id="sp-rq-list"></div>
+    </div>
     <!-- SWAP REQUESTS -->
     <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px">
       <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">🔁 My Swap Requests</div>
@@ -1331,12 +1339,7 @@ self.addEventListener('notificationclick',function(e){
         <div id="dhr-summary" style="margin-bottom:16px"></div>
         <div id="dhr-list"></div>
 
-        <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--border)">
-          <div class="page-title" style="font-size:20px">🔐 Face Change Requests</div>
-          <div class="page-sub">Staff can't quietly swap out their registered face — every change needs your approval first</div>
-          <div id="dhr-face-requests-list"></div>
-        </div>
-
+        
         <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--border)">
           <div class="page-title" style="font-size:20px">📝 Daily Reports</div>
           <div class="page-sub">What staff logged as their day's work, for the date selected above</div>
@@ -4679,12 +4682,12 @@ async function loadPolicyReadProgress(clientId,rows){
   const shared=rows.filter(r=>r.visible_to_staff);if(!shared.length)return;
   const [{data:staff},{data:reads}]=await Promise.all([
     db.from('client_staff').select('id,name').eq('client_id',clientId).neq('status','Terminated'),
-    db.from('client_policy_reads').select('policy_id,staff_id').in('policy_id',shared.map(r=>r.id))
+    db.from('client_policy_reads').select('policy_id,staff_id,read_at').in('policy_id',shared.map(r=>r.id))
   ]);
   const st=staff||[];
   shared.forEach(r=>{
     const el=document.getElementById('pol-reads-'+r.id);if(!el)return;
-    const readIds=new Set((reads||[]).filter(x=>x.policy_id===r.id).map(x=>x.staff_id));
+    const readIds=new Set((reads||[]).filter(x=>x.policy_id===r.id&&x.read_at).map(x=>x.staff_id));
     const missing=st.filter(x=>!readIds.has(x.id));
     el.innerHTML=`📖 Read by ${st.length-missing.length} of ${st.length} staff`+(missing.length?` — <span style="color:var(--danger)">not yet: ${missing.map(m=>_esc(m.name)).join(', ')}</span>`:' ✓');
   });
@@ -4703,7 +4706,13 @@ function openPolicyModal(clientId,policyId){
   document.getElementById('pol-link').value=p?(p.doc_link||''):'';
   document.getElementById('pol-month').value=p&&p.reading_month?p.reading_month.slice(0,7):'';
   document.getElementById('pol-share').value=p&&p.visible_to_staff?'true':'false';
+  document.getElementById('pol-approval').value=p&&p.approval_status?p.approval_status:'Approved';
+  document.getElementById('pol-due').value=p&&p.due_date?String(p.due_date).slice(0,10):'';
+  document.getElementById('pol-pass').value=p&&p.pass_mark!=null?String(Number(p.pass_mark)):'0.8';
+  document.getElementById('pol-content-note').textContent=p&&p.content?'This policy has formatted text (sections, tables). Staff see that version. The plain text below is a copy for search only.':'';
+  window._polQold={};
   document.getElementById('pol-feedback').innerHTML='';
+  {const qe=document.getElementById('pol-questions');if(qe){qe.value='';if(p)db.from('policy_questions').select('*').eq('policy_id',p.id).order('sort').then(r=>{if(!r.error){qe.value=rlQsToText(r.data||[]);(r.data||[]).forEach(q=>{window._polQold[q.question]=q.read_again||null;});}});}}
   openModal('modal-policy');
 }
 async function savePolicy(){
@@ -4722,18 +4731,33 @@ async function savePolicy(){
     doc_link:document.getElementById('pol-link').value.trim()||null,
     reading_month:document.getElementById('pol-month').value?document.getElementById('pol-month').value+'-01':null,
     visible_to_staff:document.getElementById('pol-share').value==='true',
+    approval_status:document.getElementById('pol-approval').value,
+    due_date:document.getElementById('pol-due').value||null,
+    pass_mark:Number(document.getElementById('pol-pass').value),
     updated_at:new Date().toISOString()
   };
-  let error;
+  const qParsed=rlParseQs((document.getElementById('pol-questions')||{}).value);
+  if(qParsed.error){fb.innerHTML='<div class="error-msg">'+_esc(qParsed.error)+'</div>';return;}
+  let error,savedId=id;
   if(id){
     // an edited policy needs fresh approval
     payload.client_approved=false;payload.approved_at=null;
     ({error}=await db.from('client_policies').update(payload).eq('id',id));
+    if(error&&/approval_status|due_date|pass_mark/.test(error.message)){delete payload.approval_status;delete payload.due_date;delete payload.pass_mark;({error}=await db.from('client_policies').update(payload).eq('id',id));}
   }else{
     payload.added_by=currentUser?(currentUser.name||currentUser.username):'—';
-    ({error}=await db.from('client_policies').insert(payload));
+    let ins=await db.from('client_policies').insert(payload).select('id');
+    if(ins.error&&/approval_status|due_date|pass_mark/.test(ins.error.message)){delete payload.approval_status;delete payload.due_date;delete payload.pass_mark;ins=await db.from('client_policies').insert(payload).select('id');}
+    error=ins.error;if(!error&&ins.data&&ins.data[0])savedId=ins.data[0].id;
   }
   if(error){fb.innerHTML='<div class="error-msg">Could not save: '+error.message+'</div>';return;}
+  if(savedId){
+    const qd=await db.from('policy_questions').delete().eq('policy_id',savedId);
+    if(qParsed.list.length){const qrows=qParsed.list.map((q,i)=>({policy_id:savedId,question:q.question,options:q.options,correct_index:q.correct_index,read_again:(window._polQold||{})[q.question]||null,sort:i}));
+      let qi=await db.from('policy_questions').insert(qrows);
+      if(qi.error&&/read_again/.test(qi.error.message))qi=await db.from('policy_questions').insert(qrows.map(r=>{delete r.read_again;return r;}));
+      if(qi.error){fb.innerHTML='<div class="error-msg">Policy saved, but the questions could not be saved: '+_esc(qi.error.message)+' — run reading_list_v2.sql in Supabase first.</div>';loadPolicies(clientId,(currentUser&&currentUser.role==='client')?'pc':'cv',true);return;}}
+  }
   await logActivity(id?'Updated client policy':'Added client policy',title,clientId);
   closeModal('modal-policy');
   loadPolicies(clientId,(currentUser&&currentUser.role==='client')?'pc':'cv',true);
@@ -4764,7 +4788,8 @@ async function loadPolicies(clientId,prefix,canManage){
     if(cur&&!opts.some(o=>o[0]===cur))opts.push([cur,_polMonthLabel(cur)]);
     return `<div style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:11px;color:var(--muted)">Allocate to:</span><select style="padding:4px 8px;border:1px solid var(--border);border-radius:8px;font-size:12px" onchange="allocatePolicy('${r.id}','${clientId}','${prefix}',this.value)">${opts.map(o=>`<option value="${o[0]}" ${o[0]===cur?'selected':''}>${o[1]}</option>`).join('')}</select></div>`;};
   const groups={};rows.forEach(r=>{(groups[r.category||'Other']=groups[r.category||'Other']||[]).push(r);});
-  el.innerHTML=(canManage?planStrip:'')+Object.keys(groups).map(cat=>`
+  if(canManage)setTimeout(()=>polCompliance(clientId,rows,prefix),0);
+  el.innerHTML=(canManage?planStrip+`<div id="pol-compliance-${prefix}"></div>`:'')+Object.keys(groups).map(cat=>`
     <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px">${_esc(cat)} (${groups[cat].length})</div>
     ${groups[cat].map(r=>{
       const due=r.review_date&&r.review_date<today;
@@ -4906,42 +4931,349 @@ async function deleteHandover(id,scope){
   if(error){alert('Could not delete: '+error.message);return;}
   loadHandoverList(scope);
 }
-// ══ STAFF READING LIST ══
+// ══ STAFF READING LIST (v3: per-policy read → quiz → sign)
+// ══ POLICIES & PROCEDURES: read → quiz → sign (staff) ══
+const RL_NL=String.fromCharCode(10);
+window._rl={};
+function rlBold(t){const parts=_esc(String(t==null?'':t)).split('**');let out='';for(let i=0;i<parts.length;i++){out+=(i%2===1)?'<strong>'+parts[i]+'</strong>':parts[i];}return out;}
+function rlBlock(b){
+  const ty=b.type;
+  if(ty==='paragraph')return '<p style="margin:0 0 12px">'+rlBold(b.text)+'</p>';
+  if(ty==='heading')return '<h3 style="font-size:15px;color:var(--ink);margin:18px 0 8px">'+rlBold(b.text)+'</h3>';
+  if(ty==='callout')return '<div style="background:#fdf6dc;border:1.5px solid #c9a227;border-radius:10px;padding:12px 14px;margin:0 0 14px">'+(b.paragraphs||[]).map(x=>'<p style="margin:0 0 8px">'+rlBold(x)+'</p>').join('')+'</div>';
+  if(ty==='bullet_list')return '<ul style="margin:0 0 12px;padding-left:22px">'+(b.items||[]).map(x=>'<li style="margin-bottom:6px">'+rlBold(x)+'</li>').join('')+'</ul>';
+  if(ty==='numbered_list')return '<ol style="margin:0 0 12px;padding-left:22px">'+(b.items||[]).map(x=>'<li style="margin-bottom:6px">'+rlBold(x)+'</li>').join('')+'</ol>';
+  if(ty==='table')return '<div style="overflow-x:auto;margin:0 0 14px"><table style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr>'+(b.columns||[]).map(c=>'<th style="text-align:left;background:#f7f1e6;border:1px solid #d9cdb8;padding:7px 9px">'+rlBold(c)+'</th>').join('')+'</tr></thead><tbody>'+(b.rows||[]).map(r=>'<tr>'+r.map(c=>'<td style="border:1px solid #d9cdb8;padding:7px 9px;vertical-align:top">'+rlBold(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  return '';
+}
+function rlTextHtml(p){
+  const c=p.content;
+  if(c&&c.sections){
+    let h='';
+    if(c.subtitle)h+='<div style="font-size:13px;color:var(--muted);margin-bottom:12px">'+rlBold(c.subtitle)+'</div>';
+    (c.introduction||[]).forEach(b=>{h+=rlBlock(b);});
+    h+='<div style="border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:0 0 16px;background:#faf8f4"><div style="font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">Contents — tap to jump</div>'+
+      c.sections.map(s=>'<div style="padding:3px 0"><a href="#" class="rl-toc" data-sec="'+_esc(s.id)+'" style="color:var(--gold);font-size:13.5px;text-decoration:none">'+(s.number?s.number+'. ':'')+_esc(s.title)+'</a></div>').join('')+'</div>';
+    c.sections.forEach(s=>{h+='<div id="rls-'+_esc(s.id)+'"><h2 style="font-size:18px;color:var(--ink);margin:24px 0 10px;border-bottom:2px solid #f0e6cf;padding-bottom:5px">'+(s.number?s.number+'. ':'')+_esc(s.title)+'</h2>'+(s.blocks||[]).map(rlBlock).join('')+'</div>';});
+    return h;
+  }
+  return '<div style="white-space:pre-wrap">'+_esc(p.body||'')+'</div>';
+}
+function rlWords(p){
+  if(p.content&&p.content.sections){let n=0;const add=s=>{n+=String(s||'').split(' ').filter(Boolean).length;};
+    (p.content.introduction||[]).forEach(b=>{(b.paragraphs||[]).forEach(add);add(b.text);});
+    p.content.sections.forEach(s=>(s.blocks||[]).forEach(b=>{add(b.text);(b.items||[]).forEach(add);(b.rows||[]).forEach(r=>r.forEach(add));}));return n;}
+  return String(p.body||'').split(' ').filter(Boolean).length;
+}
+function rlSecs(p){const w=rlWords(p);return w?Math.max(20,Math.min(150,Math.round(w/300*60))):45;}
+function rlFmt(s){s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function rlShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function rlDue(p){
+  if(p.due_date)return String(p.due_date).slice(0,10);
+  if(p.reading_month){const d=new Date(String(p.reading_month).slice(0,10)+'T12:00:00');return localDateStr(new Date(d.getFullYear(),d.getMonth()+1,0,12));}
+  return null;
+}
+function rlNice(ds){return ds?new Date(ds+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'';}
+function rlApproved(p){return !p.approval_status||p.approval_status==='Approved';}
+function rlSigFor(p,sigs){return (sigs||[]).find(x=>x.policy_id===p.id&&String(x.policy_version||'')===String(p.version||''));}
+function rlStatus(p,rd,sig){
+  if(sig)return 'completed';
+  const due=rlDue(p);if(due&&due<localDateStr())return 'overdue';
+  if(rd&&rd.opened_at)return 'opened';
+  return 'not_started';
+}
+const RL_ST={completed:['✓ Completed','badge-green'],opened:['Opened','badge-gold'],not_started:['Not started','badge-gray'],overdue:['Overdue','badge-red']};
+async function rlMe(){
+  if(window._rlMe&&window._rlMe.id===_spStaffId)return window._rlMe;
+  const {data}=await db.from('client_staff').select('id,name,username').eq('id',_spStaffId).maybeSingle();
+  window._rlMe=data||{id:_spStaffId,name:'',username:''};return window._rlMe;
+}
 async function loadSpReadingList(){
   const el=document.getElementById('sp-reading-list');if(!el)return;
   const {data:pols}=await db.from('client_policies').select('*').eq('client_id',_spClientId).eq('visible_to_staff',true).order('title');
-  const rows=pols||[];
-  if(!rows.length){el.innerHTML='<p style="font-family:Arial;font-size:12px;color:var(--muted)">Nothing on your reading list yet.</p>';return;}
-  const {data:reads}=await db.from('client_policy_reads').select('policy_id,read_at').eq('staff_id',_spStaffId);
-  const readMap={};(reads||[]).forEach(x=>{readMap[x.policy_id]=x.read_at;});
+  const rows=(pols||[]).filter(rlApproved);
+  if(!rows.length){el.innerHTML='<p style="font-family:Arial;font-size:12px;color:var(--muted)">Nothing on your reading list yet.</p>';rlBanner(null);return;}
+  const ids=rows.map(r=>r.id);
+  const [rd,sg,at,qq]=await Promise.all([
+    db.from('client_policy_reads').select('*').eq('staff_id',_spStaffId),
+    db.from('policy_signatures').select('*').eq('staff_id',_spStaffId),
+    db.from('policy_quiz_attempts').select('policy_id,policy_version,passed').eq('staff_id',_spStaffId),
+    db.from('policy_questions').select('*').in('policy_id',ids)
+  ]);
+  const readMap={};(rd.data||[]).forEach(x=>{readMap[x.policy_id]=x;});
+  const sigs=sg.error?[]:(sg.data||[]);const qs=qq.error?[]:(qq.data||[]);
   rows.forEach(r=>{_polCache[r.id]=r;});
-  const cur=_polMonthKey(0),next=_polMonthKey(1);
-  const sections=[
-    ['📌 This month',rows.filter(r=>r.reading_month===cur)],
-    ['⏭ Next month — coming up',rows.filter(r=>r.reading_month===next)],
-    ['♾ Always applies',rows.filter(r=>!r.reading_month)],
-    ['🗂 Earlier months',rows.filter(r=>r.reading_month&&r.reading_month<cur)],
-    ['🗓 Later',rows.filter(r=>r.reading_month&&r.reading_month>next)]
-  ];
-  const card=(r,isNext)=>{
-    const done=!!readMap[r.id];
-    return `<div style="border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap">
-        <div style="flex:1;min-width:200px">
-          <div style="font-family:Arial;font-size:13px;font-weight:600;color:var(--ink)">${_esc(r.title)} <span style="font-size:11px;font-weight:400;color:var(--muted)">${_esc(r.category||'')}${r.version?' · v'+_esc(r.version):''}</span></div>
-          ${r.body?`<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12px;color:var(--gold)">${isNext?'Preview':'Read'}</summary><div style="white-space:pre-wrap;font-family:Arial;font-size:12.5px;color:var(--ink2);margin-top:8px;line-height:1.55">${_esc(r.body)}</div></details>`:''}
-          ${r.doc_link?`<div style="margin-top:5px"><a href="${_esc(r.doc_link)}" target="_blank" style="color:var(--gold);font-size:12px">Open full document ↗</a></div>`:''}
-        </div>
-        <div>${done?`<span class="badge badge-green">✓ Read ${readMap[r.id].slice(0,10)}</span>`:(isNext?'<span class="badge badge-gray">Not open yet</span>':`<button class="btn-save" style="padding:5px 12px;font-size:11px" onclick="markPolicyRead('${r.id}')">Mark as read</button>`)}</div>
-      </div></div>`;};
-  el.innerHTML=sections.filter(x=>x[1].length).map(([label,list],i)=>`
-    <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin:${i?14:0}px 0 8px">${label}</div>
-    ${list.map(r=>card(r,label.startsWith('⏭'))).join('')}`).join('');
+  window._rl={rows,readMap,sigs,qs,attempts:at.error?[]:(at.data||[])};
+  const cur=_polMonthKey(0),next=_polMonthKey(1),today=localDateStr();
+  const info=r=>{const sig=rlSigFor(r,sigs);return {r,sig,st:rlStatus(r,readMap[r.id],sig)};};
+  const all=rows.map(info);
+  const overdue=all.filter(x=>x.st==='overdue');
+  const thisMonth=all.filter(x=>x.st!=='overdue'&&x.r.reading_month&&String(x.r.reading_month).slice(0,7)===cur.slice(0,7));
+  const always=all.filter(x=>!x.r.reading_month&&x.st!=='overdue');
+  const nextM=all.filter(x=>x.r.reading_month&&String(x.r.reading_month).slice(0,7)===next.slice(0,7));
+  const required=overdue.concat(thisMonth,always.filter(x=>x.st!=='completed'));
+  const monthSet=all.filter(x=>x.r.reading_month&&String(x.r.reading_month).slice(0,7)===cur.slice(0,7)).concat(overdue.filter(x=>!(x.r.reading_month&&String(x.r.reading_month).slice(0,7)===cur.slice(0,7))));
+  const doneN=monthSet.filter(x=>x.st==='completed').length;
+  const open=all.filter(x=>x.st!=='completed');
+  const card=(x,mode)=>{
+    const r=x.r,due=rlDue(r),stt=RL_ST[x.st];
+    const dueTxt=x.st==='completed'?'Signed '+String(x.sig.signed_at).slice(0,10):(due?'Due '+rlNice(due):'');
+    const btn=mode==='next'?'<span class="badge badge-gray">Opens '+_polMonthLabel(String(r.reading_month).slice(0,10)).split(' ')[0]+'</span>':`<button class="${x.st==='completed'?'btn-sm':'btn-save'}" style="padding:8px 14px;font-size:12px" data-id="${r.id}" onclick="rlOpen(this.dataset.id)">${x.st==='completed'?'Read again':(x.st==='opened'?'Continue':'📖 Open &amp; read')}</button>`;
+    return `<div class="rl-card" data-t="${_esc((r.title+' '+(r.category||'')).toLowerCase())}" style="border:1.5px solid ${x.st==='overdue'?'#d93025':'var(--border)'};border-radius:10px;padding:11px 13px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:170px"><div style="font-family:Arial;font-size:13.5px;font-weight:600;color:var(--ink)">${_esc(r.title)}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px">${_esc(r.category||'')}${r.version?' · v'+_esc(r.version):''}${dueTxt?' · '+dueTxt:''}</div>
+      <div style="margin-top:5px"><span class="badge ${stt[1]}">${stt[0]}</span></div></div>${btn}</div>`;};
+  const sec=(label,list,mode,color)=>list.length?`<div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:${color||'var(--muted)'};margin:16px 0 8px;font-weight:700">${label}</div>${list.map(x=>card(x,mode)).join('')}`:'';
+  const groups={};all.forEach(x=>{const k=x.r.category||'Other';(groups[k]=groups[k]||[]).push(x);});
+  const complete=monthSet.length>0&&doneN===monthSet.length;
+  const pct=monthSet.length?Math.round(100*doneN/monthSet.length):100;
+  el.innerHTML=`<div style="border-radius:12px;padding:14px 16px;background:${complete?'#e6f4ea':'#fdf6dc'};border:1.5px solid ${complete?'#1e8e3e':'#c9a227'};font-family:Arial">
+      <div style="font-size:15px;font-weight:700;color:var(--ink)">${complete?'✅':'📚'} ${_polMonthLabel(cur).split(' ')[0]} reading ${complete?'— all done':''}</div>
+      <div style="font-size:12.5px;color:var(--ink2);margin-top:3px">${monthSet.length?doneN+' of '+monthSet.length+' completed':'Nothing due this month.'}</div>
+      <div style="height:7px;border-radius:5px;background:#fff;margin-top:8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${complete?'#1e8e3e':'#c9a227'}"></div></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:8px">To complete each one: read to the end → pass the questions → tick and type your name to sign.</div></div>`
+    +sec('⚠ Overdue',overdue,'cur','#d93025')
+    +sec('📌 This month — '+_polMonthLabel(cur),thisMonth,'cur')
+    +sec('♾ Always applies',always.filter(x=>x.st!=='completed'),'cur')
+    +sec('⏭ Next month — coming up',nextM,'next')
+    +`<details style="margin-top:16px"><summary style="cursor:pointer;font-family:Arial;font-size:12.5px;font-weight:700;color:var(--ink2)">All policies &amp; procedures (${all.length})</summary>
+      <input type="text" id="rl-search" placeholder="Search…" oninput="rlFilter()" style="width:100%;margin:10px 0;padding:9px 11px;border:1px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box">
+      ${Object.keys(groups).sort().map(k=>`<div class="rl-grp"><div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin:12px 0 6px;font-weight:700">${_esc(k)}</div>${groups[k].map(x=>card(x,'cur')).join('')}</div>`).join('')}</details>`;
+  const urgent=overdue.length,dueSoon=required.length;
+  rlBanner(dueSoon?{done:doneN,total:monthSet.length||required.length,month:_polMonthLabel(cur).split(' ')[0],overdue:urgent,first:(overdue[0]||thisMonth[0]||always[0]||{}).r}:null);
 }
-async function markPolicyRead(policyId){
-  const {error}=await db.from('client_policy_reads').upsert({policy_id:policyId,staff_id:_spStaffId,read_at:new Date().toISOString()},{onConflict:'policy_id,staff_id'});
-  if(error){alert('Could not save: '+error.message);return;}
-  loadSpReadingList();
+function rlFilter(){
+  const q=String((document.getElementById('rl-search')||{}).value||'').toLowerCase();
+  document.querySelectorAll('#sp-reading-list details .rl-card').forEach(c=>{c.style.display=!q||String(c.dataset.t).indexOf(q)>=0?'':'none';});
+  document.querySelectorAll('#sp-reading-list details .rl-grp').forEach(g=>{const any=[...g.querySelectorAll('.rl-card')].some(c=>c.style.display!=='none');g.style.display=any?'':'none';});
+}
+function rlBanner(s){
+  const el=document.getElementById('sp-reading-top');if(!el)return;
+  if(!s){el.style.display='none';return;}
+  el.style.display='block';
+  el.innerHTML=`<div onclick="spShowGroup('learn')" style="cursor:pointer;background:${s.overdue?'#fdecea':'#fdf6dc'};border:1.5px solid ${s.overdue?'#d93025':'#c9a227'};border-radius:12px;padding:11px 14px;margin-bottom:12px;font-family:Arial;font-size:13px;color:var(--ink)">📚 <strong>${s.overdue?'Overdue reading — please complete it now':s.month+' reading is due'}</strong>${s.total?' — '+s.done+' of '+s.total+' completed':''}. <span style="color:var(--gold);font-weight:700">Tap to continue →</span></div>`;
+  // Overdue: open the reading page first, once per login (never blocks sign-in, sign-out or incident reports)
+  if(s.overdue&&!window._rlAutoOpened){window._rlAutoOpened=true;try{spShowGroup('learn');}catch(e){}}
+}
+function rlClose(){const o=document.getElementById('rl-reader');if(o){clearInterval(o._t);if(o._save)o._save();o.remove();}document.body.style.overflow='';}
+async function rlOpen(id,startSec){
+  const p=_polCache[id];if(!p)return;
+  const me=await rlMe();
+  const L=window._rl||{};
+  const rdOld=(L.readMap||{})[id];
+  const sig=rlSigFor(p,L.sigs);
+  const qs=(L.qs||[]).filter(q=>q.policy_id===id);
+  const pass=p.pass_mark!=null?Number(p.pass_mark):0.8;
+  const need=rlSecs(p);
+  // first open is saved once; later opens never overwrite it
+  if(!(rdOld&&rdOld.opened_at)){db.from('client_policy_reads').upsert({policy_id:id,staff_id:_spStaffId,opened_at:new Date().toISOString()},{onConflict:'policy_id,staff_id'}).then(()=>{if(L.readMap)L.readMap[id]=Object.assign({},L.readMap[id]||{},{opened_at:new Date().toISOString()});});}
+  rlClose();document.body.style.overflow='hidden';
+  const o=document.createElement('div');o.id='rl-reader';
+  o.style.cssText='position:fixed;inset:0;background:#fff;z-index:9998;display:flex;flex-direction:column;font-family:Arial';
+  const declText=p.declaration||(p.content&&p.content.declaration)||'I have read and understood this policy and I will follow it.';
+  o.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)"><div><div style="font-weight:700;font-size:15px;color:var(--ink)">${_esc(p.title)}</div><div id="rl-step" style="font-size:11px;color:var(--muted);margin-top:2px"></div></div><button id="rl-x" style="border:none;background:none;font-size:28px;line-height:1;cursor:pointer;color:var(--muted)">×</button></div>
+   <div id="rl-scroll" style="flex:1;overflow-y:auto;padding:16px 18px;font-size:14.5px;line-height:1.65;color:var(--ink2)"><div id="rl-text">${rlTextHtml(p)}<div style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 8px">— end of the policy —</div></div><div id="rl-quizbox" style="display:none"></div><div id="rl-signbox" style="display:none"></div></div>
+   <div style="padding:12px 16px;border-top:1px solid var(--border);background:#faf8f4"><div id="rl-hint" style="font-size:12.5px;color:var(--ink2);margin-bottom:8px"></div><button class="btn-save" id="rl-act" disabled style="width:100%;padding:12px;font-size:14px;opacity:.5"></button></div>`;
+  document.body.appendChild(o);
+  const sc=document.getElementById('rl-scroll'),hint=document.getElementById('rl-hint'),act=document.getElementById('rl-act'),stepEl=document.getElementById('rl-step');
+  const secEl=s=>document.getElementById('rls-'+s);
+  const jump=s=>{const e=secEl(s);if(e)sc.scrollTo({top:e.offsetTop-12,behavior:'smooth'});};
+  document.getElementById('rl-x').onclick=()=>{rlClose();loadSpReadingList();};
+  o.querySelectorAll('.rl-toc').forEach(a=>{a.onclick=ev=>{ev.preventDefault();jump(a.dataset.sec);};});
+  let phase=sig?'done':'read',secs=0,atEnd=false,maxPct=(rdOld&&rdOld.max_scroll_pct)||0,savedPct=maxPct,tries=0,lastWrong=[];
+  const setBtn=(label,ok)=>{act.textContent=label;act.disabled=!ok;act.style.opacity=ok?1:.5;};
+  const calcEnd=()=>{const pc=Math.min(100,Math.round(100*(sc.scrollTop+sc.clientHeight)/Math.max(1,sc.scrollHeight)));if(phase==='read'||phase==='review'||phase==='done'){if(pc>maxPct)maxPct=pc;if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-14)atEnd=true;}};
+  o._save=()=>{if(maxPct>savedPct&&phase!=='done'){savedPct=maxPct;db.from('client_policy_reads').upsert({policy_id:id,staff_id:_spStaffId,max_scroll_pct:maxPct},{onConflict:'policy_id,staff_id'}).then(()=>{});}};
+  sc.addEventListener('scroll',calcEnd);
+  const tick=()=>{
+    if(phase==='read'){
+      if(!document.hidden)secs++;calcEnd();
+      const why=[];if(secs<need)why.push('keep reading — '+rlFmt(need-secs)+' left');if(!atEnd)why.push('scroll to the end');
+      hint.textContent=why.length?'To finish: '+why.join(' · '):'You can finish now.';setBtn('✓ I have finished reading',!why.length);
+      if(secs%5===0)o._save();
+    }else if(phase==='review'){calcEnd();}
+  };
+  o._t=setInterval(tick,1000);
+  const showText=()=>{document.getElementById('rl-text').style.display='';document.getElementById('rl-quizbox').style.display='none';document.getElementById('rl-signbox').style.display='none';};
+  const setPhase=ph=>{phase=ph;
+    if(ph==='read'){showText();stepEl.textContent='Step 1 of '+(qs.length?3:2)+' — Read';tick();}
+    if(ph==='review'){showText();stepEl.textContent='Reading again';hint.textContent='Read the section, then go back to the questions.';setBtn('Back to the questions',true);}
+    if(ph==='quiz')buildQuiz();
+    if(ph==='sign')buildSign();
+    if(ph==='done'){showText();stepEl.textContent='✓ Signed';hint.textContent=sig?'You signed on '+new Date(sig.signed_at).toLocaleString('en-GB')+'.':'';setBtn('Close',true);}
+  };
+  async function finishRead(){
+    setBtn('Saving…',false);
+    const {error}=await db.from('client_policy_reads').upsert({policy_id:id,staff_id:_spStaffId,read_at:new Date().toISOString(),seconds_open:secs,scrolled_to_end:true,max_scroll_pct:100},{onConflict:'policy_id,staff_id'});
+    if(error){hint.innerHTML='<span style="color:var(--danger)">Could not save: '+_esc(error.message)+'</span>';setBtn('✓ I have finished reading',true);return;}
+    savedPct=100;setPhase(qs.length?'quiz':'sign');sc.scrollTop=0;
+  }
+  function buildQuiz(){
+    stepEl.textContent='Step 2 of 3 — Questions';
+    const picked=rlShuffle(qs);window._rl.quizQs=picked;
+    const box=document.getElementById('rl-quizbox');
+    box.innerHTML=(lastWrong.length?'<div style="border:1.5px solid #d93025;background:#fdecea;border-radius:10px;padding:11px 13px;margin-bottom:14px;font-size:13px">'+lastWrong.map(w=>'<div style="margin-bottom:6px"><strong>'+_esc(w.q)+'</strong><br>Read again: <a href="#" class="rl-again" data-sec="'+_esc(w.sec)+'" style="color:var(--gold);font-weight:700">'+_esc(w.title||'the policy')+'</a></div>').join('')+'<div style="margin-top:6px">'+(pass>=1?'Every answer must be correct. ':'You need '+Math.round(pass*100)+'% to pass. ')+'Read the section, then try again.</div></div>':'')+
+      '<div style="font-size:13px;color:var(--muted);margin-bottom:10px">'+(pass>=1?'Answer all questions correctly to continue.':'Pass mark '+Math.round(pass*100)+'%.')+'</div>'+
+      picked.map((q,qi)=>{const opts=rlShuffle((q.options||[]).map((t,i)=>({t,i})));return '<div style="border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin-bottom:10px"><div style="font-size:14px;font-weight:600;margin-bottom:7px;color:var(--ink)">'+(qi+1)+'. '+_esc(q.question)+'</div>'+opts.map(op=>'<label style="display:flex;gap:9px;align-items:flex-start;padding:7px 2px;font-size:14px;cursor:pointer"><input type="radio" name="rlq'+qi+'" value="'+op.i+'" style="margin-top:3px"><span>'+_esc(op.t)+'</span></label>').join('')+'</div>';}).join('');
+    document.getElementById('rl-text').style.display='none';box.style.display='';document.getElementById('rl-signbox').style.display='none';
+    box.querySelectorAll('.rl-again').forEach(a=>{a.onclick=ev=>{ev.preventDefault();setPhase('review');setTimeout(()=>jump(a.dataset.sec),80);};});
+    hint.textContent='Answer every question.';setBtn('Submit answers',true);phase='quiz';sc.scrollTop=0;
+  }
+  async function submitQuiz(){
+    const picked=window._rl.quizQs||[];
+    const ans=picked.map((q,i)=>{const c=document.querySelector('input[name="rlq'+i+'"]:checked');return c?parseInt(c.value,10):null;});
+    if(ans.some(a=>a===null)){hint.innerHTML='<span style="color:var(--danger)">Please answer every question.</span>';return;}
+    const wrong=[];picked.forEach((q,i)=>{if(ans[i]!==q.correct_index)wrong.push(q);});
+    const score=picked.length-wrong.length,ok=score/picked.length>=pass-0.0001;tries++;
+    setBtn('Saving…',false);
+    const {error}=await db.from('policy_quiz_attempts').insert({staff_id:_spStaffId,client_id:_spClientId,policy_id:id,policy_version:p.version||'',score,total:picked.length,passed:ok,wrong:wrong.map(q=>q.id)});
+    if(error){hint.innerHTML='<span style="color:var(--danger)">Could not save: '+_esc(error.message)+'</span>';setBtn('Submit answers',true);return;}
+    if(ok){lastWrong=[];setPhase('sign');return;}
+    const secTitle=s=>{const c=p.content&&p.content.sections?p.content.sections.find(x=>x.id===s):null;return c?((c.number?c.number+'. ':'')+c.title):'';};
+    lastWrong=wrong.map(q=>({q:q.question,sec:q.read_again||'',title:secTitle(q.read_again)||p.title}));
+    buildQuiz();
+  }
+  function buildSign(){
+    stepEl.textContent='Step '+(qs.length?3:2)+' of '+(qs.length?3:2)+' — Sign';
+    const box=document.getElementById('rl-signbox');
+    box.innerHTML='<div style="border:1.5px solid #c9a227;background:#fdf6dc;border-radius:12px;padding:16px"><div style="font-size:15px;font-weight:700;margin-bottom:10px;color:var(--ink)">Declaration</div><div style="font-size:14px;margin-bottom:14px;color:var(--ink)">'+rlBold(declText)+'</div>'+
+      '<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="rl-tick" style="margin-top:3px;width:18px;height:18px"><span>I agree with the declaration above.</span></label>'+
+      '<label style="font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase">Type your full name</label><input type="text" id="rl-name" autocomplete="off" placeholder="'+_esc(me.name||'Your full name')+'" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1.5px solid var(--border);border-radius:9px;font-size:15px"><div id="rl-signmsg" style="font-size:12.5px;margin-top:8px;color:var(--danger)"></div></div>';
+    document.getElementById('rl-text').style.display='none';document.getElementById('rl-quizbox').style.display='none';box.style.display='';
+    phase='sign';sc.scrollTop=0;hint.textContent='Tick the box, type your name and sign. Once signed, the record cannot be changed.';setBtn('Sign and submit',true);
+  }
+  function nameOk(t){
+    const norm=s=>String(s||'').toLowerCase().split(' ').filter(Boolean);
+    const a=norm(t),b=norm(me.name);if(!b.length||a.length<1)return false;
+    if(b.length===1)return a.length>=1&&a[0]===b[0];
+    return a.length>=2&&a.indexOf(b[0])>=0&&a.indexOf(b[b.length-1])>=0;
+  }
+  async function submitSign(){
+    const msg=document.getElementById('rl-signmsg');const typed=String(document.getElementById('rl-name').value||'').trim();
+    if(!document.getElementById('rl-tick').checked){msg.textContent='Please tick the box.';return;}
+    if(!nameOk(typed)){msg.textContent='Type your full name as it is on your account'+(me.name?' ('+me.name+')':'')+'.';return;}
+    setBtn('Signing…',false);
+    const rec={client_id:_spClientId,policy_id:id,policy_title:p.title,policy_version:p.version||'',staff_id:_spStaffId,staff_name:me.name||typed,login:me.username||'',typed_name:typed,signed_at:new Date().toISOString(),quiz_attempts:qs.length?Math.max(1,tries):0};
+    const {data,error}=await db.from('policy_signatures').insert(rec).select('*');
+    if(error){const dup=/duplicate|unique/i.test(error.message||'');msg.textContent=dup?'You have already signed this version.':'Could not save: '+error.message;setBtn('Sign and submit',!dup);if(dup){loadSpReadingList();}return;}
+    const s=(data&&data[0])||Object.assign({signed_at:new Date().toISOString()},rec);
+    if(L.sigs)L.sigs.push(s);
+    document.getElementById('rl-signbox').innerHTML='<div style="text-align:center;padding:30px 10px"><div style="font-size:48px">✅</div><div style="font-size:18px;font-weight:700;color:var(--ink);margin:8px 0">Signed and recorded</div><div style="font-size:13.5px;color:var(--ink2)">'+_esc(p.title)+(p.version?' · v'+_esc(p.version):'')+'<br>'+_esc(rec.staff_name)+'<br>'+new Date(s.signed_at).toLocaleString('en-GB')+'</div></div>';
+    stepEl.textContent='✓ Signed';hint.textContent='This record is saved and cannot be edited.';setBtn('Close',true);phase='closing';
+  }
+  act.onclick=()=>{
+    if(phase==='read')finishRead();
+    else if(phase==='review'){setPhase('quiz');}
+    else if(phase==='quiz')submitQuiz();
+    else if(phase==='sign')submitSign();
+    else if(phase==='closing'||phase==='done'){rlClose();loadSpReadingList();}
+  };
+  setPhase(phase);
+  if(startSec)setTimeout(()=>jump(startSec),100);
+}
+// Admin: question text format <-> rows
+function rlQsToText(list){return (list||[]).map(q=>'Q: '+q.question+'\n'+(q.options||[]).map((t,i)=>(i===q.correct_index?'*':'')+'ABCD'[i]+') '+t).join('\n')).join('\n\n');}
+function rlParseQs(text){
+  const out=[];const blocks=String(text||'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
+  for(let bi=0;bi<blocks.length;bi++){
+    const lines=blocks[bi].split('\n').map(l=>l.trim()).filter(Boolean);
+    const q=lines[0].replace(/^(Q\s*\d*\s*[:.)-]|\d+\s*[.)])\s*/i,'').trim();
+    const opts=[];let correct=-1;
+    for(const l of lines.slice(1)){const m=l.match(/^(\*?)\s*[A-Da-d][\).:]\s*(.+)$/);if(!m)return {error:'Question '+(bi+1)+': could not read the line "'+l+'". Use A) B) C) D) and put * before the correct one.'};if(m[1]==='*')correct=opts.length;opts.push(m[2].trim());}
+    if(!q||opts.length<2)return {error:'Question '+(bi+1)+' needs a question line and at least 2 answers.'};
+    if(correct<0)return {error:'Question '+(bi+1)+': put * before the correct answer (e.g. *B) text).'};
+    out.push({question:q,options:opts,correct_index:correct});
+  }
+  return {list:out};
+}
+async function polCompliance(clientId,rows,prefix){
+  const el=document.getElementById('pol-compliance-'+prefix);if(!el)return;
+  const docs0=rows.filter(r=>r.visible_to_staff&&rlApproved(r));
+  if(!docs0.length){el.innerHTML='';return;}
+  const [{data:staff},rd,sg,at]=await Promise.all([
+    db.from('client_staff').select('id,name,phone,role,status').eq('client_id',clientId).neq('status','Terminated').order('name'),
+    db.from('client_policy_reads').select('*').in('policy_id',docs0.map(r=>r.id)),
+    db.from('policy_signatures').select('*').eq('client_id',clientId),
+    db.from('policy_quiz_attempts').select('staff_id,policy_id,passed,score,total,created_at').eq('client_id',clientId)
+  ]);
+  window._pg={clientId,prefix,rows:docs0,staff:staff||[],reads:rd.error?[]:(rd.data||[]),sigs:sg.error?[]:(sg.data||[]),att:at.error?[]:(at.data||[]),sel:null};
+  const months={};docs0.forEach(d=>{const k=d.reading_month?String(d.reading_month).slice(0,7):'always';months[k]=1;});
+  const curK=_polMonthKey(0).slice(0,7);
+  window._pg.month=months[curK]?curK:(Object.keys(months).sort().pop());
+  const mopts=Object.keys(months).sort().map(k=>'<option value="'+k+'"'+(k===window._pg.month?' selected':'')+'>'+(k==='always'?'Always applies':_polMonthLabel(k+'-01'))+'</option>').join('');
+  const roles=[...new Set((staff||[]).map(s=>s.role).filter(Boolean))].sort();
+  const sopts='<option value="">Everyone</option>'+(staff||[]).map(s=>'<option value="'+s.id+'">'+_esc(s.name)+'</option>').join('');
+  el.innerHTML='<div class="card" style="padding:14px 16px;margin-bottom:14px"><div style="font-family:Arial;font-size:13px;font-weight:700;margin-bottom:8px">📋 Reading &amp; signing tracker</div>'+
+   '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-family:Arial;font-size:12px">'+
+   '<select id="pg-month" onchange="pgRender()">'+mopts+'</select>'+
+   '<select id="pg-person" onchange="pgRender()">'+sopts+'</select>'+
+   '<select id="pg-role" onchange="pgRender()"><option value="">All roles</option>'+roles.map(r=>'<option>'+_esc(r)+'</option>').join('')+'</select>'+
+   '<select id="pg-status" onchange="pgRender()"><option value="">All statuses</option><option value="completed">Completed</option><option value="opened">Opened</option><option value="not_started">Not started</option><option value="overdue">Overdue</option></select>'+
+   '<button class="btn-sm" onclick="pgExport()">⬇ Excel (CSV)</button></div>'+
+   '<div id="pg-body"></div><div id="pg-detail"></div></div>';
+  pgRender();
+}
+function pgInfo(s,d){
+  const G=window._pg;
+  const sig=G.sigs.find(x=>x.staff_id===s.id&&x.policy_id===d.id&&String(x.policy_version||'')===String(d.version||''));
+  const rd=G.reads.find(x=>x.staff_id===s.id&&x.policy_id===d.id);
+  return {sig,rd,st:rlStatus(d,rd,sig)};
+}
+function pgView(){
+  const G=window._pg,v=id=>(document.getElementById(id)||{}).value||'';
+  const m=v('pg-month'),per=v('pg-person'),role=v('pg-role'),stf=v('pg-status');
+  const docs=G.rows.filter(d=>(d.reading_month?String(d.reading_month).slice(0,7):'always')===m);
+  let staff=G.staff.filter(s=>(!per||s.id===per)&&(!role||s.role===role));
+  if(stf)staff=staff.filter(s=>docs.some(d=>pgInfo(s,d).st===stf));
+  return {docs,staff,stf};
+}
+function pgRender(){
+  const G=window._pg;if(!G)return;const V=pgView();
+  const box=document.getElementById('pg-body');if(!box)return;
+  if(!V.docs.length||!V.staff.length){box.innerHTML='<p style="font-family:Arial;font-size:12px;color:var(--muted)">Nothing to show for this filter.</p>';return;}
+  const col={completed:['#1e8e3e','✓'],opened:['#f2a900','•••'],not_started:['#bbb','–'],overdue:['#d93025','!']};
+  let total=0,done=0,op=0,ns=0,od=0;
+  const body=V.staff.map(s=>{
+    const cells=V.docs.map(d=>{const i=pgInfo(s,d);total++;if(i.st==='completed')done++;else if(i.st==='opened')op++;else if(i.st==='overdue')od++;else ns++;
+      const c=col[i.st];return '<td style="text-align:center;padding:3px"><button data-s="'+s.id+'" data-d="'+d.id+'" onclick="pgDetail(this.dataset.s,this.dataset.d)" title="'+_esc(RL_ST[i.st][0])+'" style="width:36px;height:30px;border:none;border-radius:7px;background:'+c[0]+';color:#fff;font-weight:700;cursor:pointer">'+c[1]+'</button></td>';}).join('');
+    return '<tr><td style="font-size:12.5px;font-weight:600;white-space:nowrap;padding:3px 8px 3px 0">'+_esc(s.name)+'<div style="font-size:10.5px;color:var(--muted);font-weight:400">'+_esc(s.role||'')+'</div></td>'+cells+'</tr>';}).join('');
+  const head='<tr><th></th>'+V.docs.map(d=>'<th style="font-size:10.5px;font-weight:600;vertical-align:bottom;padding:3px;min-width:44px;max-width:90px">'+_esc(d.title.length>34?d.title.slice(0,32)+'…':d.title)+'</th>').join('')+'</tr>';
+  const pill=(n,c,l)=>'<span style="background:'+c+';color:#fff;border-radius:12px;padding:3px 10px;font-size:11.5px;margin-right:5px;display:inline-block;margin-bottom:6px">'+n+' '+l+'</span>';
+  const late=[];V.staff.forEach(s=>{if(V.docs.some(d=>pgInfo(s,d).st!=='completed'))late.push(s);});
+  box.innerHTML='<div>'+pill(done,'#1e8e3e','completed')+pill(op,'#f2a900','opened')+pill(ns,'#888','not started')+pill(od,'#d93025','overdue')+'</div>'+
+    '<div style="overflow-x:auto"><table style="border-collapse:collapse">'+head+body+'</table></div>'+
+    (late.length?'<div style="margin-top:12px;font-family:Arial;font-size:12.5px"><strong>Not finished ('+late.length+')</strong> — <a href="#" onclick="pgRemindAll();return false" style="color:var(--gold);font-weight:700">📲 Send reminder to all</a><div style="margin-top:6px">'+late.map(s=>'<span style="display:inline-block;margin:2px 6px 2px 0">'+_esc(s.name)+' '+pgWa(s,V.docs)+'</span>').join('')+'</div></div>':'<div style="margin-top:10px;color:#1e8e3e;font-family:Arial;font-size:12.5px;font-weight:700">✅ Everyone has finished.</div>');
+}
+function pgWaLink(s,docs){
+  let ph=String(s.phone||'').replace(/\D/g,'');if(ph.startsWith('0'))ph='234'+ph.slice(1);if(!ph)return '';
+  const open=docs.filter(d=>pgInfo(s,d).st!=='completed').map(d=>d.title);
+  const due=docs.map(rlDue).filter(Boolean).sort()[0];
+  return 'https://wa.me/'+ph+'?text='+encodeURIComponent('Hi '+String(s.name).split(' ')[0]+', please open the portal > Learn and finish: '+open.join('; ')+'.'+(due?' Due '+due+'.':'')+' Read to the end, pass the questions and sign.');
+}
+function pgWa(s,docs){const l=pgWaLink(s,docs);return l?'<a href="'+l+'" target="_blank" rel="noopener" style="text-decoration:none">📲</a>':'<span style="font-size:10.5px;color:var(--muted)">(no phone)</span>';}
+function pgRemindAll(){const V=pgView();const links=V.staff.filter(s=>V.docs.some(d=>pgInfo(s,d).st!=='completed')).map(s=>pgWaLink(s,V.docs)).filter(Boolean);
+  if(!links.length)return;if(!confirm('Open '+links.length+' WhatsApp reminders one after another? Your browser may ask to allow pop-ups.'))return;
+  links.forEach((l,i)=>setTimeout(()=>window.open(l,'_blank'),i*700));}
+function pgDetail(sid,did){
+  const G=window._pg,s=G.staff.find(x=>x.id===sid),d=G.rows.find(x=>x.id===did);if(!s||!d)return;
+  const i=pgInfo(s,d),att=G.att.filter(a=>a.staff_id===sid&&a.policy_id===did);
+  const f=t=>t?new Date(t).toLocaleString('en-GB'):'—';
+  const el=document.getElementById('pg-detail');
+  el.innerHTML='<div style="margin-top:12px;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-family:Arial;font-size:13px;background:#faf8f4"><div style="font-weight:700">'+_esc(s.name)+' — '+_esc(d.title)+(d.version?' v'+_esc(d.version):'')+'</div>'+
+   '<div style="margin:6px 0"><span class="badge '+RL_ST[i.st][1]+'">'+RL_ST[i.st][0]+'</span> <span style="color:var(--muted)">Due '+(rlDue(d)||'—')+'</span></div>'+
+   '<div>First opened: <strong>'+f(i.rd&&i.rd.opened_at)+'</strong></div><div>How far they got: <strong>'+((i.rd&&i.rd.max_scroll_pct)||0)+'%</strong>'+(i.rd&&i.rd.seconds_open?' · time reading '+rlFmt(i.rd.seconds_open):'')+'</div>'+
+   '<div>Finished reading: <strong>'+f(i.rd&&i.rd.read_at)+'</strong></div>'+
+   '<div>Quiz attempts: <strong>'+att.length+'</strong>'+(att.length?' (best '+Math.max(...att.map(a=>Math.round(100*a.score/a.total)))+'%)':'')+'</div>'+
+   '<div>Signed: <strong>'+(i.sig?_esc(i.sig.typed_name)+' · '+f(i.sig.signed_at):'not signed')+'</strong></div>'+
+   (i.st!=='completed'?'<div style="margin-top:6px">'+pgWa(s,[d])+' Send reminder</div>':'')+'</div>';
+}
+function pgExport(){
+  const V=pgView(),NL=String.fromCharCode(10);
+  const q=t=>'"'+String(t==null?'':t).split('"').join('""')+'"';
+  const rows=[['Name','Role','Policy','Version','Due','Status','First opened','Finished reading','Quiz attempts','Signed name','Signed at']];
+  V.staff.forEach(s=>V.docs.forEach(d=>{const i=pgInfo(s,d);rows.push([s.name,s.role||'',d.title,d.version||'',rlDue(d)||'',RL_ST[i.st][0],(i.rd&&i.rd.opened_at)||'',(i.rd&&i.rd.read_at)||'',window._pg.att.filter(a=>a.staff_id===s.id&&a.policy_id===d.id).length,i.sig?i.sig.typed_name:'',i.sig?i.sig.signed_at:'']);}));
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join(NL)],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='reading-tracker-'+localDateStr()+'.csv';document.body.appendChild(a);a.click();a.remove();
 }
 // ══ INDEPENDENT TRAINING PORTAL ══
 let _tpCompanyId=null,_tpStaffRowCount=0;
@@ -5974,7 +6306,7 @@ function spBuildNav(){
     if(n.nodeType===8){const t=n.nodeValue.trim().toUpperCase();const i=SP_MAP.findIndex(m=>t.startsWith(m[0]));if(i>=0){cur=SP_MAP[i][1];ord=i*10;}}
     else if(n.nodeType===1&&n.id!=='sp-nav'){n.dataset.spg=cur;n.style.order=ord++;}
   });
-  {{const hq=document.getElementById('sp-hold-top');if(hq){hq.dataset.spg='today';hq.style.order=-5;}const sq=document.getElementById('sp-sotm-top');if(sq){sq.dataset.spg='today';sq.style.order=-4;}}const lq=document.getElementById('sp-low-stock-top'),qq=document.getElementById('sp-quick');if(lq){lq.dataset.spg='today stock';lq.style.order=-3;}if(qq){qq.dataset.spg='today';qq.style.order=-2;}}
+  {{const hq=document.getElementById('sp-hold-top');if(hq){hq.dataset.spg='today';hq.style.order=-5;}const sq=document.getElementById('sp-sotm-top');if(sq){sq.dataset.spg='today';sq.style.order=-4;}const rq=document.getElementById('sp-reading-top');if(rq){rq.dataset.spg='today';rq.style.order=-4;}}const lq=document.getElementById('sp-low-stock-top'),qq=document.getElementById('sp-quick');if(lq){lq.dataset.spg='today stock';lq.style.order=-3;}if(qq){qq.dataset.spg='today';qq.style.order=-2;}}
   const up=id=>{let e=document.getElementById(id);while(e&&e.parentElement!==box)e=e.parentElement;return e;};
   const form=up('sp-details-form-box');if(form)form.dataset.spg='me';
   const nag=up('sp-details-nag');if(nag){nag.dataset.spg='today';nag.style.order=25;}
@@ -6323,7 +6655,7 @@ async function showStaffPortal(staff){
   renderHandover('sp');
   // Team reports (only if this staff member is an Operations Manager)
   const teamBox=document.getElementById('sp-team-reports-box');
-  if(staff.is_ops_manager||/manager|supervisor/i.test(staff.role||'')){ // only managers see the team's reports; admin/kitchen/waiting staff see only their own
+  if(staff.is_ops_manager){ // only managers see the team's reports; admin/kitchen/waiting staff see only their own
     teamBox.style.display='block';
     await loadSpTeamReports(staff.client_id,staff.id);
   } else {
@@ -6337,11 +6669,11 @@ async function showStaffPortal(staff){
   await loadSpShifts();
   await loadSpRotaCalendar();
   await loadSpSwapRequests();
+  await loadSpRequests();
   await loadSpReadingList();
   renderAuditHub('sp',_spClientId,'sp-audits-list');
   (async()=>{try{const {data:cl}=await db.from('clients').select('*').eq('id',_spClientId).maybeSingle();if(cl&&clientHas(cl,'operations')){const b=document.getElementById('sp-stock-box');if(b){b.style.display='block';const sb=document.querySelector('#sp-nav .spn[data-g="stock"]');if(sb)sb.style.display='';const sq=document.getElementById('sp-q-stock');if(sq)sq.style.display='';}renderStockHub('sp',_spClientId,'sp-stock-hub');}}catch(e){}})();
   await loadClientStaffDetails();
-  await loadMyFaceStatus();
 }
 // ══ CLIENT STAFF PERSONAL/HR DETAILS (self-filled, HR-visible) ══
 const CSD_EXTRA=[
@@ -6503,7 +6835,8 @@ async function submitIncidentReport(){
   const desc=document.getElementById('sp-incident-content').value.trim();
   const fb=document.getElementById('sp-incident-feedback');
   if(!desc){fb.innerHTML='<div class="error-msg">Describe the incident before filing.</div>';return;}
-  const {error}=await db.from('staff_incidents').insert({staff_id:_spStaffId,client_id:_spClientId,incident_date:new Date().toISOString().slice(0,10),description:desc,status:'Reported'});
+  const {data:incRow,error}=await db.from('staff_incidents').insert({staff_id:_spStaffId,client_id:_spClientId,incident_date:new Date().toISOString().slice(0,10),description:desc,status:'Reported'}).select('id');
+  if(!error&&incRow&&incRow[0])tgNotify('incident',incRow[0].id);
   if(error){fb.innerHTML=`<div class="error-msg">${error.message}</div>`;return;}
   fb.innerHTML='<div class="success-msg">✓ Incident filed. Your consultant has been notified.</div>';
   document.getElementById('sp-incident-content').value='';
@@ -6697,7 +7030,7 @@ function captureFacePhoto(promptText){
         clearInterval(tick);
         countEl.textContent='📸';
         const canvas=document.getElementById('cip-canvas');
-        const size=480;
+        const size=360;
         canvas.width=size;canvas.height=size;
         const ctx=canvas.getContext('2d');
         // center-crop the video frame to a square, mirrored to match the preview
@@ -6705,7 +7038,7 @@ function captureFacePhoto(promptText){
         if(!vw){stopClockInCamera();closeModal('modal-clockin-photo');resolve(null);return;} // camera never produced a picture
         ctx.translate(size,0);ctx.scale(-1,1);
         ctx.drawImage(video,(vw-side)/2,(vh-side)/2,side,side,0,0,size,size);
-        const dataUrl=canvas.toDataURL('image/jpeg',0.85);
+        const dataUrl=canvas.toDataURL('image/jpeg',0.72);
         stopClockInCamera();
         closeModal('modal-clockin-photo');
         resolve(dataUrl);
@@ -6724,7 +7057,7 @@ function captureFacePhoto(promptText){
   });
 }
 function capturePhotoForClockIn(){
-  return captureFacePhoto("A quick photo is required to clock in — this protects everyone's pay records.");
+  return captureFacePhoto("Take a selfie to sign in — look at the camera. It is saved so your manager can check who signed in.");
 }
 function stopClockInCamera(){
   if(_cipStream){_cipStream.getTracks().forEach(t=>t.stop());_cipStream=null;}
@@ -6803,21 +7136,36 @@ async function toggleClock(){
       if(!navigator.geolocation){statusEl.textContent='Your device does not support location — ask your consultant for help.';return;}
       statusEl.textContent='Checking your location…';
       try{
-        const pos=await getLocationWithFallback(msg=>{statusEl.textContent=msg;});
-        const dist=haversineMeters(pos.coords.latitude,pos.coords.longitude,client.work_lat,client.work_lng);
-        const radius=client.work_radius_m||150;
-        if(dist>radius){
-          statusEl.textContent=`You're ${Math.round(dist)}m from work — you need to be within ${radius}m to clock in.`;
+        let pos;
+        try{pos=await getLocationWithFallback(msg=>{statusEl.textContent=msg;});}
+        catch(gerr){
+          // Phone could not give a location at all (permission off, in-app browser, no signal). Never block — flag it and take the selfie.
+          const why=gerr&&gerr.code===1?'Location is switched off for this page (allow it in your phone/browser settings).':'Your phone could not get a location signal.';
+          window._pendingClockIn={today,client,loc:{location_flag:'no_location'}};
+          statusEl.innerHTML=`<span style="color:var(--danger);font-weight:600">${why}</span><br><span style="font-size:12px;color:var(--ink2)">If you are at work, tap below — your selfie is saved and your manager will review it.</span><br><button class="btn-save" style="margin-top:8px" onclick="clockInAnyway()">I am at work — sign in anyway</button>`;
           return;
         }
-        await finishClockIn(today,client,statusEl,btn);
+        const dist=haversineMeters(pos.coords.latitude,pos.coords.longitude,client.work_lat,client.work_lng);
+        const radius=client.work_radius_m||150;
+        const acc=Math.round(pos.coords.accuracy||0);
+        // Phones are often 50–500m out indoors. Give the benefit of the doubt by the GPS error margin (capped at 400m).
+        const slack=Math.min(acc,400);
+        const loc={clock_in_lat:pos.coords.latitude,clock_in_lng:pos.coords.longitude,clock_in_accuracy_m:acc,clock_in_distance_m:Math.round(dist),location_flag:null};
+        if(dist-slack>radius){
+          // Never lock a real person out: show the numbers and let them sign in "anyway" — it is flagged, with their selfie, for review.
+          loc.location_flag='outside';
+          window._pendingClockIn={today,client,loc};
+          statusEl.innerHTML=`<span style="color:var(--danger);font-weight:600">Your phone says you are about ${Math.round(dist)}m from work (phone GPS accuracy ±${acc}m; allowed ${radius}m).</span><br><span style="font-size:12px;color:var(--ink2)">If you really are at work, it is just a weak signal — tap the button below. Your selfie and location are saved and your manager will review it. Or move near a window and try again.</span><br><button class="btn-save" style="margin-top:8px" onclick="clockInAnyway()">I am at work — sign in anyway</button>`;
+          return;
+        }
+        await finishClockIn(today,client,statusEl,btn,loc);
       }catch(err){
         statusEl.textContent='Could not confirm your location'+(err&&err.message?': '+err.message:'')+'. Make sure location is turned on and try again — standing near a window or outside can help indoors.';
       }
       return;
     } else {
       // No work location set yet for this client — skip the geofence check
-      await finishClockIn(today,client,statusEl,btn);
+      await finishClockIn(today,client,statusEl,btn,{});
     }
   } catch(e){
     statusEl.innerHTML='<span style="color:var(--danger);font-weight:600">Something went wrong: '+_esc(e.message||String(e))+'. Tap the button to try again.</span>';
@@ -6842,58 +7190,55 @@ async function doClockOut(){
     await loadSpAttendance();
   }finally{window._clockBusy=false;}
 }
-async function saveClockInRecord(today,client,faceMatchScore){
+async function _uploadClockInSelfie(photo){
+  // Saves the selfie to the "staff-photos" storage bucket; falls back to saving the picture inside the record itself.
+  try{
+    const blob=await (await fetch(photo)).blob();
+    const path=`clockin/${_spStaffId}/${Date.now()}.jpg`;
+    const {error}=await db.storage.from('staff-photos').upload(path,blob,{contentType:'image/jpeg'});
+    if(!error){return db.storage.from('staff-photos').getPublicUrl(path).data.publicUrl;}
+  }catch(e){console.warn('selfie upload failed, saving inline',e);}
+  return photo;
+}
+async function saveClockInRecord(today,client,photo,loc){
   const statusEl=document.getElementById('sp-clock-status');
   // Last safety check: if a clock-in already got saved (e.g. earlier tap, other tab), don't create a second one
   const dupe=await _findOpenAttendance();
   if(dupe){await loadSpAttendance();return;}
-  // Photo is never saved — it only ever exists in the browser for this one check, then it's discarded.
+  statusEl.textContent='Saving your selfie…';
+  const photoUrl=await _uploadClockInSelfie(photo);
   const lt=computeLateness(effectiveHours(client,today).open,client&&client.late_grace_minutes);
-  const {error:insertErr}=await db.from('staff_attendance').insert({staff_id:_spStaffId,client_id:_spClientId,work_date:today,clock_in:new Date().toISOString(),is_late:lt.isLate,late_minutes:lt.lateMinutes,face_match_score:faceMatchScore});
+  const row={staff_id:_spStaffId,client_id:_spClientId,work_date:today,clock_in:new Date().toISOString(),is_late:lt.isLate,late_minutes:lt.lateMinutes,clock_in_photo:photoUrl,...(loc||{})};
+  let {error:insertErr}=await db.from('staff_attendance').insert(row);
+  if(insertErr&&/column|schema cache/i.test(insertErr.message||'')){
+    // The new columns aren't in the database yet — still sign them in (keep the selfie, drop the location extras)
+    const slim={staff_id:_spStaffId,client_id:_spClientId,work_date:today,clock_in:row.clock_in,is_late:lt.isLate,late_minutes:lt.lateMinutes,clock_in_photo:photoUrl};
+    ({error:insertErr}=await db.from('staff_attendance').insert(slim));
+    if(insertErr){delete slim.clock_in_photo;({error:insertErr}=await db.from('staff_attendance').insert(slim));}
+  }
   if(insertErr){statusEl.innerHTML='<span style="color:var(--danger)">Could not save your clock-in: '+_esc(insertErr.message)+'</span>';return;}
-  _faceTechFails=0;
   await loadSpAttendance();
 }
 async function clockInAnyway(){
   if(window._clockBusy||!window._pendingClockIn)return;
   window._clockBusy=true;
+  const statusEl=document.getElementById('sp-clock-status');
   try{
-    const {today,client}=window._pendingClockIn;window._pendingClockIn=null;
-    await saveClockInRecord(today,client,1.5); // 1.5 = "face could not be read" — shows as a red flag on the HR report
+    const {today,client,loc}=window._pendingClockIn;window._pendingClockIn=null;
+    statusEl.textContent='Taking your selfie…';
+    const photo=await capturePhotoForClockIn();
+    if(!photo){statusEl.textContent='Sign-in cancelled — a selfie is required (allow the camera if your phone asked).';return;}
+    await saveClockInRecord(today,client,photo,loc);
   }finally{window._clockBusy=false;}
 }
-async function finishClockIn(today,client,statusEl,btn){
-  statusEl.textContent='Taking your clock-in photo…';
+async function finishClockIn(today,client,statusEl,btn,loc){
+  statusEl.textContent='Take your sign-in selfie…';
   const photo=await capturePhotoForClockIn();
   if(!photo){
-    statusEl.textContent='Clock-in cancelled — a photo is required (allow the camera if your phone asked).';
+    statusEl.textContent='Sign-in cancelled — a selfie is required every time (allow the camera if your phone asked).';
     return;
   }
-  statusEl.textContent='Checking your face…';
-  const {data:me}=await db.from('client_staff').select('face_descriptor').eq('id',_spStaffId).maybeSingle();
-  let faceMatchScore=null;
-  if(me&&me.face_descriptor){
-    const thisDescriptor=await getFaceDescriptorFromDataUrl(photo);
-    if(!thisDescriptor){
-      // The check itself failed (not a wrong face). Never trap a real person out of work because of a technical problem.
-      _faceTechFails++;
-      const why=_faceLastError==='models'?"The face-check couldn't start (usually weak internet).":"Couldn't clearly see your face.";
-      if(_faceTechFails>=2||_faceLastError==='models'){
-        window._pendingClockIn={today,client};
-        statusEl.innerHTML=`<span style="color:var(--danger);font-weight:600">${why}</span><br><span style="font-size:12px;color:var(--ink2)">You can clock in anyway — your manager will see it flagged for review.</span><br><button class="btn-save" style="margin-top:8px" onclick="clockInAnyway()">Clock in anyway — flag for review</button>`;
-        return;
-      }
-      statusEl.textContent=why+' Try once more: face the camera straight on, in good light, and hold still.';
-      return;
-    }
-    const dist=faceDescriptorDistance(thisDescriptor,me.face_descriptor);
-    faceMatchScore=dist;
-    if(dist==null||dist>FACE_MATCH_THRESHOLD){
-      statusEl.textContent="That doesn't match the face on file for this account — clock-in blocked. If this is really you, try again in better light, or ask your manager to reset your face on file.";
-      return;
-    }
-  }
-  await saveClockInRecord(today,client,faceMatchScore);
+  await saveClockInRecord(today,client,photo,loc);
 }
 
 // ══ STAFF LEAVE ══
@@ -6914,7 +7259,8 @@ async function submitLeaveRequest(){
   const end=document.getElementById('sp-leave-end').value;
   const fb=document.getElementById('sp-leave-feedback');
   if(!start||!end){fb.innerHTML='<div class="error-msg">Pick a start and end date.</div>';return;}
-  const {error}=await db.from('staff_leave_requests').insert({staff_id:_spStaffId,client_id:_spClientId,start_date:start,end_date:end,reason:document.getElementById('sp-leave-reason').value.trim(),status:'Pending'});
+  const {data:lvRow,error}=await db.from('staff_leave_requests').insert({staff_id:_spStaffId,client_id:_spClientId,start_date:start,end_date:end,reason:document.getElementById('sp-leave-reason').value.trim(),status:'Pending'}).select('id');
+  if(!error&&lvRow&&lvRow[0])tgNotify('leave',lvRow[0].id);
   if(error){fb.innerHTML=`<div class="error-msg">${error.message}</div>`;return;}
   fb.innerHTML='<div class="success-msg">✓ Leave request submitted.</div>';
   document.getElementById('sp-leave-start').value='';document.getElementById('sp-leave-end').value='';document.getElementById('sp-leave-reason').value='';
@@ -7001,13 +7347,14 @@ async function submitSwapRequest(){
   if(!targetId){fb.innerHTML='<div class="error-msg">Choose who you\'d like to swap with.</div>';return;}
   const {data:me}=await db.from('client_staff').select('name').eq('id',_spStaffId).single();
   const {data:target}=await db.from('client_staff').select('name').eq('id',targetId).single();
-  const {error}=await db.from('shift_swap_requests').insert({
+  const {data:swapRow,error}=await db.from('shift_swap_requests').insert({
     shift_id:shiftId,client_id:_spClientId,
     requesting_staff_id:_spStaffId,requesting_staff_name:me?me.name:'',
     target_staff_id:targetId,target_staff_name:target?target.name:'',
     reason:document.getElementById('swap-reason').value.trim()||null,status:'Pending'
-  });
+  }).select('id');
   if(error){fb.innerHTML=`<div class="error-msg">${error.message}</div>`;return;}
+  if(swapRow&&swapRow[0])tgNotify('swap',swapRow[0].id);
   fb.innerHTML='<div class="success-msg">✓ Request sent to HR.</div>';
   setTimeout(()=>{closeModal('modal-request-swap');loadSpSwapRequests();},1200);
 }
@@ -8316,7 +8663,7 @@ async function loadSdHRDetails(staffId){
   el.innerHTML='<p style="font-family:Arial;font-size:12px;color:var(--muted)">Loading…</p>';
   const {data:d}=await db.from('client_staff_hr_details').select('*').eq('staff_id',staffId).maybeSingle();
   const showSensitive=!!(currentUser&&currentUser.role!=='client'); // bank/guarantor: internal team only
-  const _faceBtn=showSensitive?`<button class="btn-sm" style="margin-left:8px;font-size:11px" onclick="resetStaffFace('${staffId}')">🙂 Reset face on file</button>`:'';
+  const _faceBtn='';
   if(!d){el.innerHTML='<p style="font-family:Arial;font-size:12px;color:var(--muted)">This team member hasn\'t filled in their details yet.</p>'+(showSensitive?`<button class="btn-sm" style="font-size:11px" onclick="requestStaffDetails('${staffId}')">📩 Ask to complete details</button>`:'')+_faceBtn;return;}
   const _keys=['dob','gender','phone','home_address','next_of_kin_name','emergency_contact_name','allergies','drug_allergies','medical_conditions','education_level','transport_mode','uniform_size'];
   const _pct=Math.round(_keys.filter(k=>d[k]!==null&&d[k]!==''&&d[k]!==undefined).length/_keys.length*100);
@@ -12410,7 +12757,7 @@ async function loadAttendance(clientId,targetId){
   const moreBtn=older>0?`<div style="margin-top:12px"><button class="btn-sm" onclick="attMore('${targetId}','${clientId}')">Show 7 more days</button> <span style="font-family:Arial;font-size:11.5px;color:var(--muted)">showing the last ${days} day${days===1?'':'s'}</span></div>`:'';
   if(!rows.length){el.innerHTML=summary.replace(/<span class="badge badge-gray">0 sign-ins<\/span>/,'')+`<p style="font-family:Arial;font-size:13px;color:var(--muted)">No sign-ins for ${days<=2?'today or yesterday':'the last '+days+' days'}.</p>`+moreBtn;return;}
   let lastDay='';
-  el.innerHTML=summary+`<div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Staff</th><th>In</th><th>Out</th><th>Hours</th><th>Status</th></tr></thead><tbody>`+
+  el.innerHTML=summary+`<div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Selfie</th><th>Staff</th><th>In</th><th>Out</th><th>Hours</th><th>Status</th></tr></thead><tbody>`+
     rows.map(r=>{
       const hrs=(r.clock_in&&r.clock_out)?((new Date(r.clock_out)-new Date(r.clock_in))/3600000).toFixed(1)+'h':'—';
       const flags=[];
@@ -12422,10 +12769,12 @@ async function loadAttendance(clientId,targetId){
         else flags.push('<span class="badge badge-red">⚠ Never clocked out</span>');
         if(!isClient)flags.push(`<button class="btn-sm" onclick="adminCloseAttendance('${r.id}','${clientId}','${targetId}')">Clock out</button>`);
       }
+      if(r.location_flag||r.clock_in_distance_m!=null)flags.push(_locBadge(r));
       if(!flags.length)flags.push('<span style="color:var(--success);font-size:12px">✓ On time</span>');
-      const head=r.work_date!==lastDay?`<tr><td colspan="5" style="background:var(--surface2);font-family:Arial;font-size:12px;font-weight:700;padding:8px 10px;color:var(--ink)">${dayLbl(r.work_date)}</td></tr>`:'';
+      const head=r.work_date!==lastDay?`<tr><td colspan="6" style="background:var(--surface2);font-family:Arial;font-size:12px;font-weight:700;padding:8px 10px;color:var(--ink)">${dayLbl(r.work_date)}</td></tr>`:'';
       lastDay=r.work_date;
       return head+`<tr style="${r.is_late?'background:#fdecea':''}">
+        <td>${_selfieCell(r)}</td>
         <td style="font-family:Arial;font-size:13px;font-weight:600">${_esc((r.client_staff&&r.client_staff.name)||'—')}</td>
         <td style="font-family:Arial;font-size:12.5px;${r.is_late?'color:#b00020;font-weight:700':''}">${t(r.clock_in)}</td>
         <td style="font-family:Arial;font-size:12.5px">${t(r.clock_out)}</td>
@@ -14677,7 +15026,33 @@ async function sotmOpen(clientId,targetId){
   el.innerHTML=`<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
     <select id="sotm-pick" style="padding:8px 10px;border:1px solid var(--border);border-radius:9px;font-size:13px">${(data||[]).map(s=>`<option value="${s.id}">${sotmEsc(s.name)}</option>`).join('')}</select>
     <input id="sotm-msg" type="text" placeholder="Short message (e.g. Always on time and kind to customers)" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;font-size:13px">
-    <button class="btn-add" onclick="sotmSave('${clientId}','${targetId}')">Save</button></div>`;
+    <button class="btn-add" onclick="sotmSave('${clientId}','${targetId}')">Save</button></div>
+    <div style="margin-top:12px"><button class="btn-sm" onclick="sotmSuggest('${clientId}','${targetId}')">🏅 Suggest from the last 30 days' records</button><div id="sotm-sugg-${targetId}" style="margin-top:8px"></div></div>`;
+}
+// Ranks staff on the last 30 days: reports sent vs days worked (50), punctuality (30), days worked (20)
+async function sotmSuggest(clientId,targetId){
+  const box=document.getElementById('sotm-sugg-'+targetId);if(!box)return;
+  box.innerHTML='<span style="font-size:12px;color:var(--muted)">Working it out…</span>';
+  const d=new Date();const to=d.toISOString().slice(0,10);d.setDate(d.getDate()-30);const from=d.toISOString().slice(0,10);
+  const [{data:staff},{data:att},{data:reps}]=await Promise.all([
+    db.from('client_staff').select('id,name').eq('client_id',clientId).neq('status','Terminated'),
+    db.from('staff_attendance').select('staff_id,work_date,is_late,is_early_leave,clock_out').eq('client_id',clientId).gte('work_date',from).lte('work_date',to),
+    db.from('staff_daily_reports').select('staff_id,report_date').eq('client_id',clientId).gte('report_date',from).lte('report_date',to)
+  ]);
+  const rows=(staff||[]).map(st=>{
+    const a=(att||[]).filter(x=>x.staff_id===st.id);
+    const days=new Set(a.map(x=>x.work_date)).size;
+    const late=a.filter(x=>x.is_late).length;
+    const repDays=new Set((reps||[]).filter(x=>x.staff_id===st.id).map(x=>x.report_date)).size;
+    return {st,days,late,repDays};
+  }).filter(r=>r.days>=3);
+  if(!rows.length){box.innerHTML='<span style="font-size:12.5px;color:var(--muted)">Not enough sign-in records in the last 30 days yet (need at least 3 days per person).</span>';return;}
+  const maxDays=Math.max(...rows.map(r=>r.days));
+  rows.forEach(r=>{r.score=Math.round(50*Math.min(1,r.repDays/r.days)+30*(1-r.late/r.days)+20*(r.days/maxDays));});
+  rows.sort((x,y)=>y.score-x.score);
+  box.innerHTML=`<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">Score = reports sent (50) + on-time sign-ins (30) + days worked (20). It is a guide — you decide.</div>`+rows.slice(0,5).map((r,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:9px;padding:8px 12px;margin-bottom:6px;font-family:Arial;font-size:13px;${i===0?'background:#fdf6dc;border-color:#c9a227':''}">
+    <div><strong>${i===0?'🥇 ':''}${sotmEsc(r.st.name)}</strong> <span style="color:var(--muted);font-size:12px">· ${r.repDays}/${r.days} reports · ${r.late} late · ${r.days} days</span></div>
+    <div style="display:flex;gap:8px;align-items:center"><strong>${r.score}</strong><button class="btn-sm" onclick="document.getElementById('sotm-pick').value='${r.st.id}'">Pick</button></div></div>`).join('');
 }
 async function sotmSave(clientId,targetId){
   const id=document.getElementById('sotm-pick').value;const st=(window._sotmStaff||[]).find(x=>String(x.id)===String(id));
@@ -14706,10 +15081,11 @@ let _notClientId=null;
 async function loadNotices(clientId,targetId,canPost){
   _notClientId=clientId;
   const spot=await sotmCard(clientId,targetId,canPost);
+  const inbox=canPost?(await rqInbox(clientId)+await tgSettingsHtml(clientId)):'';
   const {data}=await db.from('client_notices').select('*').eq('client_id',clientId).order('created_at',{ascending:false});
   const rows=data||[];const el=document.getElementById(targetId);if(!el)return;
-  if(!rows.length){el.innerHTML=spot+'<p style="font-family:Arial;font-size:13px;color:var(--muted)">No notices posted.</p>';return;}
-  el.innerHTML=spot+rows.map(n=>`<div style="border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:9px;padding:12px 16px;margin-bottom:10px;background:var(--gold-light)">
+  if(!rows.length){el.innerHTML=inbox+spot+'<p style="font-family:Arial;font-size:13px;color:var(--muted)">No notices posted.</p>';return;}
+  el.innerHTML=inbox+spot+rows.map(n=>`<div style="border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:9px;padding:12px 16px;margin-bottom:10px;background:var(--gold-light)">
     <div style="display:flex;justify-content:space-between;gap:8px">
       <div style="font-family:Arial;font-size:13px;font-weight:700;color:var(--ink)">📌 ${n.title}</div>
       <button class="btn-danger" onclick="deleteNotice('${n.id}','${targetId}','${clientId}')">Del</button>
@@ -14734,6 +15110,73 @@ async function addNotice(){
   document.getElementById('not-title'+p).value='';document.getElementById('not-message'+p).value='';
   if(document.getElementById('cv-notices-list'))loadNotices(_notClientId,'cv-notices-list',true);
   if(document.getElementById('portal-notices-list'))loadNotices(_notClientId,'portal-notices-list',true);
+}
+
+
+// ══ STAFF REQUESTS + TELEGRAM ══
+const RQ_KINDS={overtime:'Overtime',advance:'Salary advance',expense:'Expense',stock_repair:'Stock / equipment / repair',other:'Other'};
+async function tgNotify(kind,id){try{if(db.functions&&db.functions.invoke)await db.functions.invoke('telegram-notify',{body:{kind,id}});}catch(e){}}
+function rqKindChange(){}
+async function submitStaffRequest(){
+  if(spHoldBlock())return;
+  const fb=document.getElementById('sp-rq-feedback');
+  const kind=document.getElementById('sp-rq-kind').value,title=document.getElementById('sp-rq-title').value.trim();
+  if(!title){fb.innerHTML='<div class="error-msg">Say what you need.</div>';return;}
+  const me=await rlMe();
+  const amt=document.getElementById('sp-rq-amount').value;
+  const row={client_id:_spClientId,staff_id:_spStaffId,staff_name:me.name||'',kind,kind_label:RQ_KINDS[kind],title,details:document.getElementById('sp-rq-details').value.trim()||null,date_from:document.getElementById('sp-rq-date').value||null,amount:amt?Number(amt):null,status:'Submitted'};
+  const {data,error}=await db.from('staff_requests').insert(row).select('id');
+  if(error){fb.innerHTML='<div class="error-msg">Could not send: '+_esc(error.message)+'</div>';return;}
+  if(data&&data[0])tgNotify('request',data[0].id);
+  fb.innerHTML='<div class="success-msg">✓ Sent. HR has been alerted.</div>';
+  ['sp-rq-title','sp-rq-details','sp-rq-date','sp-rq-amount'].forEach(i=>{document.getElementById(i).value='';});
+  loadSpRequests();setTimeout(()=>{fb.innerHTML='';},3000);
+}
+async function loadSpRequests(){
+  const el=document.getElementById('sp-rq-list');if(!el)return;
+  const {data,error}=await db.from('staff_requests').select('*').eq('staff_id',_spStaffId).order('created_at',{ascending:false}).limit(20);
+  if(error){el.innerHTML='<p style="font-family:Arial;font-size:12px;color:var(--muted)">Requests are not set up yet.</p>';return;}
+  const col={Submitted:'badge-gold',Seen:'badge-gold',Approved:'badge-green',Declined:'badge-red'};
+  el.innerHTML=(data||[]).length?data.map(r=>`<div style="border:1px solid var(--border);border-radius:9px;padding:9px 12px;margin-bottom:6px;font-family:Arial;font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${_esc(r.title)}</strong><span class="badge ${col[r.status]||'badge-gray'}">${_esc(r.status)}</span></div><div style="font-size:11.5px;color:var(--muted)">${_esc(r.kind_label||r.kind)} · ${(r.created_at||'').slice(0,10)}</div>${r.status==='Declined'&&r.decision_reason?'<div style="margin-top:4px;color:#d93025">Reason: '+_esc(r.decision_reason)+'</div>':''}${r.decided_by?'<div style="font-size:11px;color:var(--muted);margin-top:3px">'+_esc(r.status)+' by '+_esc(r.decided_by)+'</div>':''}</div>`).join(''):'<p style="font-family:Arial;font-size:12px;color:var(--muted)">Nothing sent yet.</p>';
+}
+// Admin: requests inbox + Telegram setup (shown at the top of the Notice Board)
+async function rqInbox(clientId){
+  const {data,error}=await db.from('staff_requests').select('*').eq('client_id',clientId).order('created_at',{ascending:false}).limit(60);
+  if(error)return '<div style="font-family:Arial;font-size:12px;color:var(--muted);margin-bottom:12px">📨 Requests are not set up — run requests_telegram.sql in Supabase.</div>';
+  const rows=data||[];const open=rows.filter(r=>r.status==='Submitted'||r.status==='Seen'),done=rows.filter(r=>!(r.status==='Submitted'||r.status==='Seen')).slice(0,10);
+  const item=(r,act)=>`<div style="border:1.5px solid ${act?'var(--gold)':'var(--border)'};border-radius:9px;padding:10px 14px;margin-bottom:8px;font-family:Arial;font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><strong>${_esc(r.staff_name)}</strong> · ${_esc(r.kind_label||r.kind)}<br><strong>${_esc(r.title)}</strong>${r.details?'<br><span style="color:var(--ink2)">'+_esc(r.details)+'</span>':''}${r.date_from?'<br>Date: '+_esc(r.date_from):''}${r.amount?'<br>Amount: ₦'+Number(r.amount).toLocaleString():''}<div style="font-size:11px;color:var(--muted)">${(r.created_at||'').slice(0,16).replace('T',' ')}</div></div>
+    ${act?`<div style="display:flex;gap:6px;align-items:flex-start"><button class="btn-sm" data-id="${r.id}" data-c="${clientId}" onclick="rqDecide(this.dataset.id,true,this.dataset.c)">✓ Approve</button><button class="btn-danger" style="padding:4px 10px;font-size:11px" data-id="${r.id}" data-c="${clientId}" onclick="rqDecide(this.dataset.id,false,this.dataset.c)">Decline</button></div>`:`<span class="badge ${r.status==='Approved'?'badge-green':'badge-red'}">${_esc(r.status)}</span>`}</div>${!act&&r.decision_reason?'<div style="color:#d93025;font-size:12px">Reason: '+_esc(r.decision_reason)+'</div>':''}${!act&&r.decided_by?'<div style="font-size:11px;color:var(--muted)">by '+_esc(r.decided_by)+(r.decided_via?' via '+_esc(r.decided_via):'')+'</div>':''}</div>`;
+  return `<div style="margin-bottom:16px"><div style="font-family:Arial;font-size:12px;text-transform:uppercase;font-weight:700;color:var(--ink2);margin-bottom:8px">📨 Staff requests ${open.length?'<span class="badge badge-red">'+open.length+' waiting</span>':''}</div>${open.length?open.map(r=>item(r,true)).join(''):'<p style="font-family:Arial;font-size:12.5px;color:var(--muted)">Nothing waiting.</p>'}${done.length?'<details><summary style="font-family:Arial;font-size:12px;cursor:pointer;color:var(--muted)">Recently answered</summary><div style="margin-top:8px">'+done.map(r=>item(r,false)).join('')+'</div></details>':''}</div>`;
+}
+async function rqDecide(id,approve,clientId){
+  let reason=null;
+  if(!approve){reason=prompt('Reason for declining (the staff member will see this):');if(!reason||!reason.trim())return;reason=reason.trim();}
+  const by=(currentUser&&(currentUser.name||currentUser.username))||'HR';
+  const {error}=await db.from('staff_requests').update({status:approve?'Approved':'Declined',decision_reason:reason,decided_by:by,decided_at:new Date().toISOString(),decided_via:'Portal'}).eq('id',id);
+  if(error){alert('Could not save: '+error.message);return;}
+  await logActivity((approve?'Approved':'Declined')+' staff request','',clientId);
+  ['cv-notices-list','portal-notices-list'].forEach(t=>{if(document.getElementById(t))loadNotices(clientId,t,true);});
+}
+async function tgSettingsHtml(clientId){
+  if(!currentUser||currentUser.role==='client')return '';
+  const {data,error}=await db.from('telegram_recipients').select('*').or('client_id.eq.'+clientId+',client_id.is.null').order('name');
+  if(error)return '';
+  return `<details style="margin-bottom:16px"><summary style="font-family:Arial;font-size:12.5px;cursor:pointer;font-weight:700;color:var(--ink2)">✈️ Telegram alerts (${(data||[]).length} people)</summary>
+   <div style="margin-top:8px;font-family:Arial;font-size:12.5px">${(data||[]).map(x=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:5px 0"><span>${_esc(x.name)} · ${_esc(x.chat_id)} ${x.client_id?'':'(all clients)'} ${x.can_decide?'· can approve':'· alerts only'} · ${x.kinds&&x.kinds.length?(x.kinds.length===1?x.kinds[0].replace('_',' ')+' only':'not stock'):'everything'}</span><button class="btn-danger" style="padding:2px 8px;font-size:11px" data-id="${x.id}" data-c="${clientId}" onclick="tgDel(this.dataset.id,this.dataset.c)">Remove</button></div>`).join('')||'<span style="color:var(--muted)">Nobody added yet.</span>'}
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><input id="tg-name" placeholder="Name" style="flex:1;min-width:90px;padding:7px;border:1px solid var(--border);border-radius:8px"><input id="tg-chat" placeholder="Chat ID" style="flex:1;min-width:90px;padding:7px;border:1px solid var(--border);border-radius:8px"><select id="tg-dec" style="padding:7px;border:1px solid var(--border);border-radius:8px"><option value="1">Can approve</option><option value="0">Alerts only</option></select><select id="tg-kinds" style="padding:7px;border:1px solid var(--border);border-radius:8px"><option value="">Gets everything</option><option value="stock_repair">Stock / repair only</option><option value="overtime,advance,expense,other,swap,leave,incident">Everything except stock</option></select><select id="tg-scope" style="padding:7px;border:1px solid var(--border);border-radius:8px"><option value="this">This client</option><option value="all">All clients</option></select><button class="btn-sm" data-c="${clientId}" onclick="tgAdd(this.dataset.c)">Add</button></div>
+   <div style="font-size:11px;color:var(--muted);margin-top:6px">To get a Chat ID: the person opens the portal's Telegram bot and sends /start. The bot replies with their number.</div></div></details>`;
+}
+async function tgAdd(clientId){
+  const name=document.getElementById('tg-name').value.trim(),chat=document.getElementById('tg-chat').value.trim();
+  if(!name||!chat){alert('Enter a name and a Chat ID.');return;}
+  const {error}=await db.from('telegram_recipients').insert({client_id:document.getElementById('tg-scope').value==='all'?null:clientId,name,chat_id:chat,can_decide:document.getElementById('tg-dec').value==='1',kinds:document.getElementById('tg-kinds').value?document.getElementById('tg-kinds').value.split(','):null});
+  if(error){alert(error.message);return;}
+  ['cv-notices-list','portal-notices-list'].forEach(t=>{if(document.getElementById(t))loadNotices(clientId,t,true);});
+}
+async function tgDel(id,clientId){
+  if(!confirm('Remove this person from Telegram alerts?'))return;
+  await db.from('telegram_recipients').delete().eq('id',id);
+  ['cv-notices-list','portal-notices-list'].forEach(t=>{if(document.getElementById(t))loadNotices(clientId,t,true);});
 }
 
 // ══ LEADERBOARD (shared) ══
@@ -16481,6 +16924,19 @@ function gateAddClient(){
 }
 
 // ══ DAILY HR REPORT (cross-client daily attendance digest) ══
+function _selfieCell(r){
+  if(!r.clock_in_photo)return '<span style="color:var(--muted);font-size:11px">No selfie</span>';
+  const nm=((r.client_staff&&r.client_staff.name)||'').replace(/'/g,"\\'");
+  return `<img src="${r.clock_in_photo}" onclick="viewClockInPhoto(this.src,'${nm}')" style="width:44px;height:44px;border-radius:50%;object-fit:cover;cursor:pointer;border:1.5px solid var(--gold)" title="Tap to enlarge">`;
+}
+function _locBadge(r){
+  if(r.location_flag==='no_location')return '<span class="badge badge-red" title="Phone gave no location">📍 No location</span>';
+  if(r.clock_in_distance_m==null)return '';
+  const d=r.clock_in_distance_m,a=r.clock_in_accuracy_m;
+  const tip=`Phone said ${d}m from the work pin${a!=null?' (GPS ±'+a+'m)':''}`;
+  if(r.location_flag==='no_location')return '<span class="badge badge-red" title="Phone gave no location">📍 No location</span>';
+  return r.location_flag==='outside'?`<span class="badge badge-red" title="${tip}">📍 Outside ${d}m</span>`:`<span class="badge badge-gray" title="${tip}" style="font-size:10px">📍 ${d}m</span>`;
+}
 function viewClockInPhoto(dataUrl,name){
   const win=document.createElement('div');
   win.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer';
@@ -16511,7 +16967,6 @@ async function loadDailyHRReport(){
     document.getElementById('dhr-list').innerHTML='';
     document.getElementById('dhr-training-gap-list').innerHTML='';
     document.getElementById('dhr-daily-reports-list').innerHTML='';{const x=document.getElementById('dhr-stock-list');if(x)x.innerHTML='';}
-    document.getElementById('dhr-face-requests-list').innerHTML='';
     document.getElementById('dhr-incidents-list').innerHTML='';
     return;
   }
@@ -16551,12 +17006,10 @@ async function loadDailyHRReport(){
     <div style="color:var(--muted)"><strong>${dayOff.length}</strong> not scheduled (day off)</div>${onLeaveList.length?`<div style="color:var(--muted)"><strong>${onLeaveList.length}</strong> on leave</div>`:''}
   </div>`;
   const list=document.getElementById('dhr-list');
-  list.innerHTML=(rows.length?`<table class="data-table"><thead><tr><th>Face Check</th><th>Staff</th><th>Client</th><th>Clock In</th><th>Clock Out</th><th>Flags</th></tr></thead><tbody>`+
+  list.innerHTML=(rows.length?`<table class="data-table"><thead><tr><th>Selfie</th><th>Staff</th><th>Client</th><th>Clock In</th><th>Clock Out</th><th>Flags</th></tr></thead><tbody>`+
     rows.map(r=>{
-      const flags=[r.is_late?`<span class="badge badge-red">Late ${r.late_minutes}m</span>`:'',r.is_early_leave?`<span class="badge badge-gold">Left early ${r.early_minutes}m</span>`:'',!r.clock_out?'<span class="badge badge-gray">Still on</span>':''].filter(Boolean).join(' ');
-      const photoCell=r.clock_in_photo
-        ?`<img src="${r.clock_in_photo}" onclick="viewClockInPhoto('${r.clock_in_photo.replace(/'/g,"\\'")}','${((r.client_staff&&r.client_staff.name)||'').replace(/'/g,"\\'")}')" style="width:36px;height:36px;border-radius:50%;object-fit:cover;cursor:pointer;border:1.5px solid var(--gold)" title="Older record — photo on file">`
-        :(r.face_match_score!=null?(r.face_match_score>FACE_MATCH_THRESHOLD?'<span class="badge badge-red" style="font-size:10px" title="The face check could not read this person; they clocked in anyway after 2 tries">⚠ Face not read — review</span>':'<span class="badge badge-green" style="font-size:10px">✓ Face verified</span>'):'<span style="color:var(--muted);font-size:11px">No face on file</span>');
+      const flags=[r.is_late?`<span class="badge badge-red">Late ${r.late_minutes}m</span>`:'',r.is_early_leave?`<span class="badge badge-gold">Left early ${r.early_minutes}m</span>`:'',!r.clock_out?'<span class="badge badge-gray">Still on</span>':'',_locBadge(r)].filter(Boolean).join(' ');
+      const photoCell=_selfieCell(r);
       return `<tr><td>${photoCell}</td><td style="font-size:13px">${(r.client_staff&&r.client_staff.name)||'—'}</td><td style="font-size:13px">${(r.clients&&r.clients.business_name)||'—'}</td><td style="font-family:'IBM Plex Mono',monospace;font-size:12px">${r.clock_in?new Date(r.clock_in).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—'}</td><td style="font-family:'IBM Plex Mono',monospace;font-size:12px">${r.clock_out?new Date(r.clock_out).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—'}</td><td>${flags||'—'}</td></tr>`;
     }).join('')+`</tbody></table>`:'<p style="font-family:Arial;font-size:13px;color:var(--muted)">No clock-ins recorded for this date.</p>')
   +(absentees.length?`<div style="margin-top:18px"><div style="font-family:Arial;font-size:13px;font-weight:600;color:var(--danger);margin-bottom:8px">⚠ Scheduled to work but didn't clock in</div>`+
@@ -16568,7 +17021,6 @@ async function loadDailyHRReport(){
   loadDailyReportsList(scopedClientIds,date);
   try{rptCheck(scopedClientIds,date);}catch(e){console.error(e);}
   loadDailyStockList(scopedClientIds,date);
-  loadFaceChangeRequests(scopedClientIds);
   loadDailyIncidentsList(scopedClientIds);
 }
 async function loadFaceChangeRequests(scopedClientIds){
@@ -17875,7 +18327,19 @@ document.getElementById('rf-client').addEventListener('change',()=>renderTypeFie
         <div class="form-field"><label>Next Review Date</label><input type="date" id="pol-review"></div>
         <div class="form-field"><label>Reading Month (for staff)</label><input type="month" id="pol-month"></div>
         <div class="form-field"><label>Share with staff?</label><select id="pol-share"><option value="false">No — private to owner &amp; client</option><option value="true">Yes — show on staff reading list</option></select></div>
+        <div class="form-field"><label>Approval</label><select id="pol-approval"><option>Approved</option><option>Awaiting approval</option><option>Draft</option></select></div>
+        <div class="form-field"><label>Due date (blank = end of reading month)</label><input type="date" id="pol-due"></div>
+        <div class="form-field"><label>Pass mark</label><select id="pol-pass"><option value="0.8">80%</option><option value="1">All answers correct</option><option value="0.6">60%</option></select></div>
+        <div class="form-field" style="grid-column:1/-1;font-size:11.5px;color:var(--muted)" id="pol-content-note"></div>
         <div class="form-field" style="grid-column:1/-1"><label>Content</label><textarea id="pol-body" rows="10" placeholder="Write the policy or the step-by-step procedure here…"></textarea></div>
+        <div class="form-field" style="grid-column:1/-1"><label>Questions for staff (asked after they read — optional)</label><textarea id="pol-questions" rows="7" placeholder="Q: How long before your shift must you arrive?
+A) 1 minute
+*B) 10 minutes
+C) After the customers
+
+Q: Next question…
+A) …
+*B) …" style="font-size:12.5px"></textarea><div style="font-size:11px;color:var(--muted);margin-top:3px">One question per block, blank line between. Put * before the correct answer. 2–4 answers each.</div></div>
         <div class="form-field" style="grid-column:1/-1"><label>Link to full document (optional)</label><input type="text" id="pol-link" placeholder="https://… (Drive, PDF, etc.)"></div>
       </div>
       <div style="font-family:Arial;font-size:11px;color:var(--muted);margin-top:6px">Only the owner and this client can see these. Staff only see ones marked "Yes — show on staff reading list". Leave the month empty for a policy that always applies.</div>
@@ -18014,6 +18478,6 @@ document.getElementById('rf-client').addEventListener('change',()=>renderTypeFie
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 6 Dec · 07:30 (stock v2)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 25 Dec · 16:00 (policies: read, quiz, sign)</div>
 </body>
 </html>
