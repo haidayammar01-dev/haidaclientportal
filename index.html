@@ -577,6 +577,21 @@ body,.main-area,.content-area{background:#d8a8a6 !important}
 @media (min-width:900px){.wgrid{grid-template-columns:1fr 1fr}}
 #sp-myday{background:transparent !important;padding:0 !important;box-shadow:none !important}
 #sp-myday .sp-hello{display:none}
+.ig-strip{margin:2px 0 18px}
+.ig-strip .igrid{margin-bottom:0}
+.ig-hb{margin:9px 0}.ig-hb .r{display:flex;justify-content:space-between;font-size:12px}.ig-hb .t{height:8px;border-radius:6px;background:rgba(255,255,255,.16);margin-top:3px;overflow:hidden}.ig-hb .t i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f6a8c4,#e8266a)}
+
+/* ── infographic dashboard cards (dark gradient, like the samples) ── */
+.igrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px}
+.igd{background:linear-gradient(150deg,#3a1124 0%,#6e1d47 70%,#8c2a5a 100%);color:#fff;border-radius:22px;padding:15px 17px;box-shadow:0 8px 24px rgba(74,22,38,.25);position:relative;overflow:hidden}
+.igd.light{background:#fff;color:#4a1626;box-shadow:0 4px 16px rgba(74,22,38,.08)}
+.igd .ig-h{font-size:11.5px;letter-spacing:.04em;opacity:.8;display:flex;justify-content:space-between;align-items:center}
+.igd .ig-big{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:700;line-height:1;margin:6px 0 2px}
+.igd .ig-sub{font-size:11.5px;opacity:.75}
+.igd svg{display:block;width:100%;height:auto}
+.igd.wide{grid-column:1/-1}
+.ig-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;margin-top:8px}
+.ig-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 
 /* ── every page: copy the sample ── */
 .page-title{font-style:normal !important;font-size:2.3rem !important;font-weight:600 !important}
@@ -5125,7 +5140,8 @@ async function loadSpReadingList(){
   const groups={};all.forEach(x=>{const k=x.r.category||'Other';(groups[k]=groups[k]||[]).push(x);});
   const complete=monthSet.length>0&&doneN===monthSet.length;
   const pct=monthSet.length?Math.round(100*doneN/monthSet.length):100;
-  el.innerHTML=`<div style="border-radius:12px;padding:14px 16px;background:${complete?'#e6f4ea':'var(--gold-light)'};border:1.5px solid ${complete?'#1e8e3e':'var(--gold)'};font-family:Arial">
+  const shelfHtml=igShelf(all.map(x=>({id:x.r.id,title:x.r.title,st:x.st})));
+  el.innerHTML=shelfHtml+`<div style="border-radius:12px;padding:14px 16px;background:${complete?'#e6f4ea':'var(--gold-light)'};border:1.5px solid ${complete?'#1e8e3e':'var(--gold)'};font-family:Arial">
       <div style="font-size:15px;font-weight:700;color:var(--ink)">${complete?'✅':'📚'} ${_polMonthLabel(cur).split(' ')[0]} reading ${complete?'— all done':''}</div>
       <div style="font-size:12.5px;color:var(--ink2);margin-top:3px">${monthSet.length?doneN+' of '+monthSet.length+' completed':'Nothing due this month.'}</div>
       <div style="height:7px;border-radius:5px;background:#fff;margin-top:8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${complete?'#1e8e3e':'var(--gold)'}"></div></div>
@@ -5138,6 +5154,7 @@ async function loadSpReadingList(){
       <input type="text" id="rl-search" placeholder="Search…" oninput="rlFilter()" style="width:100%;margin:10px 0;padding:9px 11px;border:1px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box">
       ${Object.keys(groups).sort().map(k=>`<div class="rl-grp"><div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin:12px 0 6px;font-weight:700">${_esc(k)}</div>${groups[k].map(x=>card(x,'cur')).join('')}</div>`).join('')}</details>`;
   const urgent=overdue.length,dueSoon=required.length;
+  try{spInfographics();}catch(e){}
   rlBanner(dueSoon?{done:doneN,total:monthSet.length||required.length,month:_polMonthLabel(cur).split(' ')[0],overdue:urgent,first:(overdue[0]||thisMonth[0]||always[0]||{}).r}:null);
 }
 function rlFilter(){
@@ -9624,6 +9641,7 @@ async function viewClient(clientId){
 
   // Switch to a full client view — hide all other pages, show client-view page
   showPage('page-client-view');
+  try{let h=document.getElementById('ig-cv');if(!h){h=document.createElement('div');h.id='ig-cv';h.className='ig-strip';const nv=document.getElementById('cv-nav');nv.parentNode.insertBefore(h,nv);}h.innerHTML='';adminInfographics([],'ig-cv',clientId);}catch(e){}
   const credTabBtn=document.getElementById('cvtab-cv-credentials');
   if(credTabBtn)credTabBtn.style.display=(currentUser&&currentUser.isOwner)?'':'none';
   const polTabBtn=document.getElementById('cvtab-cv-policies');
@@ -9733,6 +9751,14 @@ async function loadClientViewTab(tab,clientId,keep){
     await loadLeaderboard(cid,'cv-leaderboard-list');
   } else if(tab==='cv-attendance'){
     await loadAttendance(cid,'cv-attendance-list');
+    try{
+      const days=[];for(let i=13;i>=0;i--)days.push(localDateStr(new Date(Date.now()-i*86400000)));
+      const [sf,at]=await Promise.all([db.from('client_staff').select('id,name').eq('client_id',cid).eq('status','Active').order('name'),db.from('staff_attendance').select('staff_id,work_date').eq('client_id',cid).gte('work_date',days[0])]);
+      const marks={};(at.data||[]).forEach(r=>{(marks[r.staff_id]=marks[r.staff_id]||{})[String(r.work_date).slice(0,10)]=true;});
+      const rows=(sf.data||[]).map(x=>({name:x.name,marks:marks[x.id]||{}}));
+      const host=document.getElementById('cv-attendance-list');
+      if(host&&rows.length)host.insertAdjacentHTML('afterbegin',`<div class="wcard"><div class="w-h"><span>Last 14 days</span><span style="font-size:12px;font-family:Arial;color:var(--muted)">filled = signed in</span></div>${igWeekGrid(rows,days)}</div>`);
+    }catch(e){}
     await loadGeofenceStatus(cid,'cv');
   } else if(tab==='cv-leave'){
     await loadLeaveRequests(cid,'cv-leave-list',true);
@@ -10392,7 +10418,7 @@ async function loadDashboardCore(){
     </div>`;
 
   el.innerHTML=`
-    <div style="margin-bottom:24px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+    <div style="display:none;margin-bottom:24px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
       <div>
         <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:2px">${greeting}</div>
         <div style="font-size:26px;font-family:'Cormorant Garamond',serif;font-weight:600;color:var(--ink)">${totalUrgent2>0?`${totalUrgent2} thing${totalUrgent2===1?'':'s'} need${totalUrgent2===1?'s':''} your attention`:'You\'re all caught up'}</div>
@@ -15323,6 +15349,38 @@ function navOpenClient(b){
 
 
 // ══ STAFF "MY DAY": what to do and follow up on, as soon as the portal opens ══
+
+// ══ STAFF infographic strips (Stock, Schedule, Learn, Reports, Me) ══
+async function spInfographics(){
+  const sid=window._spStaffId||(typeof _spStaffId!=='undefined'?_spStaffId:null),cid=typeof _spClientId!=='undefined'?_spClientId:null;if(!sid)return;
+  const box=document.getElementById('sp-container');if(!box)return;
+  const ensure=g=>{let e=document.getElementById('sp-ig-'+g);if(!e){e=document.createElement('div');e.id='sp-ig-'+g;e.className='ig-strip';e.dataset.spg=g;e.style.order=-8;box.appendChild(e);}return e;};
+  const q=igQ,days=[];for(let i=13;i>=0;i--)days.push(localDateStr(new Date(Date.now()-i*86400000)));
+  const [inv,asg,rep,att]=await Promise.all([
+    q(db.from('client_inventory').select('item_name,quantity,reorder_level,is_active').eq('client_id',cid).limit(2000)),
+    q(db.from('shift_assignments').select('shifts(shift_name,shift_date,start_time,end_time)').eq('staff_id',sid)),
+    q(db.from('staff_daily_reports').select('report_date').eq('staff_id',sid).gte('report_date',days[0])),
+    q(db.from('staff_attendance').select('work_date,clock_in,clock_out').eq('staff_id',sid).gte('work_date',days[0]))
+  ]);
+  const dk=x=>String(x).slice(0,10);
+  // stock
+  {const items=(inv.data||[]).filter(x=>x.is_active!==false),low=items.filter(x=>(x.quantity||0)<=(x.reorder_level||0));
+   ensure('stock').innerHTML=`<div class="igrid">${igFill('Stock health',items.length?100*(items.length-low.length)/items.length:0,items.length?(items.length-low.length)+' of '+items.length+' items OK':'No stock items yet')}${igTile('Running low',low.length,low.length?'tap Stock below to update':'nothing running low')}${igHBars('Lowest items',low.slice(0,5).map(x=>[x.item_name,x.quantity||0]),v=>v,'quantity left')}</div>`;}
+  // schedule
+  {const today=localDateStr(),nx=[];for(let i=0;i<7;i++)nx.push(localDateStr(new Date(Date.now()+i*86400000)));
+   const hrs=nx.map(()=>0),names=[];(asg.data||[]).forEach(a=>{const sh=a.shifts;if(!sh)return;const i=nx.indexOf(dk(sh.shift_date));if(i<0)return;const t=x=>{const m=/(\d+):(\d+)/.exec(x||'');return m?(+m[1])+(+m[2])/60:0;};let h=t(sh.end_time)-t(sh.start_time);if(h<0)h+=24;hrs[i]+=h;names.push(sh.shift_name);});
+   const lab=nx.map(d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'}).slice(0,2));const tot=Math.round(hrs.reduce((a,b)=>a+b,0)*10)/10;
+   ensure('schedule').innerHTML=`<div class="igrid">${igTile('Shifts this week',names.length,tot+' hours on the rota')}${igBarChart('Hours on the rota',hrs.map(h=>Math.round(h*10)/10),lab,v=>v+'h',false,tot+'h','next 7 days')}</div>`;}
+  // reports
+  {const rd=new Set((rep.data||[]).map(r=>dk(r.report_date))),ad=new Set((att.data||[]).map(r=>dk(r.work_date)));
+   let streak=0;for(let i=days.length-1;i>=0;i--){if(ad.has(days[i])&&!rd.has(days[i])){ if(i===days.length-1)continue; break;} if(rd.has(days[i]))streak++;else if(ad.has(days[i]))break;}
+   ensure('reports').innerHTML=`<div class="igrid">${igTile('Reports, last 14 days',rd.size,'daily reports sent')}${igGauge('Report rate',ad.size?100*[...ad].filter(d=>rd.has(d)).length/ad.size:100,'reports per day worked','14 days')}${igDotGrid('My daily reports',[{name:'Me'}],days,(r,d)=>ad.has(d)?(rd.has(d)?'ok':'miss'):'none','last 14 days')}</div>`;}
+  // me
+  {const ad=[...new Set((att.data||[]).map(r=>dk(r.work_date)))];let h=0;(att.data||[]).forEach(r=>{if(r.clock_in&&r.clock_out)h+=Math.max(0,(new Date(r.clock_out)-new Date(r.clock_in))/36e5);});
+   ensure('me').innerHTML=`<div class="igrid">${igTile('Days worked, last 14',ad.length,'signed in')}${igTile('Hours, last 14 days',Math.round(h*10)/10+'h','from your sign-ins')}</div>`;}
+  // learn
+  try{const r=window._rl;if(r&&r.rows){const done=r.rows.filter(x=>rlSigFor(x,r.sigs)).length;ensure('learn').innerHTML=`<div class="igrid">${igGauge('Policies signed',r.rows.length?100*done/r.rows.length:0,done+' of '+r.rows.length+' signed')}${igTile('Still to read',r.rows.length-done,r.rows.length-done?'open the shelf below':'all done')}</div>`;}}catch(e){}
+}
 async function spMyDay(){
   const el=document.getElementById('sp-myday');if(!el||!_spStaffId)return;
   const today=localDateStr(),sid=_spStaffId;
@@ -15360,6 +15418,10 @@ async function spMyDay(){
   (lv.data||[]).forEach(r=>{if(r.status==='Pending')info.push(['⏳','Leave '+r.start_date+' → '+r.end_date+' is waiting for an answer','schedule']);});
   (sw.data||[]).forEach(r=>{if(r.status==='Pending')info.push(['⏳','Shift swap is waiting for HR','schedule']);});
   const row=(x,c)=>`<div data-g="${x[2]}" onclick="spShowGroup(this.dataset.g)" style="display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-top:1px solid #f0e8d4;cursor:pointer;font-family:Arial;font-size:13.5px;color:${c}"><span style="width:22px;text-align:center">${x[0]}</span><span style="flex:1">${_esc(x[1])}</span><span style="color:var(--muted)">›</span></div>`;
+  const yrRes=await q(db.from('staff_attendance').select('work_date').eq('staff_id',sid).gte('work_date',new Date().getFullYear()+'-01-01'));
+  const wkRes=await q(db.from('staff_attendance').select('work_date,clock_in,clock_out').eq('staff_id',sid).gte('work_date',localDateStr(new Date(Date.now()-6*86400000))));
+  const wkVals=[],wkLab=[];for(let i=6;i>=0;i--){const d=localDateStr(new Date(Date.now()-i*86400000));wkLab.push(d.slice(8));let h=0;(wkRes.data||[]).forEach(r=>{if(String(r.work_date).slice(0,10)===d&&r.clock_in&&r.clock_out)h+=Math.max(0,(new Date(r.clock_out)-new Date(r.clock_in))/36e5);});wkVals.push(Math.round(h*10)/10);}
+  const yrMap={};(yrRes.data||[]).forEach(r=>{yrMap[String(r.work_date).slice(0,10)]=1;});
   const hr2=new Date().getHours();const hello2=hr2<12?'Good morning':hr2<17?'Good afternoon':'Good evening';
   const dtxt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const card=(title,rows)=>rows.length?`<div class="wcard"><div class="w-h"><span>${title}</span></div>${rows}</div>`:'';
@@ -15367,7 +15429,11 @@ async function spMyDay(){
     (todo.length?oneThing(_esc(todo[0][1]),'Do it now',"spShowGroup('"+todo[0][2]+"')"):oneThing('Nothing waiting — well done.','',''))+
     card('To do now',todo.map(x=>row(x,'var(--ink)')).join(''))+
     card('Follow up',info.map(x=>row(x,'var(--ink2)')).join(''))+
-    card('Done today',done.map(x=>row(x,'#1e8e3e')).join(''));
+    card('Done today',done.map(x=>row(x,'#1e8e3e')).join(''))+
+    `<div class="wcard"><div class="w-h"><span>My day so far</span></div>${igRing(todo.length+done.length?100*done.length/(todo.length+done.length):100,done.length+' of '+(todo.length+done.length)+' done',todo.length?todo.length+' still to do':'All clear')}</div>`+
+    (wkVals.some(v=>v>0)?`<div class="igrid" style="margin-bottom:12px">${igBarChart('My hours this week',wkVals,wkLab,v=>v+'h',false,(Math.round(wkVals.reduce((a,b)=>a+b,0)*10)/10)+'h','total, last 7 days')}</div>`:'')+
+    `<div class="wcard"><div class="w-h"><span>My year</span><span style="font-size:12px;font-family:Arial;color:var(--muted)">${Object.keys(yrMap).length} days signed in</span></div>${igHeat(yrMap,new Date().getFullYear())}</div>`;
+  try{spInfographics();}catch(e){}
 }
 
 
@@ -15409,6 +15475,214 @@ async function loadDashboard(){
   try{await morningBrief();}catch(e){}
 }
 
+// ══ INFOGRAPHICS (copied from the sample look): ring, bars, year heatmap, week grid, bookshelf ══
+
+// ══ INFOGRAPHIC CHARTS (dark gradient cards: tiles, bars, smooth lines, gauge, donut, fill, dot grid) ══
+function _igPath(pts){
+  if(pts.length<2)return '';let d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+  for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;}
+  return d;
+}
+function igTile(label,val,sub,spark){
+  let sv='';
+  if(spark&&spark.length>1){const W=200,H=34,mx=Math.max(...spark,1),pts=spark.map((v,i)=>[i*W/(spark.length-1),H-3-(v/mx)*(H-8)]);
+    sv=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="margin-top:8px"><path d="${_igPath(pts)}" fill="none" stroke="#f6a8c4" stroke-width="2.2" stroke-linecap="round"/></svg>`;}
+  return `<div class="igd"><div class="ig-h"><span>${label}</span></div><div class="ig-big">${val}</div><div class="ig-sub">${sub||''}</div>${sv}</div>`;
+}
+function igBarChart(title,vals,labels,fmt,light,big,bigSub){
+  const W=300,H=110,n=vals.length,mx=Math.max(...vals,1),bw=Math.max(8,Math.floor((W-n*6)/n));fmt=fmt||(v=>v);
+  const bars=vals.map((v,i)=>{const h=Math.max(3,(v/mx)*(H-14)),x=i*(bw+6)+3,last=i===n-1;
+    return `<rect x="${x}" y="${H-h}" width="${bw}" height="${h}" rx="${Math.min(8,bw/2)}" fill="${last?'#e8266a':(light?'#e7b9c3':'#f6a8c4')}" opacity="${last?1:.85}"/>`;}).join('');
+  const lab=labels.map((l,i)=>`<text x="${i*(bw+6)+3+bw/2}" y="${H+12}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".65">${l}</text>`).join('');
+  return `<div class="igd${light?' light':''}"><div class="ig-h"><span>${title}</span></div><div class="ig-big">${big!=null?big:fmt(vals[n-1]||0)}</div><div class="ig-sub">${bigSub||'latest'}</div><svg viewBox="0 0 ${W} ${H+16}" style="margin-top:8px">${bars}${lab}</svg></div>`;
+}
+function igArea(title,series,labels,sub){
+  const W=640,H=120,mx=Math.max(1,...series.flatMap(x=>x.vals));
+  const pt=(v,i,n)=>[10+i*(W-20)/(n-1||1),H-10-(v/mx)*(H-24)];
+  const paths=series.map((x,k)=>{const pts=x.vals.map((v,i)=>pt(v,i,x.vals.length)),d=_igPath(pts);
+    return (k===0?`<path d="${d} L${pts[pts.length-1][0]} ${H} L${pts[0][0]} ${H}Z" fill="url(#ga${title.length})" opacity=".5"/>`:'')+`<path d="${d}" fill="none" stroke="${x.color}" stroke-width="2.4" stroke-linecap="round"/>`;}).join('');
+  const lab=[0,Math.floor(labels.length/2),labels.length-1].map(i=>`<text x="${10+i*(W-20)/(labels.length-1||1)}" y="${H+12}" text-anchor="middle" font-size="9" fill="#fff" opacity=".6">${labels[i]}</text>`).join('');
+  return `<div class="igd wide"><div class="ig-h"><span>${title}</span><span>${sub||''}</span></div><svg viewBox="0 0 ${W} ${H+16}" style="margin-top:8px;max-height:190px"><defs><linearGradient id="ga${title.length}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${series[0].color}"/><stop offset="1" stop-color="${series[0].color}" stop-opacity="0"/></linearGradient></defs>${paths}${lab}</svg><div class="ig-leg">${series.map(x=>`<span><i style="background:${x.color}"></i>${x.name}</span>`).join('')}</div></div>`;
+}
+function igGauge(title,pct,sub,note){
+  pct=Math.max(0,Math.min(100,Math.round(pct||0)));
+  return `<div class="igd"><div class="ig-h"><span>${title}</span><span>${note||''}</span></div><svg viewBox="0 0 160 96" style="margin-top:6px"><path d="M20 84 A60 60 0 0 1 140 84" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="11" stroke-linecap="round"/><path d="M20 84 A60 60 0 0 1 140 84" fill="none" stroke="#f6a8c4" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100"/><text x="80" y="76" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="30" font-weight="700" fill="#fff">${pct}%</text></svg><div class="ig-sub" style="text-align:center">${sub||''}</div></div>`;
+}
+function igDonut(title,segs,centerTxt,light){
+  const tot=segs.reduce((a,x)=>a+x.v,0),cols=['#f08aa8','#b9697a','#651c34','#e0b25c','#7aa07a'];let off=0;
+  const arcs=tot?segs.map((x,i)=>{const pc=100*x.v/tot,a=`<circle cx="50" cy="50" r="38" fill="none" stroke="${x.c||cols[i%5]}" stroke-width="13" pathLength="100" stroke-dasharray="${Math.max(0,pc-1).toFixed(2)} 100" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"/>`;off+=pc;return a;}).join(''):'';
+  return `<div class="igd${light?' light':''}"><div class="ig-h"><span>${title}</span></div><svg viewBox="0 0 100 100" style="max-width:130px;margin:6px auto 0"><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="13"/>${arcs}<text x="50" y="56" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="20" font-weight="700" fill="currentColor">${centerTxt}</text></svg><div class="ig-leg">${segs.map((x,i)=>`<span><i style="background:${x.c||cols[i%5]}"></i>${x.n} ${x.v}</span>`).join('')}</div></div>`;
+}
+function igFill(title,pct,sub){
+  pct=Math.max(0,Math.min(100,Math.round(pct||0)));
+  return `<div class="igd"><div class="ig-h"><span>${title}</span></div><div style="display:flex;align-items:flex-end;gap:14px;margin-top:8px"><div style="width:46px;height:96px;border-radius:14px;background:rgba(255,255,255,.14);position:relative;overflow:hidden"><div style="position:absolute;left:0;right:0;bottom:0;height:${pct}%;background:linear-gradient(180deg,#9be28d,#4fae5a)"></div></div><div><div class="ig-big">${pct}%</div><div class="ig-sub">${sub||''}</div></div></div></div>`;
+}
+function igDotGrid(title,rows,days,state,sub){
+  const dn=d=>d.slice(8);const col={ok:'#7fbf7a',miss:'#f08aa8',none:'rgba(255,255,255,.12)'};
+  return `<div class="igd wide"><div class="ig-h"><span>${title}</span><span>${sub||''}</span></div><div style="overflow-x:auto;margin-top:8px"><table style="border-collapse:separate;border-spacing:3px;font-size:11px;color:#fff;width:100%"><tr><td></td>${days.map(d=>`<td style="text-align:center;opacity:.6;font-size:9px">${dn(d)}</td>`).join('')}</tr>${rows.map(r=>`<tr><td style="white-space:nowrap;padding-right:8px;font-weight:600">${_esc(r.name)}</td>${days.map(d=>`<td><span style="display:block;height:18px;min-width:18px;border-radius:5px;background:${col[state(r,d)]}"></span></td>`).join('')}</tr>`).join('')}</table></div><div class="ig-leg"><span><i style="background:${col.ok}"></i>Report sent</span><span><i style="background:${col.miss}"></i>Signed in, no report</span><span><i style="background:${col.none}"></i>Nobody in</span></div></div>`;
+}
+
+// ══ PAGE INFOGRAPHIC STRIPS: every main page gets dark charts on top, from its own data ══
+function igHBars(title,rows,fmt,sub){
+  rows=(rows||[]).filter(r=>r[1]>0);const mx=Math.max(1,...rows.map(r=>r[1]));fmt=fmt||(v=>v);
+  return `<div class="igd"><div class="ig-h"><span>${title}</span><span>${sub||''}</span></div>${rows.length?rows.map(r=>`<div class="ig-hb"><div class="r"><span>${_esc(r[0])}</span><b>${fmt(r[1])}</b></div><div class="t"><i style="width:${Math.max(4,Math.round(100*r[1]/mx))}%"></i></div></div>`).join(''):'<div class="ig-sub" style="margin-top:14px">Nothing to show yet.</div>'}</div>`;
+}
+const igQ=p=>p.then(r=>r.error?{data:[]}:r).catch(()=>({data:[]}));
+const igG=(rows,fn)=>{const m={};(rows||[]).forEach(r=>{const k=fn(r);if(k==null||k==='')return;m[k]=(m[k]||0)+1;});return m;};
+const igSeg=(m,n)=>Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,n||5).map(([k,v])=>({n:k,v}));
+const igMoney=v=>'₦'+(v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'k':Math.round(v||0));
+function igMonths(rows,dateFn,valFn,n){
+  n=n||6;const keys=[],lab=[];const now=new Date();
+  for(let i=n-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);keys.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));lab.push(d.toLocaleDateString('en-GB',{month:'short'}));}
+  const vals=keys.map(()=>0);(rows||[]).forEach(r=>{const d=dateFn(r);if(!d)return;const i=keys.indexOf(String(d).slice(0,7));if(i>=0)vals[i]+=valFn?(Number(valFn(r))||0):1;});
+  return {vals,lab};
+}
+function igGenericStatus(label,rows,sub){
+  const seg=igSeg(igG(rows,r=>r.status));const wk=rows.filter(r=>r.created_at&&Date.now()-new Date(r.created_at)<7*864e5).length;
+  const m=igMonths(rows,r=>r.created_at,null,6);
+  return igTile(label,rows.length,sub||'all time',m.vals)+igDonut('By status',seg.length?seg:[{n:'No status yet',v:rows.length}],String(rows.length))+igBarChart('Added per month',m.vals,m.lab,v=>v,false,String(wk),'new in the last 7 days');
+}
+const IG_PAGES={
+  async clients(){
+    const [cl,st]=await Promise.all([igQ(db.from('clients').select('id,business_name,status,package,recruiting')),igQ(db.from('client_staff').select('client_id,status'))]);
+    const act=(cl.data||[]).filter(c=>c.status!=='Inactive'),as=(st.data||[]).filter(x=>x.status!=='Terminated');
+    const by=igG(as,x=>x.client_id),name={};act.forEach(c=>name[c.id]=c.business_name);
+    return igTile('Active clients',act.length,act.filter(c=>c.recruiting===true).length+' hiring now')+igTile('Staff on the portal',as.length,'across all clients')+igDonut('Clients by package',igSeg(igG(act,c=>c.package)),String(act.length))+igHBars('Staff per client',Object.entries(by).map(([k,v])=>[name[k]||'—',v]).sort((a,b)=>b[1]-a[1]).slice(0,6));
+  },
+  async contacts(){
+    const [c,s2,t]=await Promise.all([igQ(db.from('clients').select('id')),igQ(db.from('client_staff').select('id')),igQ(db.from('talent_pool').select('id'))]);
+    const a=(c.data||[]).length,b=(s2.data||[]).length,d=(t.data||[]).length;
+    return igTile('Everyone you know',a+b+d,'clients, staff and talent')+igDonut('Who is in here',[{n:'Clients',v:a},{n:'Client staff',v:b},{n:'Talent pool',v:d}],String(a+b+d))+igFill('Talent pool share',a+b+d?100*d/(a+b+d):0,d+' people ready to hire');
+  },
+  async mywork(){
+    const today=localDateStr();
+    const [lv,tr,cd,ac]=await Promise.all([igQ(db.from('staff_leave_requests').select('id').eq('status','Pending')),igQ(db.from('staff_trainings').select('due_date,status').neq('status','Completed')),igQ(db.from('staff_candidates').select('id').eq('status','Shortlisted')),igQ(db.from('actions').select('status,due_date').neq('status','Done'))]);
+    const od=(tr.data||[]).filter(t=>t.due_date&&t.due_date<today).length,tn=(tr.data||[]).length,an=(ac.data||[]).filter(a=>a.due_date&&a.due_date<=today).length,l=(lv.data||[]).length,c=(cd.data||[]).length;
+    return igTile('Waiting on you',l+od+c+an,'leave, trainings, candidates, actions')+igDonut('What it is',[{n:'Leave',v:l},{n:'Trainings overdue',v:od},{n:'Shortlisted',v:c},{n:'Actions due',v:an}],String(l+od+c+an))+igGauge('Trainings on track',tn?100*(tn-od)/tn:100,tn-od+' of '+tn+' not overdue');
+  },
+  async talentpool(){
+    const t=await igQ(db.from('talent_pool').select('position_applied,created_at,status'));const rows=t.data||[];const m=igMonths(rows,r=>r.created_at,null,6);
+    return igTile('In the talent pool',rows.length,'people',m.vals)+igHBars('Roles people want',igSeg(igG(rows,r=>r.position_applied),6).map(x=>[x.n,x.v]))+igBarChart('Joined per month',m.vals,m.lab,v=>v,false,String(m.vals[m.vals.length-1]),'joined this month')+igDonut('By status',igSeg(igG(rows,r=>r.status)).length?igSeg(igG(rows,r=>r.status)):[{n:'No status yet',v:rows.length}],String(rows.length));
+  },
+  async recruit(){const r=await igQ(db.from('recruit_intakes').select('status,created_at'));return igGenericStatus('Recruitment requests',r.data||[],'intakes received');},
+  async interviews(){const r=await igQ(db.from('interview_sessions').select('status,created_at'));return igGenericStatus('Interview sessions',r.data||[],'sessions');},
+  async screening(){const r=await igQ(db.from('screening_invites').select('status,created_at'));const rows=r.data||[];const done=rows.filter(x=>/complete|submitted|done|received/i.test(x.status||'')).length;return igGenericStatus('Screening tests sent',rows,'invites')+igGauge('Completed',rows.length?100*done/rows.length:0,done+' of '+rows.length+' done');},
+  async courses(){const r=await igQ(db.from('course_enrollments').select('status,created_at'));return igGenericStatus('Course enrolments',r.data||[],'enrolments');},
+  async training(){const r=await igQ(db.from('training_companies').select('status,created_at'));return igGenericStatus('Training companies',r.data||[],'companies');},
+  async invoices(){
+    const r=await igQ(db.from('invoices').select('total,amount,status,created_at'));const rows=r.data||[],val=x=>x.total||x.amount||0;
+    const billed=rows.reduce((a,x)=>a+val(x),0),paid=rows.filter(x=>x.status==='Paid').reduce((a,x)=>a+val(x),0),m=igMonths(rows,x=>x.created_at,val,6);
+    return igTile('Billed',igMoney(billed),rows.length+' invoices',m.vals)+igGauge('Collected',billed?100*paid/billed:0,igMoney(paid)+' paid')+igDonut('By status',igSeg(igG(rows,x=>x.status)),String(rows.length))+igBarChart('Billed per month',m.vals,m.lab,igMoney);
+  },
+  async expenditure(){
+    const r=await igQ(db.from('expenditure').select('amount,category,date,currency'));const rows=(r.data||[]).filter(x=>x.currency!=='GBP');const m=igMonths(rows,x=>x.date,x=>x.amount,6);
+    const cat={};rows.forEach(x=>{const k=x.category||'Other';cat[k]=(cat[k]||0)+(x.amount||0);});
+    return igTile('Spent this month',igMoney(m.vals[m.vals.length-1]),'₦ only',m.vals)+igDonut('By category',igSeg(cat,5).map(x=>({n:x.n,v:Math.round(x.v)})),igMoney(rows.reduce((a,x)=>a+(x.amount||0),0)))+igBarChart('Spend per month',m.vals,m.lab,igMoney);
+  },
+  async income(){
+    const [a,b]=await Promise.all([igQ(db.from('company_income').select('amount,date')),igQ(db.from('invoices').select('total,amount,status,created_at').eq('status','Paid'))]);
+    const rows=(a.data||[]).map(x=>({d:x.date,v:x.amount})).concat((b.data||[]).map(x=>({d:x.created_at,v:x.total||x.amount})));const m=igMonths(rows,x=>x.d,x=>x.v,6);const tot=rows.reduce((s,x)=>s+(Number(x.v)||0),0);
+    return igTile('Income this month',igMoney(m.vals[m.vals.length-1]),'paid invoices and other income',m.vals)+igTile('Income, last 6 months',igMoney(m.vals.reduce((x,y)=>x+y,0)),'all sources')+igBarChart('Income per month',m.vals,m.lab,igMoney);
+  },
+  async payroll(){
+    const r=await igQ(db.from('payroll_runs').select('total_net,period_month,period_year,status'));const rows=r.data||[];
+    const m=igMonths(rows,x=>x.period_year&&x.period_month?x.period_year+'-'+String(x.period_month).padStart(2,'0'):null,x=>x.total_net,6);
+    return igTile('Net pay this month',igMoney(m.vals[m.vals.length-1]),'latest runs',m.vals)+igBarChart('Net pay per month',m.vals,m.lab,igMoney)+igDonut('Runs by status',igSeg(igG(rows,x=>x.status)),String(rows.length));
+  },
+  async projects(){
+    const [p,t]=await Promise.all([igQ(db.from('projects').select('status')),igQ(db.from('project_tasks').select('status'))]);const tk=t.data||[],done=tk.filter(x=>/done|complete/i.test(x.status||'')).length;
+    return igTile('Projects',(p.data||[]).length,(igG(p.data||[],x=>/active|progress/i.test(x.status||'')?'a':null).a||0)+' active')+igDonut('Projects by status',igSeg(igG(p.data||[],x=>x.status)),String((p.data||[]).length))+igGauge('Tasks done',tk.length?100*done/tk.length:0,done+' of '+tk.length+' tasks');
+  },
+  async contracts(){
+    const r=await igQ(db.from('contracts').select('status,end_date'));const rows=r.data||[],today=localDateStr();const soon=rows.filter(c=>c.end_date&&c.end_date>=today&&(new Date(c.end_date)-Date.now())<30*864e5).length;
+    return igTile('Contracts',rows.length,rows.filter(c=>c.status==='Active').length+' active')+igTile('Ending in 30 days',soon,soon?'renewals to chase':'nothing ending soon')+igDonut('By status',igSeg(igG(rows,c=>c.status)),String(rows.length));
+  },
+  async eventplanner(){
+    const r=await igQ(db.from('events').select('event_date,status'));const rows=r.data||[],today=localDateStr();const up=rows.filter(e=>e.event_date>=today);
+    const m=igMonths(rows,e=>e.event_date,null,6);
+    return igTile('Upcoming events',up.length,up.length?'next on '+up.map(e=>e.event_date).sort()[0]:'none booked')+igBarChart('Events per month',m.vals,m.lab,v=>v)+igDonut('By status',igSeg(igG(rows,e=>e.status)),String(rows.length));
+  },
+  async dailyhr(box){box.id='ig-dash-dh';box.innerHTML='';const c=await igQ(db.from('clients').select('id,business_name').neq('status','Inactive'));await adminInfographics(c.data||[],'ig-dash-dh');return null;}
+};
+async function igStrip(tab){
+  const f=IG_PAGES[tab],pg=document.getElementById('page-'+tab);if(!f||!pg)return;
+  let box=pg.querySelector(':scope>.ig-strip');
+  if(!box){box=document.createElement('div');box.className='ig-strip';const anchor=pg.querySelector(':scope>.page-sub')||pg.querySelector(':scope>.page-title');if(anchor)anchor.insertAdjacentElement('afterend',box);else pg.insertBefore(box,pg.firstChild);}
+  try{const html=await f(box);if(html!=null)box.innerHTML=`<div class="igrid">${html}</div>`;}catch(e){box.innerHTML='';}
+}
+async function adminInfographics(clients,hostId,clientId){
+  const host=document.getElementById(hostId||'ig-dash');if(!host)return;
+  const F=x=>clientId?x.eq('client_id',clientId):x;
+  const q=p=>p.then(r=>r.error?{data:[]}:r).catch(()=>({data:[]}));
+  const days=[];for(let i=13;i>=0;i--)days.push(localDateStr(new Date(Date.now()-i*86400000)));
+  const [att,rep,inv,rq,sf]=await Promise.all([
+    q(F(db.from('staff_attendance').select('client_id,staff_id,work_date,clock_in,clock_out').gte('work_date',days[0]).limit(5000))),
+    q(F(db.from('staff_daily_reports').select('client_id,staff_id,report_date').gte('report_date',days[0]).limit(5000))),
+    q(F(db.from('client_inventory').select('quantity,reorder_level,is_active').limit(5000))),
+    q(F(db.from('staff_requests').select('status').limit(2000))),
+    q(F(db.from('client_staff').select('id,name').eq('status','Active')))
+  ]);
+  const A=att.data||[],R=rep.data||[],dk=x=>String(x).slice(0,10);
+  const inBy={},repBy={},hrs={};
+  days.forEach(d=>{inBy[d]=new Set();repBy[d]=new Set();hrs[d]=0;});
+  A.forEach(a=>{const d=dk(a.work_date);if(inBy[d]){inBy[d].add(a.staff_id);if(a.clock_in&&a.clock_out)hrs[d]+=Math.max(0,(new Date(a.clock_out)-new Date(a.clock_in))/36e5);}});
+  R.forEach(r=>{const d=dk(r.report_date);if(repBy[d])repBy[d].add(r.staff_id);});
+  const inN=days.map(d=>inBy[d].size),repN=days.map(d=>repBy[d].size),hr=days.map(d=>Math.round(hrs[d]*10)/10);
+  const lab=days.map(d=>d.slice(8)+'/'+d.slice(5,7));
+  const totIn=inN.reduce((a,b)=>a+b,0),totRep=repN.reduce((a,b)=>a+b,0);
+  const rate=totIn?100*Math.min(totRep,totIn)/totIn:0;
+  const items=(inv.data||[]).filter(x=>x.is_active!==false);const ok=items.filter(x=>(x.quantity||0)>(x.reorder_level||0)).length;
+  const rs={Pending:0,Approved:0,Declined:0};(rq.data||[]).forEach(r=>{const t=String(r.status||'');if(/approved/i.test(t))rs.Approved++;else if(/declin|denied/i.test(t))rs.Declined++;else rs.Pending++;});
+  const dotRows=clientId?(sf.data||[]).map(c=>({name:c.name,id:c.id})):(clients||[]).map(c=>({name:c.business_name,id:c.id}));
+  const stt=clientId?((r,d)=>{const si=A.some(a=>a.staff_id===r.id&&dk(a.work_date)===d);if(!si)return 'none';return R.some(x=>x.staff_id===r.id&&dk(x.report_date)===d)?'ok':'miss';}):((r,d)=>{const si=A.some(a=>a.client_id===r.id&&dk(a.work_date)===d);if(!si)return 'none';return R.some(x=>x.client_id===r.id&&dk(x.report_date)===d)?'ok':'miss';});
+  const last=n=>n[n.length-1]||0;
+  host.innerHTML=`<div class="igrid">
+    ${igTile('Signed in today',last(inN),(sf.data||[]).length+' active staff',inN)}
+    ${igTile('Daily reports today',last(repN),'last 14 days: '+totRep,repN)}
+    ${igGauge('Daily report rate',rate,'reports sent per sign-in','14 days')}
+    ${igBarChart('Hours worked',hr.slice(-7),lab.slice(-7),v=>v+'h',false,(Math.round(hr.slice(-7).reduce((a,b)=>a+b,0)*10)/10)+'h','total, last 7 days')}
+    ${igDonut('Staff requests',[{n:'Pending',v:rs.Pending},{n:'Approved',v:rs.Approved},{n:'Declined',v:rs.Declined}],(rs.Pending+rs.Approved+rs.Declined)+'')}
+    ${igFill('Stock health',items.length?100*ok/items.length:0,items.length?ok+' of '+items.length+' items above reorder level':'No stock items yet')}
+    ${igArea('Sign-ins vs daily reports',[{name:'Signed in',vals:inN,color:'#f6a8c4'},{name:'Reports sent',vals:repN,color:'#9be28d'}],lab,'last 14 days')}
+    ${dotRows.length?igDotGrid(clientId?'Daily reports by staff':'Daily reports by client',dotRows,days,stt,'last 14 days'):''}
+  </div>`;
+}
+function igRing(pct,label,sub){
+  pct=Math.max(0,Math.min(100,Math.round(pct||0)));const r=34,c=2*Math.PI*r,off=c*(1-pct/100);
+  return `<div style="display:flex;align-items:center;gap:14px"><svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="${r}" fill="none" stroke="#f0dcd8" stroke-width="9"/><circle cx="43" cy="43" r="${r}" fill="none" stroke="#651c34" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 43 43)"/><text x="43" y="49" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="21" font-weight="700" fill="#4a1626">${pct}%</text></svg><div><div style="font-size:14px;color:#4a1626;font-weight:600">${label}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">${sub||''}</div></div></div>`;
+}
+function igBars(rows,fmt){
+  rows=(rows||[]).filter(r=>r[1]>0);if(!rows.length)return '<p style="font-size:12.5px;color:var(--muted)">Nothing to show yet.</p>';
+  const max=Math.max(...rows.map(r=>r[1]));fmt=fmt||(v=>v);
+  return rows.map(r=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12.5px;color:#4a1626"><span>${_esc(r[0])}</span><strong>${fmt(r[1])}</strong></div><div style="height:8px;border-radius:6px;background:#f4e6e3;margin-top:3px;overflow:hidden"><div style="height:100%;width:${Math.max(3,Math.round(100*r[1]/max))}%;background:linear-gradient(90deg,#b9697a,#651c34);border-radius:6px"></div></div></div>`).join('');
+}
+function igHeat(map,year){
+  const col=n=>n>=3?'#651c34':n===2?'#b9697a':n===1?'#d9a9a7':'#f4e6e3';const M='JFMAMJJASOND';
+  let h='<div style="overflow-x:auto"><div style="display:inline-block;min-width:100%">';
+  for(let m=0;m<12;m++){
+    const dim=new Date(year,m+1,0).getDate();
+    h+=`<div style="display:flex;gap:2px;align-items:center;margin-bottom:2px"><span style="width:14px;font-size:9px;color:var(--muted)">${M[m]}</span>`;
+    for(let d=1;d<=31;d++){
+      if(d>dim){h+='<span style="width:11px;height:11px"></span>';continue;}
+      const k=year+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      h+=`<span title="${k}" style="width:11px;height:11px;border-radius:3px;background:${col(map[k]||0)}"></span>`;
+    }
+    h+='</div>';
+  }
+  return h+'</div></div>';
+}
+function igWeekGrid(rows,days){
+  // rows: [{name,marks:{date:true}}]; days: ['2026-12-19',...]
+  const dn=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'narrow'});
+  return `<div style="overflow-x:auto"><table style="border-collapse:separate;border-spacing:3px;font-size:12px;width:100%"><tr><td></td>${days.map(d=>`<td style="text-align:center;color:var(--muted);font-size:10px">${dn(d)}<br>${d.slice(8)}</td>`).join('')}<td style="font-size:10px;color:var(--muted);text-align:right">days</td></tr>`+
+    rows.map(r=>`<tr><td style="white-space:nowrap;padding-right:8px;color:#4a1626;font-weight:600">${_esc(r.name)}</td>${days.map(d=>`<td style="text-align:center"><span style="display:block;height:20px;min-width:20px;border-radius:6px;background:${r.marks[d]?'#651c34':'#f4e6e3'}"></span></td>`).join('')}<td style="text-align:right;color:#4a1626;font-weight:700">${days.filter(d=>r.marks[d]).length}/${days.length}</td></tr>`).join('')+'</table></div>';
+}
+function igShelf(items){
+  const colr={completed:'#6f8f6a',opened:'#c98f4f',overdue:'#b3261e',not_started:'#d8c3be'};
+  const spine=(x,i)=>`<button onclick="rlOpen('${x.id}')" title="${_esc(x.title)}" style="all:unset;cursor:pointer;width:26px;height:${92+(i%3)*10}px;background:${colr[x.st]||'#d8c3be'};border-radius:3px 3px 0 0;box-shadow:inset -3px 0 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;overflow:hidden"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;color:#fff;font-weight:600;max-height:86px;overflow:hidden;white-space:nowrap;padding:4px 0">${_esc(x.title.slice(0,22))}</span></button>`;
+  return `<div style="background:#3b1d1d;border-radius:14px;padding:14px 14px 0;margin:6px 0 14px"><div style="display:flex;gap:4px;align-items:flex-end;flex-wrap:wrap;min-height:110px;padding-bottom:0;border-bottom:8px solid #5a2f2a">${items.map(spine).join('')}</div></div><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:-6px 0 8px"><span><i style="display:inline-block;width:10px;height:10px;background:#6f8f6a;border-radius:2px"></i> Signed</span><span><i style="display:inline-block;width:10px;height:10px;background:#c98f4f;border-radius:2px"></i> Opened</span><span><i style="display:inline-block;width:10px;height:10px;background:#d8c3be;border-radius:2px"></i> Not started</span><span><i style="display:inline-block;width:10px;height:10px;background:#b3261e;border-radius:2px"></i> Overdue</span></div>`;
+}
 function lifeHero(first,sub,hello){
   const svg=`<svg viewBox="0 0 600 190" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <circle cx="500" cy="110" r="26" fill="#f2a56f" opacity=".9"/>
@@ -15470,8 +15744,11 @@ async function morningBrief(){
   const sub=dayTxt+' · '+(total?total+' thing'+(total===1?'':'s')+' need you across '+blocks.length+' client'+(blocks.length===1?'':'s'):'nothing waiting — all clear');
   let top=null;blocks.forEach(b=>{if(!top){const l=b.lines.find(x=>x[2]==='r')||b.lines[0];top={b,l};}});
   const one=top?oneThing(_esc(top.l[1])+' — '+_esc(top.b.c.business_name),'Open '+_esc(top.b.c.business_name),"viewClient('"+top.b.c.id+"')"):oneThing('Nothing needs you right now. Enjoy the quiet.','','');
-  const html=lifeHero(name,sub,hello)+one+`<div class="wgrid">${blocks.map(b=>`<div class="wcard"><div class="w-h"><span>${_esc(b.c.business_name)}</span><button class="btn-sm" data-id="${b.c.id}" onclick="viewClient(this.dataset.id)">Open</button></div>${b.lines.map(l=>`<div style="font-size:13px;padding:4px 0;color:${l[2]==='r'?'var(--danger)':'var(--ink2)'}">${l[0]} ${_esc(l[1])}</div>`).join('')}</div>`).join('')}</div>`;
+  const totClients=(cl.data||[]).length,clearN=Math.max(0,totClients-blocks.length);
+  const glance='<div id="ig-dash"></div>';
+  const html=lifeHero(name,sub,hello)+one+glance+`<div class="wgrid">${blocks.map(b=>`<div class="wcard"><div class="w-h"><span>${_esc(b.c.business_name)}</span><button class="btn-sm" data-id="${b.c.id}" onclick="viewClient(this.dataset.id)">Open</button></div>${b.lines.map(l=>`<div style="font-size:13px;padding:4px 0;color:${l[2]==='r'?'var(--danger)':'var(--ink2)'}">${l[0]} ${_esc(l[1])}</div>`).join('')}</div>`).join('')}</div>`;
   el.insertAdjacentHTML('afterbegin',html);
+  adminInfographics(cl.data||[]);
 }
 
 // ══ LEADERBOARD (shared) ══
@@ -16722,6 +16999,12 @@ function renderExpStats(exps){
     <div class="stat-box"><div class="stat-num">${exps.length}</div><div class="stat-label">Entries</div></div>
     <div class="stat-box"><div class="stat-num" style="font-size:14px">${topCat?topCat[0]:'—'}</div><div class="stat-label">Top Category</div></div>
     <div class="stat-box"><div class="stat-num">₦${(clientExp/1000).toFixed(0)}k</div><div class="stat-label">Client Expenses</div></div>`;
+  try{
+    const host=document.getElementById('exp-stats');let b=document.getElementById('exp-bars');
+    if(!b){b=document.createElement('div');b.id='exp-bars';host.parentNode.insertBefore(b,host.nextSibling);}
+    const cat={};exps.filter(e=>e.currency!=='GBP').forEach(e=>{const k=e.category||'Other';cat[k]=(cat[k]||0)+(e.amount||0);});
+    b.innerHTML=`<div class="wcard" style="margin:14px 0"><div class="w-h"><span>Where it went</span><span style="font-size:12px;font-family:Arial;color:var(--muted)">₦ only</span></div>${igBars(Object.entries(cat).sort((a,b)=>b[1]-a[1]).slice(0,8),v=>'₦'+Math.round(v).toLocaleString())}</div>`;
+  }catch(e){}
 }
 
 async function saveExpenditure(){
@@ -17546,6 +17829,7 @@ function showAdminTab(tab,btn){
   if(tab==='dashboard') loadDashboard();
   if(tab==='calendar') loadGlobalCalendar();
   if(tab==='projects') loadProjects();
+  try{igStrip(tab);}catch(e){}
   if(tab==='contracts') loadContracts();
   if(tab==='myprofile') loadMyProfile();
   if(tab==='training') loadTrainingCompanies();
@@ -18790,6 +19074,6 @@ A) …
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 00:30 (life-OS look, every page)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 05:00 (infographics everywhere)</div>
 </body>
 </html>
