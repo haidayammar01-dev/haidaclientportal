@@ -1027,19 +1027,21 @@ self.addEventListener('notificationclick',function(e){
     <nav id="admin-nav">
       <span id="finance-section" style="display:none"></span><span id="admin-section" style="display:none"></span><span id="ownersection" style="display:none"></span>
       <div class="nav-group" data-g="home">
-        <div class="nav-head" onclick="toggleNavGroup(this)"><span>🏠 Home</span><span class="chev">▾</span></div>
+        <div class="nav-head" onclick="toggleNavGroup(this)"><span>☀ Today</span><span class="chev">▾</span></div>
         <div class="nav-items">
-          <button class="tab-btn active" id="dashboard-tab-btn" data-dept="all" onclick="showAdminTab('dashboard',this)">🏠 Dashboard <span id="dashboard-badge" style="background:var(--danger);color:white;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:4px;display:none">0</span></button>
-          <button class="tab-btn" data-dept="all" onclick="showAdminTab('myprofile',this)">👤 My Profile</button>
-          <button class="tab-btn" onclick="showAdminTab('calendar',this)">📅 Calendar</button>
+          <button class="tab-btn active" id="dashboard-tab-btn" data-dept="all" onclick="showAdminTab('dashboard',this)">☀ Morning briefing <span id="dashboard-badge" style="background:var(--danger);color:white;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:4px;display:none">0</span></button>
+          <button class="tab-btn" id="dailyhr-tab-btn" data-dept="all" onclick="showAdminTab('dailyhr',this)">📋 Daily HR Report</button>
           <button class="tab-btn" onclick="showAdminTab('mywork',this)">📋 My Work</button>
+          <button class="tab-btn" onclick="showAdminTab('calendar',this)">📅 Calendar</button>
+          <button class="tab-btn" data-dept="all" onclick="showAdminTab('myprofile',this)">👤 My Profile</button>
         </div>
       </div>
+      <div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45);padding:14px 12px 4px;border-top:1px solid rgba(255,255,255,.12);margin-top:8px">Clients<div style="letter-spacing:0;text-transform:none;font-size:10.5px;color:rgba(255,255,255,.4);margin-top:2px">each client keeps its own reports, complaints, staff, compliance, documents</div></div>
       <div class="nav-group" data-g="clients">
         <div class="nav-head" onclick="toggleNavGroup(this)"><span>🏢 Clients</span><span class="chev">▾</span></div>
         <div class="nav-items">
           <button class="tab-btn" id="clients-tab-btn" data-dept="all" onclick="showAdminTab('clients',this)">🏢 All Clients</button>
-          <div id="nav-clients-folder" style="margin:2px 0 6px 6px;border-left:2px solid rgba(184,145,42,.35);padding-left:6px"></div>
+          <div id="nav-clients-folder" style="margin:2px 0 6px 6px;border-left:2px solid rgba(255,255,255,.25);padding-left:6px"></div>
         </div>
       </div>
       <div class="nav-group" data-g="contacts">
@@ -1048,24 +1050,21 @@ self.addEventListener('notificationclick',function(e){
           <button class="tab-btn" data-dept="all" onclick="showAdminTab('contacts',this)">📇 All Contacts</button>
         </div>
       </div>
-      <div class="nav-group" data-g="clientwork">
-        <div class="nav-head" onclick="toggleNavGroup(this)"><span>📂 Client Work</span><span class="chev">▾</span></div>
+      <div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45);padding:14px 12px 4px;border-top:1px solid rgba(255,255,255,.12);margin-top:8px">Haida Yammar<div style="letter-spacing:0;text-transform:none;font-size:10.5px;color:rgba(255,255,255,.4);margin-top:2px">our own business — not client data</div></div>
+      <div class="nav-group" data-g="team">
+        <div class="nav-head" onclick="toggleNavGroup(this)"><span>👥 Haida Team</span><span class="chev">▾</span></div>
         <div class="nav-items">
-          <button class="tab-btn" onclick="showAdminTab('reports',this)">📝 Reports &amp; Audits</button>
-          <button class="tab-btn" onclick="showAdminTab('complaints',this)">⚠ Complaints</button>
-          <button class="tab-btn" onclick="showAdminTab('actions',this)">✔ Action Tracker</button>
-          <button class="tab-btn" onclick="showAdminTab('projects',this)">📁 Projects</button>
-          <button class="tab-btn" onclick="showAdminTab('contracts',this)">📄 Contracts</button>
-          <button class="tab-btn" onclick="showAdminTab('documents',this)">🗃 Documents</button>
-          <button class="tab-btn" onclick="showAdminTab('eventplanner',this)">🎪 Event Planner</button>
+          <button class="tab-btn" id="activitylog-tab-btn" data-dept="owner" style="display:none" onclick="showAdminTab('activitylog',this)">🕵 Activity Log</button>
+          <button class="tab-btn" id="teamratings-tab-btn" data-dept="owner" style="display:none" onclick="showAdminTab('teamratings',this)">🏅 Team Ratings</button>
+          <button class="tab-btn" id="staffhr-tab-btn" data-dept="owner" style="display:none" onclick="showAdminTab('staffhr',this)">🗂 Team HR Files (Internal)</button>
+          <button class="tab-btn" id="manageteam-tab-btn" data-dept="owner" style="display:none" onclick="showAdminTab('manageteam',this)">👥 Manage Team</button>
+          <button class="tab-btn" id="internalpayroll-tab-btn" data-dept="owner" style="display:none" onclick="showAdminTab('internalpayroll',this)">💷 Internal Payroll</button>
+          <button class="tab-btn" id="teamtraining-tab-btn" data-dept="owner" style="display:none" onclick="showAdminTab('teamtraining',this)">🎯 Team Training</button>
         </div>
       </div>
-      <div class="nav-group" data-g="staff">
-        <div class="nav-head" onclick="toggleNavGroup(this)"><span>👥 HR &amp; People</span><span class="chev">▾</span></div>
+      <div class="nav-group" data-g="hiring">
+        <div class="nav-head" onclick="toggleNavGroup(this)"><span>🎯 Hiring & Talent</span><span class="chev">▾</span></div>
         <div class="nav-items">
-          <button class="tab-btn" onclick="showAdminTab('staff',this)">👥 Client Staff</button>
-          <button class="tab-btn" id="dailyhr-tab-btn" data-dept="all" onclick="showAdminTab('dailyhr',this)">📋 Daily HR Report</button>
-          <button class="tab-btn" id="compliance-tab-btn" onclick="showAdminTab('compliance',this)">🗂 Compliance</button>
           <button class="tab-btn" onclick="showAdminTab('talentpool',this)">🧑‍💻 Talent Pool</button>
           <button class="tab-btn" onclick="showAdminTab('recruit',this)">📝 Recruitment Intake</button>
           <button class="tab-btn" onclick="showAdminTab('interviews',this)">🗣 Interviews</button>
@@ -1083,29 +1082,24 @@ self.addEventListener('notificationclick',function(e){
           <button class="tab-btn" id="income-tab-btn" data-dept="finance" style="display:none" onclick="showAdminTab('income',this)">💵 Income</button>
         </div>
       </div>
-      <div class="nav-group" data-g="talent">
-        <div class="nav-head" onclick="toggleNavGroup(this)"><span>🎓 Training</span><span class="chev">▾</span></div>
+      <div class="nav-group" data-g="biz">
+        <div class="nav-head" onclick="toggleNavGroup(this)"><span>📁 Business</span><span class="chev">▾</span></div>
         <div class="nav-items">
+          <button class="tab-btn" onclick="showAdminTab('projects',this)">📁 Projects</button>
+          <button class="tab-btn" onclick="showAdminTab('contracts',this)">📄 Contracts</button>
+          <button class="tab-btn" onclick="showAdminTab('eventplanner',this)">🎪 Event Planner</button>
           <button class="tab-btn" onclick="showAdminTab('training',this)">🍽 Food Training</button>
           <button class="tab-btn" onclick="showAdminTab('courses',this)">🎓 Courses</button>
-        </div>
-      </div>
-      <div class="nav-group" data-g="admin">
-        <div class="nav-head" onclick="toggleNavGroup(this)"><span>⚙ Admin</span><span class="chev">▾</span></div>
-        <div class="nav-items">
           <button class="tab-btn" id="onboarding-tab-btn" style="display:none" onclick="showAdminTab('onboarding',this)">🚀 Onboarding</button>
         </div>
       </div>
-      <div class="nav-group" data-g="team">
-        <div class="nav-head" onclick="toggleNavGroup(this)"><span>🔒 Your Team (Internal)</span><span class="chev">▾</span></div>
-        <div class="nav-items">
-          <button class="tab-btn" id="activitylog-tab-btn" data-dept="owner" style="display:none" onclick="showAdminTab('activitylog',this)">🕵 Activity Log</button>
-          <button class="tab-btn" id="teamratings-tab-btn" data-dept="owner" style="display:none" onclick="showAdminTab('teamratings',this)">🏅 Team Ratings</button>
-          <button class="tab-btn" id="staffhr-tab-btn" data-dept="owner" style="display:none" onclick="showAdminTab('staffhr',this)">🗂 Team HR Files (Internal)</button>
-          <button class="tab-btn" id="manageteam-tab-btn" data-dept="owner" style="display:none" onclick="showAdminTab('manageteam',this)">👥 Manage Team</button>
-          <button class="tab-btn" id="internalpayroll-tab-btn" data-dept="owner" style="display:none" onclick="showAdminTab('internalpayroll',this)">💷 Internal Payroll</button>
-          <button class="tab-btn" id="teamtraining-tab-btn" data-dept="owner" style="display:none" onclick="showAdminTab('teamtraining',this)">🎯 Team Training</button>
-        </div>
+      <div style="display:none">
+          <button class="tab-btn" onclick="showAdminTab('staff',this)">👥 Client Staff</button>
+          <button class="tab-btn" id="compliance-tab-btn" onclick="showAdminTab('compliance',this)">🗂 Compliance</button>
+          <button class="tab-btn" onclick="showAdminTab('reports',this)">📝 Reports &amp; Audits</button>
+          <button class="tab-btn" onclick="showAdminTab('complaints',this)">⚠ Complaints</button>
+          <button class="tab-btn" onclick="showAdminTab('actions',this)">✔ Action Tracker</button>
+          <button class="tab-btn" onclick="showAdminTab('documents',this)">🗃 Documents</button>
       </div>
     </nav>
 
@@ -1113,8 +1107,8 @@ self.addEventListener('notificationclick',function(e){
 
       <!-- CLIENTS TAB -->
       <div class="page active" id="page-dashboard">
-        <div class="page-title">Dashboard</div>
-        <div class="page-sub">Everything that needs your attention today, in one place</div>
+        <div class="page-title">Morning briefing</div>
+        <div class="page-sub">Pulled from every client and section — what needs you today</div>
         <div id="my-rank-badge-box" class="card" style="display:none;padding:12px 18px;margin-bottom:16px;align-items:center;gap:12px;max-width:320px"></div>
         <div id="my-training-reminder-box" style="display:none"></div>
         <div id="dashboard-content"></div>
@@ -10232,7 +10226,7 @@ function openClientCandidates(clientId){
   viewClient(clientId);
   setTimeout(()=>loadClientViewTab('cv-candidates',clientId),150);
 }
-async function loadDashboard(){
+async function loadDashboardCore(){
   const el=document.getElementById('dashboard-content');
   if(!el)return;
   loadMyRankBadge();
@@ -15332,6 +15326,60 @@ function dhrCopy(i){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>alert('Copied — paste it into WhatsApp or Telegram.'),()=>prompt('Copy this:',text));else prompt('Copy this:',text);
 }
 
+
+// ══ MORNING BRIEFING: one page that pulls from every section, per client ══
+async function loadDashboard(){
+  await loadDashboardCore();
+  try{await morningBrief();}catch(e){}
+}
+async function morningBrief(){
+  const el=document.getElementById('dashboard-content');if(!el)return;
+  const today=localDateStr(),yest=localDateStr(new Date(Date.now()-86400000));
+  const q=p=>p.then(r=>r.error?{data:[]}:r).catch(()=>({data:[]}));
+  const [cl,rq,lv,sw,inc,cmp,act,att,rep,pol,sig]=await Promise.all([
+    q(db.from('clients').select('id,business_name,status').neq('status','Inactive').order('business_name')),
+    q(db.from('staff_requests').select('client_id').in('status',['Submitted','Seen'])),
+    q(db.from('staff_leave_requests').select('client_id').eq('status','Pending')),
+    q(db.from('shift_swap_requests').select('client_id').eq('status','Pending')),
+    q(db.from('staff_incidents').select('client_id').eq('status','Reported')),
+    q(db.from('complaints').select('client_id,status').limit(1000)),
+    q(db.from('actions').select('client_id,status,due_date').limit(1000)),
+    q(db.from('staff_attendance').select('client_id,staff_id,clock_out,work_date').in('work_date',[today,yest])),
+    q(db.from('staff_daily_reports').select('client_id,staff_id,report_date').eq('report_date',yest)),
+    q(db.from('client_policies').select('id,client_id,title,version,due_date,reading_month,visible_to_staff,approval_status').eq('visible_to_staff',true)),
+    q(db.from('policy_signatures').select('policy_id,policy_version,staff_id'))
+  ]);
+  const cnt=(rows,id)=>(rows.data||[]).filter(r=>r.client_id===id).length;
+  const closed=s=>/resolved|closed|done|complete/i.test(String(s||''));
+  const staffN={};const st=await q(db.from('client_staff').select('id,client_id').eq('status','Active'));(st.data||[]).forEach(s=>{staffN[s.client_id]=(staffN[s.client_id]||0)+1;});
+  const blocks=[];let total=0;
+  (cl.data||[]).forEach(c=>{
+    const lines=[];
+    const add=(n,icon,txt,tone)=>{if(n>0){lines.push([icon,n+' '+txt,tone||'']);total+=n;}};
+    add(cnt(rq,c.id),'📨','staff request(s) waiting','r');
+    add(cnt(lv,c.id),'🌴','leave request(s) waiting','r');
+    add(cnt(sw,c.id),'🔁','shift swap(s) waiting','r');
+    add(cnt(inc,c.id),'🚨','new incident report(s)','r');
+    add((cmp.data||[]).filter(x=>x.client_id===c.id&&!closed(x.status)).length,'⚠','open complaint(s)');
+    add((act.data||[]).filter(x=>x.client_id===c.id&&!closed(x.status)&&x.due_date&&x.due_date<=today).length,'✔','action(s) due or overdue','r');
+    const notOut=(att.data||[]).filter(x=>x.client_id===c.id&&x.work_date===yest&&!x.clock_out).length;add(notOut,'🚪','forgot to sign out yesterday');
+    const inY=new Set((att.data||[]).filter(x=>x.client_id===c.id&&x.work_date===yest).map(x=>x.staff_id));
+    const repY=new Set((rep.data||[]).filter(x=>x.client_id===c.id).map(x=>x.staff_id));
+    add([...inY].filter(s=>!repY.has(s)).length,'📝','worked yesterday but sent no daily report');
+    const pols=(pol.data||[]).filter(p=>p.client_id===c.id&&(!p.approval_status||p.approval_status==='Approved')&&rlDue(p)&&rlDue(p)<today);
+    if(pols.length&&staffN[c.id]){const need=pols.length*staffN[c.id];const have=(sig.data||[]).filter(s=>pols.some(p=>p.id===s.policy_id)).length;add(Math.max(0,need-have),'📚','overdue policy signature(s)');}
+    if(lines.length)blocks.push({c,lines});
+  });
+  const dayTxt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const name=((currentUser&&currentUser.name)||'').split(' ')[0];
+  const html=`<div style="background:linear-gradient(135deg,#fff,#fbeeec);border-radius:22px;padding:18px 20px;margin-bottom:18px;box-shadow:0 4px 18px rgba(92,31,51,.08)">
+    <div style="font-family:'Cormorant Garamond',serif !important;font-size:32px;font-weight:600;color:var(--ink);line-height:1.1">Good morning${name?', <em>'+_esc(name)+'</em>':''}.</div>
+    <div style="font-size:12.5px;color:var(--muted);margin:2px 0 10px">${dayTxt} · ${total?total+' thing'+(total===1?'':'s')+' need you across '+blocks.length+' client'+(blocks.length===1?'':'s'):'nothing waiting — all clear'}</div>
+    ${blocks.map(b=>`<div style="border-top:1px solid #f0d8d4;padding:10px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:14px;color:var(--ink)">📁 ${_esc(b.c.business_name)}</strong><button class="btn-sm" data-id="${b.c.id}" onclick="viewClient(this.dataset.id)">Open</button></div>${b.lines.map(l=>`<div style="font-size:13px;padding:3px 0;color:${l[2]==='r'?'var(--danger)':'var(--ink2)'}">${l[0]} ${_esc(l[1])}</div>`).join('')}</div>`).join('')}
+  </div>`;
+  el.insertAdjacentHTML('afterbegin',html);
+}
+
 // ══ LEADERBOARD (shared) ══
 async function loadLeaderboard(clientId,targetId){
   const {data}=await db.from('client_staff').select('*').eq('client_id',clientId).neq('status','Terminated').order('name',{ascending:true});
@@ -18633,6 +18681,6 @@ A) …
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 25 Dec · 19:00 (rose theme, my day, contacts)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 25 Dec · 20:00 (briefing, new menu)</div>
 </body>
 </html>
