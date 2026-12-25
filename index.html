@@ -6204,6 +6204,15 @@ function demoActivate(){
   const bn=document.createElement('div');bn.id='demo-banner';bn.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#9c4a5e;color:#4a1626;text-align:center;font:700 12.5px Arial;padding:5px 8px;pointer-events:none';bn.textContent='DEMO — practice data only. Nothing here is real, and changes reset when you refresh.';document.body.appendChild(bn);document.body.style.paddingTop='26px';
 }
 
+// After login, every request carries the secure pass from portal-login. Storage keeps using the public key as before.
+function _portalUseToken(t){
+  try{
+    const c=supabase.createClient(SUPA_URL,SUPA_KEY,{global:{headers:{Authorization:'Bearer '+t}}});
+    const plain=supabase.createClient(SUPA_URL,SUPA_KEY);
+    Object.defineProperty(c,'storage',{value:plain.storage});
+    db=c;
+  }catch(e){console.warn('portal token',e);}
+}
 async function handleLogin(){
   const user=document.getElementById('login-user').value.trim();
   const pass=document.getElementById('login-pass').value.trim();
@@ -6211,22 +6220,37 @@ async function handleLogin(){
   const err=document.getElementById('login-error');
   err.textContent='';
   if(!user||!pass){err.textContent='Please enter your username and access code.';return;}
-  const {data:admins,error:ae}=await db.from('admin_users').select('*').eq('username',user).eq('password_hash',pass).single();
-  if(admins&&!ae){
-    if(admins.active===false){err.textContent='This login has been deactivated.';return;}
+  // Login is checked on the server (portal-login function), which returns the matching account and a secure pass.
+  let res=null;
+  if(/^demo/i.test(user)&&pass===DEMO_PASS){
+    const {data:ad}=await db.from('admin_users').select('*').eq('username',user).eq('password_hash',pass).single();
+    if(ad)res={kind:'admin',row:ad};
+    else{const {data:cl}=await db.from('clients').select('*').eq('username',user).eq('access_code',pass).single();
+      if(cl)res={kind:'client',row:cl};
+      else{const {data:st}=await db.from('client_staff').select('*,clients(business_name,status)').eq('username',user).eq('access_code',pass).single();
+        if(st)res={kind:'staff',row:st};}}
+  }else{
+    try{
+      const r=await db.functions.invoke('portal-login',{body:{user,pass}});
+      if(r.error||!r.data||r.data.error){err.textContent='Could not reach the login service. Check your internet and try again.';return;}
+      res=r.data;
+    }catch(e){err.textContent='Could not reach the login service. Check your internet and try again.';return;}
+    if(res&&res.token)_portalUseToken(res.token);
+  }
+  if(res&&res.kind==='inactive'){err.textContent='This login is no longer active. Please contact Haida Yammar.';return;}
+  if(res&&res.kind==='admin'){
+    const admins=res.row;
     currentUser={role:admins.is_owner?'owner':'admin',name:admins.full_name||user,isOwner:!!admins.is_owner,department:admins.department||'operations',username:admins.username};showApp();return;
   }
-  const {data:client,error:ce}=await db.from('clients').select('*').eq('username',user).eq('access_code',pass).single();
-  if(client&&!ce){
-    if(client.status==='Inactive'){err.textContent='This account is no longer active. Please contact Haida Yammar.';return;}
+  if(res&&res.kind==='client'){
+    const client=res.row;
     currentUser={role:'client',name:client.business_name,clientId:client.id,package:client.package};showClientPortal(client);return;}
-  const {data:staff,error:se}=await db.from('client_staff').select('*,clients(business_name,status)').eq('username',user).eq('access_code',pass).single();
-  if(staff&&!se){
-    if(staff.status==='Terminated'||(staff.clients&&staff.clients.status==='Inactive')){err.textContent='This login is no longer active.';return;}
+  if(res&&res.kind==='staff'){
+    const staff=res.row;
     currentUser={role:'staff',name:staff.name,staffId:staff.id};showStaffPortal(staff);return;
   }
-  const {data:tc,error:tce}=await db.from('training_companies').select('*').eq('username',user).eq('access_code',pass).single();
-  if(tc&&!tce){currentUser={role:'training_client',name:tc.company_name,trainingCompanyId:tc.id};showTrainingPortal(tc);return;}
+  if(res&&res.kind==='training'){const tc=res.row;
+    currentUser={role:'training_client',name:tc.company_name,trainingCompanyId:tc.id};showTrainingPortal(tc);return;}
   err.textContent='Incorrect username or access code.';
 }
 
@@ -19094,6 +19118,6 @@ A) …
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 06:00 (Requests & Telegram in the main menu)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 07:00 (secure login)</div>
 </body>
 </html>
