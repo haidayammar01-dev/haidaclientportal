@@ -547,6 +547,65 @@ h1,h2,.page-title,.card h3,#sp-myday .sp-hello{font-family:'Cormorant Garamond',
 .login-header{background:#4a1626 !important}
 .topbar .brand,.topbar .brand *{color:#f3dcd8 !important}
 .btn-logout{border-color:rgba(243,220,216,.5) !important;color:#f3dcd8 !important}
+
+/* ── Life-OS look (copied from the sample): dusty rose, white cards, burgundy pill menu on the right ── */
+body,.main-area,.content-area{background:#d8a8a6 !important}
+.card,.staff-card{background:#fff !important}
+.page-title{font-style:italic}
+.page-sub{color:#6b2a3d !important}
+@media (min-width:881px){.main-area{flex-direction:row-reverse}#admin-nav{width:214px !important;border-radius:26px 0 0 26px;margin:12px 0 12px 0;box-shadow:-6px 0 24px rgba(74,22,38,.18)}}
+#admin-nav{background:#651c34 !important;padding:16px 12px !important}
+#admin-nav .tab-btn{background:#f3dfdb !important;color:#5a1a2e !important;border-radius:13px !important;font-weight:600 !important;margin-bottom:6px !important;padding:10px 13px !important}
+#admin-nav .tab-btn:hover{background:#fff !important;color:#5a1a2e !important}
+#admin-nav .tab-btn.active{background:#fff !important;color:#4a1626 !important;box-shadow:0 3px 10px rgba(0,0,0,.2) !important}
+#admin-nav .nav-head{color:#f0cfcb !important;font-family:'Cormorant Garamond',serif;font-size:15px !important;text-transform:none !important;letter-spacing:.3px !important;font-style:italic}
+#admin-nav .nav-group{border-bottom:1px solid rgba(255,255,255,.12) !important}
+#nav-clients-folder{border-left-color:rgba(255,255,255,.3) !important}
+.lh{position:relative;border-radius:22px;overflow:hidden;margin-bottom:14px;min-height:170px;background:linear-gradient(180deg,#cdb8da 0%,#f1c9bd 55%,#f8dcc6 100%);box-shadow:0 6px 22px rgba(74,22,38,.15)}
+.lh svg{position:absolute;inset:0;width:100%;height:100%}
+.lh .lh-t{position:relative;padding:18px 20px;color:#4a1626}
+.lh .lh-g{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;line-height:1.05}
+.lh .lh-g em{font-style:italic}
+.lh .lh-s{font-size:12px;color:#6b2a3d;margin-top:4px;font-weight:600}
+.one{background:#651c34;color:#fff;border-radius:20px;padding:16px 18px;margin-bottom:14px}
+.one small{font-size:11px;letter-spacing:.04em;opacity:.8}
+.one .o-t{font-family:'Cormorant Garamond',serif;font-size:23px;line-height:1.2;margin:4px 0 12px}
+.one button{background:#fff;color:#651c34;border:none;border-radius:999px;padding:8px 16px;font-weight:700;font-size:12.5px;cursor:pointer}
+.wcard{background:#fff;border-radius:20px;padding:14px 18px;margin-bottom:12px;box-shadow:0 4px 16px rgba(74,22,38,.08)}
+.wcard .w-h{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:#4a1626;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wgrid{display:grid;grid-template-columns:1fr;gap:0 14px}
+@media (min-width:900px){.wgrid{grid-template-columns:1fr 1fr}}
+#sp-myday{background:transparent !important;padding:0 !important;box-shadow:none !important}
+#sp-myday .sp-hello{display:none}
+
+/* ── every page: copy the sample ── */
+.page-title{font-style:normal !important;font-size:2.3rem !important;font-weight:600 !important}
+.page-sub{font-size:12.5px !important;margin-bottom:18px !important}
+.kpi-tile{border:none !important;box-shadow:0 3px 12px rgba(74,22,38,.08) !important}
+.kpi-tile:last-child,.kpi-tile.hot{background:#651c34 !important}
+.kpi-tile:last-child *{color:#fff !important}
+.data-table th{border-bottom:1px solid #eadad7 !important;color:#8a6b6f !important;font-size:10px !important;letter-spacing:1.2px !important;font-weight:600 !important}
+.data-table td{border-bottom:1px solid #f4e6e3 !important}
+.data-table tr:hover td{background:#fbf3f1 !important}
+.page .card,.content-area .card{border:none !important}
+input,select,textarea{border-radius:12px !important;border-color:#e3c7c2 !important;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:#9c4a5e !important;box-shadow:0 0 0 3px rgba(156,74,94,.12) !important}
+.modal{border-radius:24px !important;box-shadow:0 24px 70px rgba(74,22,38,.35) !important}
+.modal-header{border-bottom-color:#f0dcd8 !important}
+.modal-title{font-family:'Cormorant Garamond',serif !important;font-size:22px !important;font-weight:600 !important}
+.badge{border-radius:999px !important}
+.btn-add{border-radius:999px !important;background:#651c34 !important;color:#fff !important}
+.btn-danger{border-radius:999px !important}
+.cvn-cats{display:flex !important;flex-wrap:wrap;gap:8px}
+.cvn-cat{border:none !important;border-radius:999px !important;background:#f3dfdb !important;color:#5a1a2e !important;box-shadow:none !important;padding:9px 16px !important}
+.cvn-cat.on{background:#651c34 !important;color:#fff !important}
+.cvn-subs{background:#fff !important;border:none !important;border-radius:20px !important;box-shadow:0 3px 12px rgba(74,22,38,.08)}
+.cvn-sub{background:#f9eeec !important;border:none !important;color:#5a1a2e !important}
+.cvn-sub.on{background:#651c34 !important;color:#fff !important}
+.inner-tab.active{color:#651c34 !important;border-bottom-color:#651c34 !important}
+.cv-sec-h{font-family:'Cormorant Garamond',serif !important;font-size:22px !important;font-weight:600 !important;color:#4a1626 !important}
+#staff-portal-screen,#staff-portal-screen .sp-wrap,#staff-portal-screen>div{background-color:#d8a8a6}
+@media (max-width:520px){.lh .lh-g{font-size:27px}.lh{min-height:150px}}
 </style>
 
 <script>
@@ -1086,17 +1145,17 @@ self.addEventListener('notificationclick',function(e){
         </div>
       </div>
       <div class="nav-group" data-g="biz">
-        <div class="nav-head" onclick="toggleNavGroup(this)"><span>📁 Business</span><span class="chev">▾</span></div>
+        <div class="nav-head" onclick="toggleNavGroup(this)"><span>🛠 Our services</span><span class="chev">▾</span></div>
         <div class="nav-items">
-          <button class="tab-btn" onclick="showAdminTab('projects',this)">📁 Projects</button>
-          <button class="tab-btn" onclick="showAdminTab('contracts',this)">📄 Contracts</button>
           <button class="tab-btn" onclick="showAdminTab('eventplanner',this)">🎪 Event Planner</button>
           <button class="tab-btn" onclick="showAdminTab('training',this)">🍽 Food Training</button>
           <button class="tab-btn" onclick="showAdminTab('courses',this)">🎓 Courses</button>
-          <button class="tab-btn" id="onboarding-tab-btn" style="display:none" onclick="showAdminTab('onboarding',this)">🚀 Onboarding</button>
         </div>
       </div>
       <div style="display:none">
+          <button class="tab-btn" onclick="showAdminTab('projects',this)">📁 Projects</button>
+          <button class="tab-btn" onclick="showAdminTab('contracts',this)">📄 Contracts</button>
+          <button class="tab-btn" id="onboarding-tab-btn" onclick="showAdminTab('onboarding',this)">🚀 Onboarding</button>
           <button class="tab-btn" onclick="showAdminTab('staff',this)">👥 Client Staff</button>
           <button class="tab-btn" id="compliance-tab-btn" onclick="showAdminTab('compliance',this)">🗂 Compliance</button>
           <button class="tab-btn" onclick="showAdminTab('reports',this)">📝 Reports &amp; Audits</button>
@@ -2520,6 +2579,9 @@ self.addEventListener('notificationclick',function(e){
           <button class="inner-tab cv-tab" id="cvtab-cv-credentials" style="display:none;color:var(--danger);font-weight:600" onclick="loadClientViewTab('cv-credentials')">🔐 Access Vault</button>
           <button class="inner-tab cv-tab" id="cvtab-cv-policies" style="display:none;color:var(--danger);font-weight:600" onclick="loadClientViewTab('cv-policies')">📘 Policies &amp; Procedures</button>
           <button class="inner-tab cv-tab" id="cvtab-cv-social" onclick="loadClientViewTab('cv-social')">📱 Social Media</button>
+          <button class="inner-tab cv-tab" id="cvtab-cv-projects" onclick="loadClientViewTab('cv-projects')">📁 Projects</button>
+          <button class="inner-tab cv-tab" id="cvtab-cv-contracts" onclick="loadClientViewTab('cv-contracts')">📄 Contracts</button>
+          <button class="inner-tab cv-tab" id="cvtab-cv-onboarding" onclick="loadClientViewTab('cv-onboarding')">🚀 Onboarding</button>
           <button class="inner-tab cv-tab" id="cvtab-cv-strategy" onclick="loadClientViewTab('cv-strategy')" style="color:var(--gold);font-weight:600">🧭 Strategy</button>
         </div>
         <div id="cv-reports-panel" class="cv-tab-content">
@@ -2529,6 +2591,9 @@ self.addEventListener('notificationclick',function(e){
         <div id="cv-complaints-panel" class="cv-tab-content" style="display:none"><div id="cv-complaints-list"></div></div>
         <div id="cv-actions-panel" class="cv-tab-content" style="display:none"><div id="cv-actions-list"></div></div>
         <div id="cv-staff-panel" class="cv-tab-content" style="display:none"><div id="cv-staff-list"></div></div>
+        <div id="cv-projects-panel" class="cv-tab-content" style="display:none"><p style="font-size:13px;color:var(--muted)">Opening…</p></div>
+        <div id="cv-contracts-panel" class="cv-tab-content" style="display:none"><p style="font-size:13px;color:var(--muted)">Opening…</p></div>
+        <div id="cv-onboarding-panel" class="cv-tab-content" style="display:none"><p style="font-size:13px;color:var(--muted)">Opening…</p></div>
         <div id="cv-docs-panel" class="cv-tab-content" style="display:none"><div id="cv-docs-list"></div></div>
         <div id="cv-kpis-panel" class="cv-tab-content" style="display:none"><div id="cv-kpis-list"></div></div>
         <div id="cv-compliance-panel" class="cv-tab-content" style="display:none"><div id="cv-compliance-list"></div></div>
@@ -6223,6 +6288,7 @@ const SEC_TITLES={staff:'Staff',staffing:'Staffing & coverage',attendance:'Atten
 function _secTitle(t){return SEC_TITLES[t.replace(/^(cv|portal)-/,'').replace(/-tab$/,'')]||t;}
 const CV_GROUPS=[
  {id:'overview',icon:'🏠',label:'Overview',tabs:['cv-reports','cv-kpis','cv-strategy','cv-docs','cv-actions','cv-complaints']},
+ {id:'work',icon:'📁',label:'Work & Contracts',tabs:['cv-projects','cv-contracts','cv-onboarding']},
  {id:'ops',icon:'⚙️',label:'Operations',tabs:['cv-audits','cv-compliance','cv-qc','cv-inventory','cv-policies','cv-kb']},
  {id:'hr',icon:'👥',label:'HR',tabs:['pg-team','pg-time','pg-hiring','pg-board']},
  {id:'social',icon:'📱',label:'Social Media',tabs:['cv-social']},
@@ -7484,7 +7550,7 @@ function renderRecruitToggle(clientId){
   const on=c.recruiting===true;
   el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;margin-bottom:16px;border-radius:12px;border:1.5px solid ${on?'var(--success)':'var(--border)'};background:${on?'#EAF6EE':'var(--surface)'}">
     <div><div style="font-size:14px;font-weight:600;color:var(--ink)">${on?'● This client is actively recruiting':'Not recruiting right now'}</div>
-    <div style="font-size:12px;color:var(--muted);margin-top:2px">${on?'New candidates show on your dashboard to review.':'Candidates here are kept, but they stay off your dashboard until you start recruiting again.'}</div></div>
+    <div style="font-size:12px;color:var(--muted);margin-top:2px">${on?'Only shortlisted candidates show on your dashboard. The rest wait in the Talent Pool until you open them.':'Candidates here are kept, but they stay off your dashboard until you start recruiting again.'}</div></div>
     <button class="${on?'btn-sm':'btn-add'}" onclick="setRecruiting('${clientId}',${!on})">${on?'✓ Done hiring':'▶ Start recruiting'}</button>
   </div>`;
 }
@@ -8928,7 +8994,8 @@ async function loadSdIncidents(){
 }
 
 async function loadContracts(){
-  const {data}=await db.from('contracts').select('*,clients(business_name)').order('end_date',{ascending:true});
+  let q=db.from('contracts').select('*,clients(business_name)');if(window._scopeClient)q=q.eq('client_id',window._scopeClient);
+  const {data}=await q.order('end_date',{ascending:true});
   renderContractsTable(data||[]);
 }
 
@@ -9620,7 +9687,9 @@ async function loadClientViewTab(tab,clientId,keep){
   cvRenderNav(tab);
   const panel=document.getElementById(tab+'-panel');if(panel)panel.style.display='block';
 
-  if(tab==='cv-social'){
+  if(tab==='cv-projects'||tab==='cv-contracts'||tab==='cv-onboarding'){
+    cvScopeGo(tab.replace('cv-',''),cid);return;
+  } else if(tab==='cv-social'){
     await loadSocial(cid,'cv-social-box',false);
   } else if(tab==='cv-reports'){
     const {data}=await db.from('reports').select('*').eq('client_id',cid).order('date',{ascending:false});
@@ -10248,7 +10317,7 @@ async function loadDashboardCore(){
     db.from('staff_leave_requests').select('*,client_staff(name),clients(business_name)').eq('status','Pending'),
     db.from('ap_bills').select('*,clients(business_name,currency)').eq('status','Unpaid'),
     db.from('contracts').select('*,clients(business_name)').lte('end_date',in30Str).gte('end_date',today),
-    db.from('staff_candidates').select('*,clients(business_name)').eq('status','Under Review'),
+    db.from('staff_candidates').select('*,clients(business_name)').eq('status','Shortlisted'),
     db.from('clients').select('*').neq('status','Inactive'),
     db.from('payroll_runs').select('client_id').eq('period_month',thisMonth).eq('period_year',thisYear),
     db.from('client_staff').select('client_id').neq('status','Terminated'),
@@ -10283,7 +10352,7 @@ async function loadDashboardCore(){
       ${hiring.length?hiring.map(c=>{const n=candidatesShown.filter(x=>x.client_id===c.id).length;return `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--border)">
           <div><span class="badge badge-green">● Recruiting</span> <strong style="font-size:13px;margin-left:6px">${c.business_name}</strong>
-            <div style="font-size:12px;color:var(--muted);margin-top:3px">${n?`${n} candidate${n===1?'':'s'} to review`:'No candidates waiting'}</div></div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">${n?`${n} shortlisted — ready for you to review`:'Nobody needs your review'}</div></div>
           <div style="display:flex;gap:6px"><button class="btn-sm" onclick="openClientCandidates('${c.id}')">Open candidates</button><button class="btn-sm" onclick="setRecruiting('${c.id}',false)">✓ Done hiring</button></div>
         </div>`;}).join(''):'<div style="padding:14px 20px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--border)">Nobody is recruiting right now.</div>'}
       ${notHiring.length?`<div style="padding:12px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Not hiring</span>${notHiring.map(c=>`<button class="btn-sm" title="Start recruiting for ${c.business_name}" onclick="setRecruiting('${c.id}',true)">${c.business_name} · start recruiting</button>`).join('')}</div>`:''}
@@ -10313,7 +10382,6 @@ async function loadDashboardCore(){
   const totalUrgent2=overdueTrainings.length+overdueBills.length+auOverdue.length;
   const kpi=(icon,val,label,tone)=>`
     <div class="card kpi-tile" style="padding:0;overflow:hidden;text-align:left">
-      <div style="height:4px;background:var(--${tone})"></div>
       <div style="padding:16px 18px;display:flex;align-items:center;gap:12px">
         <div style="font-size:22px;line-height:1">${icon}</div>
         <div>
@@ -10338,7 +10406,7 @@ async function loadDashboardCore(){
       ${kpi('💸',overdueBills.length,'Overdue Bills','danger')}
       ${kpi('📄',contractsShown.length,'Contracts Expiring Soon','gold')}
       ${kpi('✅',auOverdue.length,'Audits Overdue','danger')}
-      ${kpi('🧑‍🎓',candidatesShown.length,'Candidates To Review','gold')}
+      ${kpi('🧑‍🎓',candidatesShown.length,'Shortlisted To Review','gold')}
     </div>
 
     ${checklist('Overdue Trainings','⚠️',overdueTrainings.map(t=>`<strong style="font-size:13px;color:var(--ink)">${(t.client_staff&&t.client_staff.name)||'—'}</strong> · <span style="font-size:12px;color:var(--muted)">${(t.client_staff&&t.client_staff.clients&&t.client_staff.clients.business_name)||'—'}</span><br><span style="font-size:12px;color:var(--danger)">${t.training_name} — was due ${t.due_date}</span>`),true)}
@@ -10355,7 +10423,7 @@ async function loadDashboardCore(){
 
     ${recruitCard}
 
-    ${checklist('Candidates To Review','🧑‍🎓',candidatesShown.map(c=>`<strong style="font-size:13px;color:var(--ink)">${c.full_name}</strong> · <span style="font-size:12px;color:var(--muted)">${(c.clients&&c.clients.business_name)||'—'}</span>`),false)}
+    ${checklist('Shortlisted To Review','🧑‍🎓',candidatesShown.map(c=>`<strong style="font-size:13px;color:var(--ink)">${c.full_name}</strong> · <span style="font-size:12px;color:var(--muted)">${(c.clients&&c.clients.business_name)||'—'}</span>`),false)}
 
     ${checklist('Payroll Not Yet Run This Month','💰',clientsMissingPayroll.map(c=>`<strong style="font-size:13px;color:var(--ink)">${c.business_name}</strong>`),false)}
 
@@ -10867,7 +10935,8 @@ async function loadProjects(){
   document.getElementById('projects-board-view').style.display='none';
   const el=document.getElementById('projects-list');
   el.innerHTML='<p style="font-size:13px;color:var(--muted)">Loading…</p>';
-  const {data,error}=await db.from('projects').select('*,clients(business_name)').order('created_at',{ascending:false});
+  let pq=db.from('projects').select('*,clients(business_name)');if(window._scopeClient)pq=pq.eq('client_id',window._scopeClient);
+  const {data,error}=await pq.order('created_at',{ascending:false});
   if(error){el.innerHTML=`<p style="font-size:13px;color:var(--danger)">${error.message}</p>`;return;}
   if(!data||!data.length){el.innerHTML='<p style="font-size:13px;color:var(--muted)">No projects yet.</p>';return;}
 
@@ -12136,7 +12205,7 @@ async function loadMyWork(deptOverride){
   } else if(dept==='hr'){
     const [{data:leave},{data:candidates},{data:trainings}]=await Promise.all([
       db.from('staff_leave_requests').select('*,client_staff(name),clients(business_name)').eq('status','Pending').order('created_at',{ascending:false}),
-      db.from('staff_candidates').select('*,clients(business_name)').eq('status','Under Review').order('created_at',{ascending:false}),
+      db.from('staff_candidates').select('*,clients(business_name)').eq('status','Shortlisted').order('created_at',{ascending:false}),
       db.from('staff_trainings').select('*,client_staff(name,client_id,clients(business_name))').neq('status','Completed').order('due_date',{ascending:true})
     ]);
     const overdueTrainings=(trainings||[]).filter(t=>t.due_date&&new Date(t.due_date)<new Date());
@@ -12150,7 +12219,7 @@ async function loadMyWork(deptOverride){
         </div>`).join(''):'<p style="font-size:12px;color:var(--muted)">Nothing pending.</p>'}
       </div>
       <div class="card" style="padding:18px 20px;margin-bottom:16px">
-        <div style="font-size:13px;font-weight:600;margin-bottom:10px">🧑‍🎓 Candidates Under Review (${(candidates||[]).length})</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:10px">🧑‍🎓 Shortlisted to review (${(candidates||[]).length})</div>
         ${(candidates||[]).length?(candidates||[]).map(c=>`<div style="border:1px solid var(--border);border-radius:9px;padding:10px 14px;margin-bottom:8px">
           <strong style="font-size:13px">${c.full_name}</strong> · ${(c.clients&&c.clients.business_name)||'—'}<br>
           <span style="font-size:12px;color:var(--muted)">${c.phone||''}</span>
@@ -15291,10 +15360,14 @@ async function spMyDay(){
   (lv.data||[]).forEach(r=>{if(r.status==='Pending')info.push(['⏳','Leave '+r.start_date+' → '+r.end_date+' is waiting for an answer','schedule']);});
   (sw.data||[]).forEach(r=>{if(r.status==='Pending')info.push(['⏳','Shift swap is waiting for HR','schedule']);});
   const row=(x,c)=>`<div data-g="${x[2]}" onclick="spShowGroup(this.dataset.g)" style="display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-top:1px solid #f0e8d4;cursor:pointer;font-family:Arial;font-size:13.5px;color:${c}"><span style="width:22px;text-align:center">${x[0]}</span><span style="flex:1">${_esc(x[1])}</span><span style="color:var(--muted)">›</span></div>`;
-  el.innerHTML=`<div class="sp-hello" style="font-size:30px;color:var(--ink);line-height:1.1">Hello, <em>${_esc(first)}</em>.</div><div style="font-family:Arial;font-size:12px;color:var(--muted);margin-bottom:6px">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div>`+
-    (todo.length?`<div style="font-family:Arial;font-size:11px;text-transform:uppercase;font-weight:700;color:#d93025;margin:8px 0 2px">To do now</div>${todo.map(x=>row(x,'var(--ink)')).join('')}`:'<div style="font-family:Arial;font-size:14px;font-weight:700;color:#1e8e3e;margin:8px 0">✅ Nothing waiting — well done.</div>')+
-    (info.length?`<div style="font-family:Arial;font-size:11px;text-transform:uppercase;font-weight:700;color:var(--muted);margin:12px 0 2px">Follow up</div>${info.map(x=>row(x,'var(--ink2)')).join('')}`:'')+
-    (done.length?`<div style="font-family:Arial;font-size:11px;text-transform:uppercase;font-weight:700;color:var(--muted);margin:12px 0 2px">Done today</div>${done.map(x=>row(x,'#1e8e3e')).join('')}`:'');
+  const hr2=new Date().getHours();const hello2=hr2<12?'Good morning':hr2<17?'Good afternoon':'Good evening';
+  const dtxt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const card=(title,rows)=>rows.length?`<div class="wcard"><div class="w-h"><span>${title}</span></div>${rows}</div>`:'';
+  el.innerHTML=lifeHero(first,dtxt+(todo.length?' · '+todo.length+' to do':' · all clear'),hello2)+
+    (todo.length?oneThing(_esc(todo[0][1]),'Do it now',"spShowGroup('"+todo[0][2]+"')"):oneThing('Nothing waiting — well done.','',''))+
+    card('To do now',todo.map(x=>row(x,'var(--ink)')).join(''))+
+    card('Follow up',info.map(x=>row(x,'var(--ink2)')).join(''))+
+    card('Done today',done.map(x=>row(x,'#1e8e3e')).join(''));
 }
 
 
@@ -15334,6 +15407,24 @@ function dhrCopy(i){
 async function loadDashboard(){
   await loadDashboardCore();
   try{await morningBrief();}catch(e){}
+}
+
+function lifeHero(first,sub,hello){
+  const svg=`<svg viewBox="0 0 600 190" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="500" cy="110" r="26" fill="#f2a56f" opacity=".9"/>
+    <g fill="#fff" opacity=".85"><ellipse cx="420" cy="52" rx="30" ry="9"/><ellipse cx="440" cy="46" rx="20" ry="9"/><ellipse cx="150" cy="30" rx="26" ry="7"/></g>
+    <path d="M0 140 Q120 105 240 135 T480 128 T600 135 V190 H0Z" fill="#b9a889" opacity=".6"/>
+    <path d="M0 150 Q150 118 300 148 T600 142 V190 H0Z" fill="#9db37f"/>
+    <path d="M0 168 Q160 140 320 166 T600 160 V190 H0Z" fill="#7f9c68"/>
+    <g fill="#5f7f52"><path d="M40 160l9-26 9 26z"/><path d="M52 160l8-20 8 20z"/><path d="M548 156l9-28 9 28z"/></g>
+    <rect x="470" y="140" width="22" height="16" fill="#f3e6d6"/><path d="M466 141l15-12 15 12z" fill="#8a3a4a"/>
+    <g><circle cx="120" cy="170" r="5" fill="#e07a5f"/><circle cx="170" cy="176" r="4" fill="#fff"/><circle cx="230" cy="172" r="5" fill="#8f6fc4"/><circle cx="330" cy="177" r="4" fill="#e07a5f"/><circle cx="395" cy="170" r="5" fill="#fff"/><circle cx="270" cy="180" r="3.5" fill="#f2c14e"/></g>
+    <path d="M300 40l10 14-10 14-10-14z" fill="#a12f3f"/><path d="M300 68q-6 20 6 34" stroke="#6b2a3d" fill="none" stroke-width="1.2"/>
+  </svg>`;
+  return `<div class="lh">${svg}<div class="lh-t"><div class="lh-g">${hello}${first?', <em>'+_esc(first)+'</em>':''}.</div><div class="lh-s">${sub}</div></div></div>`;
+}
+function oneThing(text,btn,js){
+  return `<div class="one"><small>If I only do one thing</small><div class="o-t">${text}</div>${btn?`<button onclick="${js}">${btn}</button>`:''}</div>`;
 }
 async function morningBrief(){
   const el=document.getElementById('dashboard-content');if(!el)return;
@@ -15375,11 +15466,11 @@ async function morningBrief(){
   });
   const dayTxt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const name=((currentUser&&currentUser.name)||'').split(' ')[0];
-  const html=`<div style="background:linear-gradient(135deg,#fff,#fbeeec);border-radius:22px;padding:18px 20px;margin-bottom:18px;box-shadow:0 4px 18px rgba(92,31,51,.08)">
-    <div style="font-family:'Cormorant Garamond',serif !important;font-size:32px;font-weight:600;color:var(--ink);line-height:1.1">Good morning${name?', <em>'+_esc(name)+'</em>':''}.</div>
-    <div style="font-size:12.5px;color:var(--muted);margin:2px 0 10px">${dayTxt} · ${total?total+' thing'+(total===1?'':'s')+' need you across '+blocks.length+' client'+(blocks.length===1?'':'s'):'nothing waiting — all clear'}</div>
-    ${blocks.map(b=>`<div style="border-top:1px solid #f0d8d4;padding:10px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:14px;color:var(--ink)">📁 ${_esc(b.c.business_name)}</strong><button class="btn-sm" data-id="${b.c.id}" onclick="viewClient(this.dataset.id)">Open</button></div>${b.lines.map(l=>`<div style="font-size:13px;padding:3px 0;color:${l[2]==='r'?'var(--danger)':'var(--ink2)'}">${l[0]} ${_esc(l[1])}</div>`).join('')}</div>`).join('')}
-  </div>`;
+  const hr=new Date().getHours();const hello=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  const sub=dayTxt+' · '+(total?total+' thing'+(total===1?'':'s')+' need you across '+blocks.length+' client'+(blocks.length===1?'':'s'):'nothing waiting — all clear');
+  let top=null;blocks.forEach(b=>{if(!top){const l=b.lines.find(x=>x[2]==='r')||b.lines[0];top={b,l};}});
+  const one=top?oneThing(_esc(top.l[1])+' — '+_esc(top.b.c.business_name),'Open '+_esc(top.b.c.business_name),"viewClient('"+top.b.c.id+"')"):oneThing('Nothing needs you right now. Enjoy the quiet.','','');
+  const html=lifeHero(name,sub,hello)+one+`<div class="wgrid">${blocks.map(b=>`<div class="wcard"><div class="w-h"><span>${_esc(b.c.business_name)}</span><button class="btn-sm" data-id="${b.c.id}" onclick="viewClient(this.dataset.id)">Open</button></div>${b.lines.map(l=>`<div style="font-size:13px;padding:4px 0;color:${l[2]==='r'?'var(--danger)':'var(--ink2)'}">${l[0]} ${_esc(l[1])}</div>`).join('')}</div>`).join('')}</div>`;
   el.insertAdjacentHTML('afterbegin',html);
 }
 
@@ -17410,7 +17501,21 @@ function attachTiltEffect(selector,root){
 function openModal(id){document.getElementById(id).classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 
+window._scopeClient=null;window._scopeName='';window._scopeKeep=false;
+function cvScopeGo(page,cid){
+  const c=allClients.find(x=>x.id===cid);
+  window._scopeClient=cid;window._scopeName=(c&&c.business_name)||'this client';
+  window._scopeKeep=true;
+  try{showAdminTabByName(page);}finally{window._scopeKeep=false;}
+  if(page==='onboarding'){const sel=document.getElementById('onb-client-select');if(sel){sel.value=cid;loadOnboarding();}}
+  const pg=document.getElementById('page-'+page);if(!pg)return;
+  let bar=pg.querySelector(':scope>.scope-bar');
+  if(!bar){bar=document.createElement('div');bar.className='scope-bar';bar.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--gold-light);border:1px solid var(--gold-mid);border-radius:14px;padding:10px 16px;margin-bottom:14px;font-size:13px';pg.insertBefore(bar,pg.firstChild);}
+  bar.innerHTML=`<span>Showing only <strong>${window._scopeName}</strong></span><button class="btn-sm" onclick="viewClient('${cid}')">← Back to ${window._scopeName}</button>`;
+}
+function scopeClear(){window._scopeClient=null;document.querySelectorAll('.scope-bar').forEach(b=>b.remove());}
 function showAdminTab(tab,btn){
+  if(!window._scopeKeep&&window._scopeClient){scopeClear();}
   if(tab==='invoices'&&(!currentUser||!currentUser.isOwner)){return;}
   if(tab==='activitylog'&&(!currentUser||!currentUser.isOwner)){return;}
   if(tab==='teamratings'&&(!currentUser||!currentUser.isOwner)){return;}
@@ -17441,6 +17546,7 @@ function showAdminTab(tab,btn){
   if(tab==='dashboard') loadDashboard();
   if(tab==='calendar') loadGlobalCalendar();
   if(tab==='projects') loadProjects();
+  if(tab==='contracts') loadContracts();
   if(tab==='myprofile') loadMyProfile();
   if(tab==='training') loadTrainingCompanies();
   if(tab==='courses') loadCourses();
@@ -18684,6 +18790,6 @@ A) …
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 25 Dec · 21:00 (rose theme everywhere)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 00:30 (life-OS look, every page)</div>
 </body>
 </html>
