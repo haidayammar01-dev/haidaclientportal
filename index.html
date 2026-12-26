@@ -980,9 +980,10 @@ self.addEventListener('notificationclick',function(e){
     <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px">
       <div style="font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">🌴 Apply for Leave</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <input type="date" id="sp-leave-start" style="padding:7px 10px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:12px">
-        <input type="date" id="sp-leave-end" style="padding:7px 10px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:12px">
+        <input type="date" id="sp-leave-start" onchange="spLeaveBuild()" style="padding:7px 10px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:12px">
+        <input type="date" id="sp-leave-end" onchange="spLeaveBuild()" style="padding:7px 10px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:12px">
       </div>
+      <div id="sp-leave-days"></div>
       <textarea id="sp-leave-reason" rows="2" placeholder="Reason for leave (required, please explain)…" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-family:Arial;font-size:13px;margin-bottom:8px"></textarea>
       <button class="btn-save" onclick="submitLeaveRequest()">Submit Leave Request</button>
       <div id="sp-leave-feedback" style="margin-top:8px"></div>
@@ -5079,7 +5080,13 @@ function rlTextHtml(p){
     c.sections.forEach(s=>{h+='<div id="rls-'+_esc(s.id)+'"><h2 style="font-size:18px;color:var(--ink);margin:24px 0 10px;border-bottom:2px solid #f0e6cf;padding-bottom:5px">'+(s.number?s.number+'. ':'')+_esc(s.title)+'</h2>'+(s.blocks||[]).map(rlBlock).join('')+'</div>';});
     return h;
   }
-  return '<div style="white-space:pre-wrap">'+_esc(p.body||'')+'</div>';
+  const bd=String(p.body||'').trim();
+  const placeholder=!bd||/^to be reviewed and edited/i.test(bd);
+  const link=p.doc_link?'<a href="'+_esc(p.doc_link)+'" target="_blank" rel="noopener" style="display:block;text-align:center;background:#7a1f3d;color:#fff !important;text-decoration:none;font-weight:700;padding:14px;border-radius:12px;margin:14px 0">📄 Open the full document</a>':'';
+  if(placeholder){
+    return '<div style="border:1.5px solid var(--gold);background:#fff9ea;border-radius:12px;padding:14px 16px;margin-bottom:8px"><div style="font-weight:700;margin-bottom:6px">This policy is read in its full document</div><div style="font-size:13.5px">'+(p.doc_link?'Tap the button below, read the whole document, then come back here, scroll to the bottom and tap “I have finished reading”.':'The text has not been added yet. Please tell management in the staff group chat so it can be added — do not message on WhatsApp.')+'</div></div>'+link;
+  }
+  return '<div style="white-space:pre-wrap">'+_esc(bd)+'</div>'+link;
 }
 function rlWords(p){
   if(p.content&&p.content.sections){let n=0;const add=s=>{n+=String(s||'').split(' ').filter(Boolean).length;};
@@ -7426,6 +7433,47 @@ async function finishClockIn(today,client,statusEl,btn,loc){
   await saveClockInRecord(today,client,photo,loc);
 }
 
+
+// ══ LEAVE DAYS (paid / unpaid) ══
+const LV_MAX_PAID=3, LV_MIN_NOTICE=14; // max paid days at a time; extra days are unpaid
+function lvDates(a,b){const out=[];if(!a||!b)return out;let d=new Date(a+'T12:00:00');const e=new Date(b+'T12:00:00');let n=0;while(d<=e&&n<62){out.push(d.toISOString().slice(0,10));d.setDate(d.getDate()+1);n++;}return out;}
+function lvNorm(r){let d=r&&r.days;if(typeof d==='string'){try{d=JSON.parse(d);}catch(e){d=null;}}if(Array.isArray(d)&&d.length)return d;return lvDates(r.start_date,r.end_date).map(x=>({date:x,paid:true}));}
+function lvCovers(r,date){return lvNorm(r).some(x=>x.date===date);}
+function lvFmt(ds){return new Date(ds+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});}
+function lvChips(r){const d=lvNorm(r);const p=d.filter(x=>x.paid).length,u=d.length-p;
+  return `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center">${d.map(x=>`<span style="font-family:Arial;font-size:11px;padding:2px 8px;border-radius:99px;background:${x.paid?'#e6f4ea':'#fdecea'};color:${x.paid?'#1e6b34':'#a32020'}">${lvFmt(x.date)} · ${x.paid?'paid':'unpaid'}</span>`).join('')}</div><div style="font-family:Arial;font-size:11.5px;color:var(--muted);margin-top:4px"><strong>${d.length}</strong> day${d.length===1?'':'s'}: ${p} paid${u?`, <span style="color:#a32020">${u} unpaid</span>`:''}</div>`;}
+function lvEditor(r){const d=lvNorm(r);return `<div style="margin-top:8px;font-family:Arial;font-size:11px;text-transform:uppercase;color:var(--muted)">Days — set paid / unpaid</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${d.map(x=>`<label style="font-family:Arial;font-size:12px;border:1px solid var(--border);border-radius:9px;padding:4px 8px">${lvFmt(x.date)} <select class="lvd-sel" data-lv="${r.id}" data-date="${x.date}" style="font-size:12px;padding:2px"><option value="1" ${x.paid?'selected':''}>Paid</option><option value="0" ${x.paid?'':'selected'}>Unpaid</option></select></label>`).join('')}</div>`;}
+function lvCollect(id){const sels=[...document.querySelectorAll('.lvd-sel[data-lv="'+id+'"]')];if(!sels.length)return null;return sels.map(x=>({date:x.dataset.date,paid:x.value==='1'}));}
+// staff form
+function spLeaveBuild(){
+  const a=document.getElementById('sp-leave-start').value,b=document.getElementById('sp-leave-end').value||a;
+  const el=document.getElementById('sp-leave-days');if(!el)return;
+  if(!a){el.innerHTML='';return;}
+  if(b<a){el.innerHTML='<div class="error-msg">The end date is before the start date.</div>';return;}
+  const ds=lvDates(a,b);
+  el.innerHTML=`<div style="font-family:Arial;font-size:12px;color:var(--ink2);margin:4px 0 6px">Tick the days you will actually be off. <strong>Only ${LV_MAX_PAID} days at a time are paid</strong> — any extra day is unpaid (you lose that day's pay). This lets a colleague cover you.<br><strong>Leave must be requested at least ${LV_MIN_NOTICE} days ahead</strong> — anything later is declined automatically. Your rota days off count too: leave plus the days off next to it cannot add up to more than ${LV_MAX_PAID} days in a row. For a real emergency, message the staff and management group chat and tag HR and management.</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px">${ds.map(d=>`<label style="font-family:Arial;font-size:12px;border:1px solid var(--border);border-radius:9px;padding:5px 8px;display:flex;gap:5px;align-items:center"><input type="checkbox" class="splv-chk" data-date="${d}" checked onchange="spLeaveAuto()" style="width:auto"> ${lvFmt(d)} <select class="splv-sel" data-date="${d}" onchange="spLeaveSel(this)" style="font-size:12px;padding:2px"><option value="1">Paid</option><option value="0">Unpaid</option></select></label>`).join('')}</div><div id="sp-leave-sum" style="font-family:Arial;font-size:12.5px;margin-top:8px"></div>`;
+  spLeaveAuto();
+}
+function spLeaveAuto(){
+  let n=0;
+  document.querySelectorAll('.splv-chk').forEach(c=>{const sel=document.querySelector('.splv-sel[data-date="'+c.dataset.date+'"]');if(!c.checked){sel.disabled=true;sel.value='0';return;}sel.disabled=false;n++;sel.value=n<=LV_MAX_PAID?'1':'0';});
+  spLeaveSum();
+}
+function spLeaveSel(sel){
+  const paid=[...document.querySelectorAll('.splv-sel')].filter(x=>!x.disabled&&x.value==='1').length;
+  if(paid>LV_MAX_PAID){sel.value='0';alert('Only '+LV_MAX_PAID+' days at a time can be paid. Extra days are unpaid.');}
+  spLeaveSum();
+}
+function spLeaveSum(){
+  const el=document.getElementById('sp-leave-sum');if(!el)return;
+  const on=[...document.querySelectorAll('.splv-chk')].filter(c=>c.checked);
+  const paid=on.filter(c=>document.querySelector('.splv-sel[data-date="'+c.dataset.date+'"]').value==='1').length;
+  const un=on.length-paid;
+  el.innerHTML=on.length?`<strong>${on.length}</strong> day${on.length===1?'':'s'} off: <span style="color:#1e6b34">${paid} paid</span>${un?`, <span style="color:#a32020">${un} unpaid — you will not be paid for ${un===1?'this day':'these days'}</span>`:''}`:'<span style="color:#a32020">Tick at least one day.</span>';
+}
+function spLeaveDays(){return [...document.querySelectorAll('.splv-chk')].filter(c=>c.checked).map(c=>({date:c.dataset.date,paid:document.querySelector('.splv-sel[data-date="'+c.dataset.date+'"]').value==='1'}));}
+
 // ══ STAFF LEAVE ══
 async function loadSpLeave(){
   const {data}=await db.from('staff_leave_requests').select('*').eq('staff_id',_spStaffId).order('created_at',{ascending:false});
@@ -7436,22 +7484,58 @@ async function loadSpLeave(){
       <span style="font-family:Arial;font-size:13px;color:var(--ink)">${r.start_date} → ${r.end_date}</span>
       <span class="badge ${sb[r.status]||'badge-gray'}">${r.status}</span>
     </div>
+    ${lvChips(r)}
     ${r.reason?`<div style="font-family:Arial;font-size:12px;color:var(--muted);margin-top:3px">${r.reason}</div>`:''}
   </div>`).join(''):'<p style="font-family:Arial;font-size:12px;color:var(--muted)">No leave requests yet.</p>';
 }
+
+async function lvBackToBack(days){
+  // returns {run,from,to} if leave + the rota days off next to it make more than LV_MAX_PAID days in a row
+  const ds=days.map(x=>x.date).sort();
+  const add=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
+  const from=add(ds[0],-6),to=add(ds[ds.length-1],6);
+  const {data:sh}=await db.from('shifts').select('id,shift_date').eq('client_id',_spClientId).gte('shift_date',from).lte('shift_date',to);
+  const shifts=sh||[];if(!shifts.length)return null; // no rota there — nothing to compare with
+  const {data:as}=await db.from('shift_assignments').select('shift_id').eq('staff_id',_spStaffId).in('shift_id',shifts.map(x=>x.id));
+  const mine=new Set((as||[]).map(a=>a.shift_id));
+  const covered=new Set(shifts.map(x=>x.shift_date));
+  const working=new Set(shifts.filter(x=>mine.has(x.id)).map(x=>x.shift_date));
+  const leave=new Set(ds);
+  const isOff=d=>leave.has(d)||(covered.has(d)&&!working.has(d));
+  let worst=null;
+  for(const d of ds){
+    let a=d,b=d;
+    while(isOff(add(a,-1)))a=add(a,-1);
+    while(isOff(add(b,1)))b=add(b,1);
+    const run=Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)+1;
+    if(run>LV_MAX_PAID&&(!worst||run>worst.run))worst={run,from:a,to:b};
+  }
+  return worst;
+}
 async function submitLeaveRequest(){
   const start=document.getElementById('sp-leave-start').value;
-  const end=document.getElementById('sp-leave-end').value;
+  const end=document.getElementById('sp-leave-end').value||start;
   const fb=document.getElementById('sp-leave-feedback');
-  if(!start||!end){fb.innerHTML='<div class="error-msg">Pick a start and end date.</div>';return;}
+  if(!start){fb.innerHTML='<div class="error-msg">Pick the first day of your leave.</div>';return;}
+  const days=spLeaveDays();
+  if(!days.length){fb.innerHTML='<div class="error-msg">Tick at least one day you will be off.</div>';return;}
   if(document.getElementById('sp-leave-reason').value.trim().length<10){fb.innerHTML='<div class="error-msg">Please explain the reason for your leave.</div>';return;}
-  const {data:lvRow,error}=await db.from('staff_leave_requests').insert({staff_id:_spStaffId,client_id:_spClientId,start_date:start,end_date:end,reason:document.getElementById('sp-leave-reason').value.trim(),status:'Pending'}).select('id');
-  if(!error&&lvRow&&lvRow[0])tgNotify('leave',lvRow[0].id);
+  const paid=days.filter(x=>x.paid).length;
+  // Rule 1: not more than 3 days off in a row, counting rota days off next to the leave
+  const bb=await lvBackToBack(days);
+  if(bb){fb.innerHTML=`<div class="error-msg">Not possible: with your rota days off, this makes <strong>${bb.run} days off in a row</strong> (${lvFmt(bb.from)} → ${lvFmt(bb.to)}). The most allowed is ${LV_MAX_PAID} days in a row, so a colleague can cover you. Pick fewer days or move them so there is a working day in between.</div>`;return;}
+  // Rule 2: at least 2 weeks notice, otherwise declined automatically
+  const lim=new Date();lim.setHours(12,0,0,0);lim.setDate(lim.getDate()+LV_MIN_NOTICE);
+  const late=days[0].date<lim.toISOString().slice(0,10);
+  const {data:lvRow,error}=await db.from('staff_leave_requests').insert({staff_id:_spStaffId,client_id:_spClientId,start_date:days[0].date,end_date:days[days.length-1].date,days:days,paid_days:paid,unpaid_days:days.length-paid,reason:document.getElementById('sp-leave-reason').value.trim(),status:late?'Denied':'Pending',...(late?{decided_by:'Automatic — less than '+LV_MIN_NOTICE+' days notice',decided_at:new Date().toISOString()}:{})}).select('id');
   if(error){fb.innerHTML=`<div class="error-msg">${error.message}</div>`;return;}
-  fb.innerHTML='<div class="success-msg">✓ Leave request submitted.</div>';
-  document.getElementById('sp-leave-start').value='';document.getElementById('sp-leave-end').value='';document.getElementById('sp-leave-reason').value='';
+  if(late){fb.innerHTML=`<div class="error-msg">Declined automatically: leave must be requested at least ${LV_MIN_NOTICE} days before the first day. If it is a real emergency, message the staff and management group chat and tag HR and management.</div>`;
+    document.getElementById('sp-leave-start').value='';document.getElementById('sp-leave-end').value='';document.getElementById('sp-leave-reason').value='';document.getElementById('sp-leave-days').innerHTML='';loadSpLeave();return;}
+  if(lvRow&&lvRow[0])tgNotify('leave',lvRow[0].id);
+  fb.innerHTML='<div class="success-msg">✓ Leave request submitted ('+paid+' paid'+(days.length-paid?', '+(days.length-paid)+' unpaid':'')+').</div>';
+  document.getElementById('sp-leave-start').value='';document.getElementById('sp-leave-end').value='';document.getElementById('sp-leave-reason').value='';document.getElementById('sp-leave-days').innerHTML='';
   loadSpLeave();
-  setTimeout(()=>{fb.innerHTML='';},2000);
+  setTimeout(()=>{fb.innerHTML='';},4000);
 }
 
 // ══ STAFF SHIFTS (view available + claim) ══
@@ -8999,6 +9083,7 @@ async function loadSdLeave(){
       <span style="font-size:13px;color:var(--ink)">${r.start_date} → ${r.end_date}</span>
       <span class="badge ${sb[r.status]||'badge-gray'}">${r.status}</span>
     </div>
+    ${r.status==='Pending'?lvEditor(r):lvChips(r)}
     ${r.reason?`<div style="font-size:12px;color:var(--muted);margin-top:3px">${r.reason}</div>`:''}
     ${r.status==='Pending'?`<div style="margin-top:6px"><button class="btn-sm" onclick="decideLeave('${r.id}','Approved',null,null);loadSdLeave()">Approve</button> <button class="btn-danger" onclick="decideLeave('${r.id}','Denied',null,null);loadSdLeave()">Deny</button></div>`:''}
   </div>`).join(''):'<p style="font-size:12px;color:var(--muted)">No leave requests.</p>';
@@ -10072,7 +10157,7 @@ async function loadStaffingOverview(clientId,targetId){
     dayShifts.forEach(s=>{
       (assignRows||[]).filter(a=>a.shift_id===s.id).forEach(a=>{if(a.client_staff)workingNames.add(a.client_staff.name);});
     });
-    const onLeave=(leaveRows||[]).filter(l=>l.start_date<=dStr&&l.end_date>=dStr);
+    const onLeave=(leaveRows||[]).filter(l=>l.start_date<=dStr&&l.end_date>=dStr&&lvCovers(l,dStr));
     const leaveNames=onLeave.map(l=>(l.client_staff&&l.client_staff.name)||'—');
     const workingCount=workingNames.size;
     const leaveCount=leaveNames.length;
@@ -11395,7 +11480,7 @@ async function loadGlobalCalendar(){
     const dStr=d.toISOString().slice(0,10);
     const dayShifts=(shiftRows||[]).filter(s=>s.shift_date===dStr);
     const dayAssignments=(assignRows||[]).filter(a=>dayShifts.some(s=>s.id===a.shift_id));
-    const dayLeave=(leaveRows||[]).filter(l=>l.start_date<=dStr&&l.end_date>=dStr);
+    const dayLeave=(leaveRows||[]).filter(l=>l.start_date<=dStr&&l.end_date>=dStr&&lvCovers(l,dStr));
 
     // Group by client for this day.
     const byClient={};
@@ -12340,6 +12425,7 @@ async function loadMyWork(deptOverride){
         ${(leave||[]).length?(leave||[]).map(l=>`<div style="border:1px solid var(--border);border-radius:9px;padding:10px 14px;margin-bottom:8px">
           <strong style="font-size:13px">${(l.client_staff&&l.client_staff.name)||'—'}</strong> · ${(l.clients&&l.clients.business_name)||'—'}<br>
           <span style="font-size:12px;color:var(--muted)">${l.start_date} → ${l.end_date}</span>
+          ${lvEditor(l)}
           <div style="margin-top:6px"><button class="btn-sm" onclick="decideLeave('${l.id}','Approved',null,null);loadMyWork()">Approve</button> <button class="btn-danger" onclick="decideLeave('${l.id}','Denied',null,null);loadMyWork()">Deny</button></div>
         </div>`).join(''):'<p style="font-size:12px;color:var(--muted)">Nothing pending.</p>'}
       </div>
@@ -13044,6 +13130,7 @@ async function loadLeaveRequests(clientId,targetId,canDecide){
       <div>${(canDecide&&r.status==='Pending')?`<input type="checkbox" class="leave-bulk-check" data-id="${r.id}" style="width:auto;margin-right:6px">`:''}<strong style="font-family:Arial;font-size:13px">${(r.client_staff&&r.client_staff.name)||'—'}</strong><br><span style="font-family:Arial;font-size:12px;color:var(--muted)">${r.start_date} → ${r.end_date}</span></div>
       <span class="badge ${sb[r.status]||'badge-gray'}">${r.status}</span>
     </div>
+    ${(canDecide&&r.status==='Pending')?lvEditor(r):lvChips(r)}
     ${r.reason?`<div style="font-family:Arial;font-size:12px;color:var(--ink2);margin-top:6px">${r.reason}</div>`:''}
     ${(canDecide&&r.status==='Pending')?`<div style="margin-top:8px"><button class="btn-sm" onclick="decideLeave('${r.id}','Approved','${targetId}','${clientId}')">Approve</button> <button class="btn-danger" onclick="decideLeave('${r.id}','Denied','${targetId}','${clientId}')">Deny</button></div>`:''}
   </div>`).join('');
@@ -13055,12 +13142,36 @@ async function bulkApproveLeave(targetId,clientId){
   if(!confirm(`Approve ${targets.length} leave request(s)?`))return;
   const decidedBy=currentUser.role==='client'?currentUser.name:(currentUser.name||'Haida Consulting');
   await Promise.all(targets.map(id=>db.from('staff_leave_requests').update({status:'Approved',decided_by:decidedBy,decided_at:new Date().toISOString()}).eq('id',id)));
+  for(const id of targets)await lvApplyToRota(id);
   await logActivity('Bulk approved leave',`${targets.length} requests`,clientId);
   loadLeaveRequests(clientId,targetId,true);
 }
+
+// When leave is approved, take the person off the rota on those days and warn about gaps.
+async function lvApplyToRota(leaveId){
+  try{
+    const {data:r}=await db.from('staff_leave_requests').select('*').eq('id',leaveId).maybeSingle();
+    if(!r)return;
+    const dates=lvNorm(r).map(x=>x.date);
+    const {data:sh}=await db.from('shifts').select('id,shift_name,shift_date,client_id').eq('client_id',r.client_id).in('shift_date',dates);
+    const shifts=sh||[];if(!shifts.length)return;
+    const ids=shifts.map(x=>x.id);
+    const {data:mine}=await db.from('shift_assignments').select('id,shift_id').eq('staff_id',r.staff_id).in('shift_id',ids);
+    const mineIds=(mine||[]).map(x=>x.id);if(!mineIds.length)return;
+    await db.from('shift_assignments').delete().in('id',mineIds);
+    const touched=shifts.filter(x=>(mine||[]).some(m=>m.shift_id===x.id));
+    const {data:left}=await db.from('shift_assignments').select('shift_id').in('shift_id',touched.map(x=>x.id));
+    const cnt={};(left||[]).forEach(a=>cnt[a.shift_id]=(cnt[a.shift_id]||0)+1);
+    const gaps=touched.filter(x=>(cnt[x.id]||0)<(x.shift_name==='Kitchen'?2:1)).map(x=>lvFmt(x.shift_date)+' — '+x.shift_name+' now has '+(cnt[x.id]||0));
+    alert('Removed from the rota on '+touched.length+' day(s).'+(gaps.length?'\n\nNeeds cover:\n'+gaps.join('\n'):''));
+  }catch(e){console.warn('lvApplyToRota',e);}
+}
 async function decideLeave(id,status,targetId,clientId){
   const decidedBy=currentUser.role==='client'?currentUser.name:(currentUser.name||'Haida Consulting');
-  await db.from('staff_leave_requests').update({status,decided_by:decidedBy,decided_at:new Date().toISOString()}).eq('id',id);
+  const upd={status,decided_by:decidedBy,decided_at:new Date().toISOString()};
+  if(status==='Approved'){const dd=lvCollect(id);if(dd&&dd.length){upd.days=dd;upd.paid_days=dd.filter(x=>x.paid).length;upd.unpaid_days=dd.length-upd.paid_days;}}
+  await db.from('staff_leave_requests').update(upd).eq('id',id);
+  if(status==='Approved')await lvApplyToRota(id);
   await logActivity('Leave '+status.toLowerCase(),'',clientId);
   loadLeaveRequests(clientId,targetId,true);
 }
@@ -15535,6 +15646,17 @@ async function spMyDay(){
   const L=window._rl||{};const unsigned=(L.rows||[]).filter(r=>!rlSigFor(r,L.sigs));const od=unsigned.filter(r=>rlStatus(r,(L.readMap||{})[r.id],null)==='overdue');
   const todo=[],done=[],info=[];
   const t=s=>s?new Date(s).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+  {
+    const dow=(new Date().getDay()+6)%7; // Monday=0
+    const wkEnd=localDateStr(new Date(Date.now()+(6-dow)*86400000));
+    const mEnd=today.slice(0,8)+String(new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()).padStart(2,'0');
+    const mine=new Set();(asg.data||[]).forEach(x=>{if(x.shifts&&x.shifts.shift_date)mine.add(String(x.shifts.shift_date).slice(0,10));});
+    const doneToday=a&&a.clock_out;
+    const left=[...mine].filter(d=>d>today||(d===today&&!doneToday)).sort();
+    const wk=left.filter(d=>d<=wkEnd),mo=left.filter(d=>d<=mEnd);
+    const nm=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'});
+    info.push(['🗓️',wk.length?`Shifts left this week: ${wk.length} — ${wk.map(d=>d===today?'today':nm(d)).join(', ')}. Left this month: ${mo.length}.`:`No more shifts this week. Left this month: ${mo.length}.`,'schedule']);
+  }
   if(shifts.length)info.push(['📅','Your shift today: '+shifts.map(x=>x.shifts.shift_name+' '+String(x.shifts.start_time||'').slice(0,5)+'–'+String(x.shifts.end_time||'').slice(0,5)).join(', '),'schedule']);
   if(!a)todo.push(['⏰','Sign in with a selfie — you have not signed in yet','today']);
   else if(!a.clock_out){done.push(['✓','Signed in at '+t(a.clock_in),'today']);}
@@ -17700,13 +17822,13 @@ async function loadDailyHRReport(){
   const _d0=new Date(date+'T12:00:00'),_ds=n=>{const x=new Date(_d0);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
   const [{data:_sh},{data:_lv}]=await Promise.all([
     db.from('shifts').select('id,client_id,shift_date').in('client_id',scopedClientIds).gte('shift_date',_ds(-7)).lte('shift_date',_ds(7)),
-    db.from('staff_leave_requests').select('staff_id').eq('status','Approved').in('client_id',scopedClientIds).lte('start_date',date).gte('end_date',date)
+    db.from('staff_leave_requests').select('staff_id,start_date,end_date,days').eq('status','Approved').in('client_id',scopedClientIds).lte('start_date',date).gte('end_date',date)
   ]);
   const _shIds=(_sh||[]).filter(x=>x.shift_date===date).map(x=>x.id);
   const {data:_as}=_shIds.length?await db.from('shift_assignments').select('shift_id,staff_id').in('shift_id',_shIds):{data:[]};
   const _rosterClients=new Set((_sh||[]).map(x=>x.client_id)); // clients that actually use a rota around this date
   const _sched=new Set((_as||[]).map(a=>a.staff_id));
-  const _leaveIds=new Set((_lv||[]).map(l=>l.staff_id));
+  const _leaveIds=new Set((_lv||[]).filter(l=>lvCovers(l,date)).map(l=>l.staff_id));
   const _notIn=(allStaff||[]).filter(s=>!clockedIds.has(s.id)&&!closedToday.has(s.client_id));
   const absentees=_notIn.filter(s=>!_leaveIds.has(s.id)&&(!_rosterClients.has(s.client_id)||_sched.has(s.id)));
   const onLeaveList=_notIn.filter(s=>_leaveIds.has(s.id));
@@ -17781,11 +17903,11 @@ async function rptCheck(cids,date){
     db.from('staff_daily_reports').select('staff_id,client_id,report_date,content,request_note').in('client_id',cids).gte('report_date',from).lte('report_date',date),
     db.from('staff_attendance').select('staff_id,work_date').in('client_id',cids).gte('work_date',from).lte('work_date',date),
     db.from('shifts').select('id,client_id,shift_date').in('client_id',cids).gte('shift_date',from).lte('shift_date',date),
-    db.from('staff_leave_requests').select('staff_id').eq('status','Approved').in('client_id',cids).lte('start_date',date).gte('end_date',date)
+    db.from('staff_leave_requests').select('staff_id,start_date,end_date,days').eq('status','Approved').in('client_id',cids).lte('start_date',date).gte('end_date',date)
   ]);
   const shToday=(sh||[]).filter(x=>x.shift_date===date).map(x=>x.id);
   const {data:asg}=shToday.length?await db.from('shift_assignments').select('staff_id').in('shift_id',shToday):{data:[]};
-  const sched=new Set((asg||[]).map(a=>a.staff_id)),onLeave=new Set((lv||[]).map(l=>l.staff_id));
+  const sched=new Set((asg||[]).map(a=>a.staff_id)),onLeave=new Set((lv||[]).filter(l=>lvCovers(l,date)).map(l=>l.staff_id));
   const rosterClients=new Set((sh||[]).map(x=>x.client_id));
   const repsToday=(reps||[]).filter(r=>r.report_date===date);
   const sentToday=new Set(repsToday.map(r=>r.staff_id));
@@ -19213,6 +19335,6 @@ A) …
     </div>
   </div>
 </div>
-<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 10:00 (choose who can use Stock)</div>
+<div style="position:fixed;left:8px;bottom:4px;font:10px Arial;color:#9a9a9a;z-index:5;pointer-events:none">version 26 Dec · 13:30 (reading: open the full document)</div>
 </body>
 </html>
